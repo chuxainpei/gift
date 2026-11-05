@@ -1,0 +1,267 @@
+{
+  "base": "http://127.0.0.1:8790/gift",
+  "browser": "153.0.8010.0",
+  "startedAt": "2026-11-04T19:12:49.909Z",
+  "gifts": {
+    "A": {
+      "jobId": "job_tju5oer5o5cv",
+      "giftId": "gift_yetryxmzz8sg",
+      "generateSeconds": 9.267,
+      "draftId": "draft_hd7vbfb9p7x9",
+      "shareLink": "http://127.0.0.1:8790/gift/g/gift_yetryxmzz8sg"
+    },
+    "B": {
+      "jobId": "job_wxvyjdomxzgo",
+      "giftId": "gift_alxqgee8birp",
+      "generateSeconds": 9.344,
+      "draftId": "draft_mp8emafkzpnk",
+      "storyId": "gift-giftalxqgee8birp"
+    }
+  },
+  "finishedAt": "2026-11-04T19:16:05.478Z",
+  "seconds": 196,
+  "checks": [
+    {
+      "name": "A: public sample loads, audio not started before a click",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: generic wish is not accepted as a personal detail (C03)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: after reload the same draft keeps names, card and entry (C04)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: preview shows only user content",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: \"已收集 1 段回忆，可以试玩\" after confirming",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: production job READY through the real pipeline",
+      "ok": true,
+      "detail": "job_tju5oer5o5cv READY in 9.1s"
+    },
+    {
+      "name": "A: work page says private by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "A: author plays the generated gift to the full ending (desktop, real keyboard input)",
+      "ok": true,
+      "detail": "14/14 checks, 58s"
+    },
+    {
+      "name": "A: refresh → 继续 restores scene/position/progress (resume run)",
+      "ok": true,
+      "detail": "16/16 checks"
+    },
+    {
+      "name": "unauthorized: data/story.json → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: data/world.json → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: assets/chars/recipient.png → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: assets/album/memory_01.png → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: play page redirects to neutral cover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: manifest → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unauthorized: download → 401/404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cover before sharing is neutral (not_open, no names)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "another author session cannot read gift A (404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "another author session cannot read draft A (404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dev-mode mailer clearly labelled and returns the code on the page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "share link contains no password",
+      "ok": true,
+      "detail": "http://127.0.0.1:8790/gift/g/gift_yetryxmzz8sg"
+    },
+    {
+      "name": "recipient cover shows no names before unlock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wrong password rejected with a neutral message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recipient (no account) plays to the full ending on 390×844 touch",
+      "ok": true,
+      "detail": "12/12 checks, 34s"
+    },
+    {
+      "name": "recipient session can read the manifest of the current version",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recipient session cannot read author management (401/404)",
+      "ok": true,
+      "detail": "401"
+    },
+    {
+      "name": "after the author stops sharing, the old recipient session gets 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "old link shows a neutral \"not open\" page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: unassigned paragraph stays visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: HEIC is refused up-front with a clear message (C06)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: conflicting dates shown side by side with their sources (C07)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: production job READY through the real pipeline",
+      "ok": true,
+      "detail": "job_wxvyjdomxzgo READY in 9.1s"
+    },
+    {
+      "name": "B: work page says private by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B: author plays gift B to the full ending on 390×844 touch",
+      "ok": true,
+      "detail": "12/12 checks, 34s"
+    },
+    {
+      "name": "B: compiled story keeps the original paragraph verbatim and uses the user photo",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "pageErrors": [],
+  "log": [
+    "[   0.8s] screenshot 01-A-home-1440.png",
+    "[   0.9s] screenshot 02-A-sample.png",
+    "[   1.4s] PASS A: public sample loads, audio not started before a click",
+    "[   1.6s] screenshot 03-A-sample-title.png",
+    "[   3.3s] screenshot 04-A-sample-playing.png",
+    "[   3.6s] screenshot 05-A-create.png",
+    "[   3.7s] PASS A: generic wish is not accepted as a personal detail (C03)",
+    "[   5.0s] screenshot 06-A-capture-questions.png",
+    "[   5.1s] screenshot 07-A-capture-photo-tab.png",
+    "[   6.1s] PASS A: after reload the same draft keeps names, card and entry (C04)",
+    "[   6.1s] PASS A: preview shows only user content",
+    "[   7.0s] PASS A: \"已收集 1 段回忆，可以试玩\" after confirming",
+    "[   7.1s] screenshot 08-A-memories.png",
+    "[   8.3s] screenshot 09-A-style.png",
+    "[   8.6s] screenshot 10-A-review.png",
+    "[  17.7s] PASS A: production job READY through the real pipeline — job_tju5oer5o5cv READY in 9.1s",
+    "[  17.7s] screenshot 11-A-job-ready.png",
+    "[  17.8s] PASS A: work page says private by default",
+    "[  17.9s] screenshot 12-A-work.png",
+    "[  18.6s] screenshot 13-A-author-player.png",
+    "[  77.4s] PASS A: author plays the generated gift to the full ending (desktop, real keyboard input) — 14/14 checks, 58s",
+    "[ 106.5s] PASS A: refresh → 继续 restores scene/position/progress (resume run) — 16/16 checks",
+    "[ 106.6s] PASS unauthorized: data/story.json → 404",
+    "[ 106.6s] PASS unauthorized: data/world.json → 404",
+    "[ 106.6s] PASS unauthorized: assets/chars/recipient.png → 404",
+    "[ 106.6s] PASS unauthorized: assets/album/memory_01.png → 404",
+    "[ 106.6s] PASS unauthorized: play page redirects to neutral cover",
+    "[ 106.6s] PASS unauthorized: manifest → 404",
+    "[ 106.6s] PASS unauthorized: download → 401/404",
+    "[ 106.6s] PASS cover before sharing is neutral (not_open, no names)",
+    "[ 106.8s] PASS another author session cannot read gift A (404)",
+    "[ 106.8s] PASS another author session cannot read draft A (404)",
+    "[ 107.0s] screenshot 14-A-share-needs-account.png",
+    "[ 107.1s] PASS dev-mode mailer clearly labelled and returns the code on the page",
+    "[ 107.1s] screenshot 15-A-bind-devcode.png",
+    "[ 107.6s] PASS share link contains no password — http://127.0.0.1:8790/gift/g/gift_yetryxmzz8sg",
+    "[ 107.7s] screenshot 16-A-share-enabled.png",
+    "[ 107.9s] PASS recipient cover shows no names before unlock",
+    "[ 107.9s] screenshot 17-R-cover-390.png",
+    "[ 108.1s] PASS wrong password rejected with a neutral message",
+    "[ 108.1s] screenshot 18-R-wrong-password.png",
+    "[ 108.9s] screenshot 19-R-unlocked-player-390.png",
+    "[ 144.0s] PASS recipient (no account) plays to the full ending on 390×844 touch — 12/12 checks, 34s",
+    "[ 144.0s] PASS recipient session can read the manifest of the current version",
+    "[ 144.0s] PASS recipient session cannot read author management (401/404) — 401",
+    "[ 144.1s] PASS after the author stops sharing, the old recipient session gets 404",
+    "[ 144.2s] PASS old link shows a neutral \"not open\" page",
+    "[ 144.3s] screenshot 20-R-after-stop.png",
+    "[ 145.1s] screenshot 21-B-home-390.png",
+    "[ 146.8s] screenshot 22-B-text-assigned.png",
+    "[ 146.8s] PASS B: unassigned paragraph stays visible",
+    "[ 146.9s] PASS B: HEIC is refused up-front with a clear message (C06)",
+    "[ 148.3s] screenshot 23-B-photo-ready.png",
+    "[ 148.4s] PASS B: conflicting dates shown side by side with their sources (C07)",
+    "[ 148.6s] screenshot 24-B-date-conflict.png",
+    "[ 151.0s] screenshot 25-B-style-390.png",
+    "[ 151.2s] screenshot 26-B-review.png",
+    "[ 160.4s] PASS B: production job READY through the real pipeline — job_wxvyjdomxzgo READY in 9.1s",
+    "[ 160.5s] screenshot 27-B-job-ready.png",
+    "[ 160.6s] PASS B: work page says private by default",
+    "[ 160.6s] screenshot 28-B-work.png",
+    "[ 195.7s] PASS B: author plays gift B to the full ending on 390×844 touch — 12/12 checks, 34s",
+    "[ 195.7s] PASS B: compiled story keeps the original paragraph verbatim and uses the user photo"
+  ],
+  "ok": true
+}

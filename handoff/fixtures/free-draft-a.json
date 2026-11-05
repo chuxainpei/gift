@@ -1,0 +1,93 @@
+{
+  "fixtureMeta": {
+    "dataMode": "fixture",
+    "fictional": true,
+    "notAValidRuntimeStory": true,
+    "notEvidenceOfGenerationOrPayment": true,
+    "note": "供界面与契约开发；不能直接传入现有produce；选项ID仅示例，最终题库须由Hark发布版本。"
+  },
+  "data": {
+    "id": "draft_fixture_a",
+    "revision": 3,
+    "ownerId": "actor_fixture_a",
+    "contractVersion": "gift-contract/1.0.0",
+    "plan": "free",
+    "names": {
+      "sender": "阿禾",
+      "recipient": "小满"
+    },
+    "captureMode": "questions",
+    "answers": [
+      {
+        "questionId": "Q01",
+        "value": "anniversary",
+        "state": "answered"
+      },
+      {
+        "questionId": "Q04",
+        "value": "questions",
+        "state": "answered"
+      }
+    ],
+    "memories": [
+      {
+        "id": "memory_fixture_a1",
+        "title": "最后一块饼干",
+        "originalText": "图书馆快闭馆时，你把最后一块饼干留给了我。",
+        "source": {
+          "kind": "manual",
+          "referenceId": null,
+          "paragraphIndex": null
+        },
+        "sceneCategory": "library",
+        "confirmed": true,
+        "order": 0,
+        "timeText": "",
+        "placeLabel": "图书馆",
+        "actorIds": [
+          "recipient",
+          "sender"
+        ],
+        "photoAssetId": null,
+        "objectLabel": "饼干",
+        "interaction": "find_object"
+      }
+    ],
+    "assetIds": [],
+    "route": {
+      "routeId": "free_short",
+      "catalogVersion": "catalog-fixture-1",
+      "reasonCodes": [
+        "FREE_FIXED_ROUTE"
+      ],
+      "confirmed": true
+    },
+    "characters": [
+      {
+        "id": "recipient",
+        "name": "小满",
+        "role": "recipient",
+        "mode": "template",
+        "look": {
+          "hairStyle": "bob",
+          "glasses": true
+        }
+      },
+      {
+        "id": "sender",
+        "name": "阿禾",
+        "role": "sender",
+        "mode": "template",
+        "look": {
+          "hairStyle": "short"
+        }
+      }
+    ],
+    "letters": {
+      "opening": "",
+      "ending": "那块饼干的甜，我一直记得。"
+    },
+    "status": "DRAFT",
+    "updatedAt": "2026-11-05T00:00:00+08:00"
+  }
+}

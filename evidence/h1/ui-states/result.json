@@ -1,0 +1,198 @@
+{
+  "ranAt": "2026-11-04T19:17:15.219Z",
+  "ok": true,
+  "passed": 38,
+  "total": 38,
+  "checks": [
+    {
+      "name": "320px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "320px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "320px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "320px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "320px: buttons/links ≥ 44px tall",
+      "ok": true,
+      "detail": "0 too small"
+    },
+    {
+      "name": "375px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "375px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "375px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "375px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "375px: buttons/links ≥ 44px tall",
+      "ok": true,
+      "detail": "0 too small"
+    },
+    {
+      "name": "390px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "390px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "390px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "390px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "390px: buttons/links ≥ 44px tall",
+      "ok": true,
+      "detail": "0 too small"
+    },
+    {
+      "name": "768px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "768px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "768px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "768px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1024px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1024px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1024px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1024px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1440px /: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1440px /create: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1440px /works: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "1440px /sample: no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "works empty state offers the first action",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "failed job page names the failed step and offers retry",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "retry from the UI recovers the job to READY",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "upgrade page states payment / photo characters are not available",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "checkout page: payment not enabled, no price shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown gift: neutral not-found cover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "private gift: neutral \"not open\" cover without names",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sample load failure shows retry and 开始制作",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline edit shows \"本地待同步\" with a retry button, not \"已保存\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after reconnect the offline edit is saved on the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stale tab gets a side-by-side conflict dialog instead of overwriting (C05)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

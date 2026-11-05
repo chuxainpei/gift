@@ -1,0 +1,29 @@
+[Unit]
+Description=我记忆里的可爱的你 · gift site (web + API + production worker) on 127.0.0.1:__PORT__
+After=network.target
+
+[Service]
+Type=simple
+User=giftsite
+Group=giftsite
+WorkingDirectory=/opt/gift-site/current
+EnvironmentFile=/opt/gift-site/gift-site.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/gift-site/runtime/node/bin/node --disable-warning=ExperimentalWarning apps/api/src/server.mjs
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+MemoryMax=1200M
+CPUQuota=150%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/gift-site/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target

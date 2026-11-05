@@ -1,0 +1,143 @@
+{
+  "mode": "desktop",
+  "prefix": "/gift/g/gift_yetryxmzz8sg/play/",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "touch": false,
+  "browser": "chromium 153.0.8010.0",
+  "renderer": "Phaser CANVAS (default build setting)",
+  "result": "completed",
+  "ok": true,
+  "seconds": 58,
+  "scenesVisited": [
+    "s01_home",
+    "s04_park"
+  ],
+  "checks": [
+    {
+      "name": "title shows story title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel CJK font loaded (no tofu fallback needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio not started before first interaction",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio unlocked by the first click and music playing",
+      "ok": true,
+      "detail": "{\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}"
+    },
+    {
+      "name": "locked exit \"home_to_park\" blocks until its step is done",
+      "ok": true,
+      "detail": "先看看家门口的信箱吧。"
+    },
+    {
+      "name": "ending letter shows the story letter text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ending reached with finale + after-ending buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "state marked ended and every step done",
+      "ok": true,
+      "detail": "4/4"
+    },
+    {
+      "name": "restart cancelled keeps the finished save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "confirmed restart resets progress, album and position",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "playthrough video recorded",
+      "ok": true,
+      "detail": "playthrough.mp4"
+    },
+    {
+      "name": "no console errors / page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed or 4xx/5xx requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all 101 requests same-origin under /gift/g/gift_yetryxmzz8sg/play/",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedByNavigation": [
+    "http://127.0.0.1:8790/gift/g/gift_yetryxmzz8sg/play/assets/audio/theme.wav"
+  ],
+  "requestCount": 101,
+  "screenshots": [
+    "01-title.png",
+    "02-help.png",
+    "03-chapter-card.png",
+    "04-scene-s01_home.png",
+    "05-locked-exit.png",
+    "06-album-early.png",
+    "07-scene-s04_park.png",
+    "08-ending-letter.png",
+    "09-ending-pixel-transition.png",
+    "10-ending-toon-1.png",
+    "11-ending-final.png",
+    "12-ending-album-revisit.png",
+    "13-ending-restart-confirm.png",
+    "14-after-restart.png"
+  ],
+  "video": "playthrough.mp4",
+  "log": [
+    "[   1.4s] screenshot 01-title.png",
+    "[   1.5s] PASS title shows story title",
+    "[   1.5s] PASS pixel CJK font loaded (no tofu fallback needed)",
+    "[   1.5s] PASS audio not started before first interaction",
+    "[   2.2s] screenshot 02-help.png",
+    "[   2.7s] PASS audio unlocked by the first click and music playing — {\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}",
+    "[   4.0s] screenshot 03-chapter-card.png",
+    "[   4.7s] screenshot 04-scene-s01_home.png",
+    "[  14.0s] screenshot 05-locked-exit.png",
+    "[  14.0s] PASS locked exit \"home_to_park\" blocks until its step is done — 先看看家门口的信箱吧。",
+    "[  22.4s] ✓ s01 看看家门口的信箱  (scene=s01_home, album 0/1, items 1)",
+    "[  22.7s] screenshot 06-album-early.png",
+    "[  23.0s] → exit home_to_park (s01_home → s04_park)",
+    "[  32.6s] screenshot 07-scene-s04_park.png",
+    "[  32.6s] ✓ s02 沿着东边的小路去公园  (scene=s04_park, album 0/1, items 1)",
+    "[  36.4s] ✓ s03 看看长椅旁的饼干  (scene=s04_park, album 1/1, items 2)",
+    "[  42.8s] screenshot 08-ending-letter.png",
+    "[  42.8s] PASS ending letter shows the story letter text",
+    "[  43.7s] screenshot 09-ending-pixel-transition.png",
+    "[  45.0s] screenshot 10-ending-toon-1.png",
+    "[  46.7s] screenshot 11-ending-final.png",
+    "[  46.7s] PASS ending reached with finale + after-ending buttons",
+    "[  46.7s] PASS state marked ended and every step done — 4/4",
+    "[  47.1s] screenshot 12-ending-album-revisit.png",
+    "[  47.7s] screenshot 13-ending-restart-confirm.png",
+    "[  48.0s] PASS restart cancelled keeps the finished save",
+    "[  48.5s] PASS confirmed restart resets progress, album and position",
+    "[  49.6s] screenshot 14-after-restart.png"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "fixtureMeta": {
+    "dataMode": "fixture",
+    "fictional": true,
+    "notAValidRuntimeStory": true,
+    "notEvidenceOfGenerationOrPayment": true,
+    "note": "供界面与契约开发；不能直接传入现有produce；选项ID仅示例，最终题库须由Hark发布版本。"
+  },
+  "data": {
+    "trialEnabled": false,
+    "photoCharactersEnabled": false,
+    "paymentEnabled": false,
+    "webViewEnabled": false,
+    "miniGameEnabled": false,
+    "sharingEnabled": false,
+    "downloadsEnabled": false,
+    "textFileImportEnabled": false,
+    "availableRouteIds": [],
+    "note": "默认关闭；开发演示可显式打开相应mock能力，但不能当真实服务状态。"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "gift-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "「我记忆里的可爱的你」 website + shared API + production worker (gift-contract/1.0.0)",
+  "type": "module",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node apps/api/src/server.mjs",
+    "migrate": "node apps/api/src/migrate.mjs",
+    "build:engine": "node engine/build-bundle.mjs",
+    "build:images": "python3 apps/web/tools/make_images.py && node apps/web/tools/build-samples.mjs",
+    "test:unit": "node --test tests/unit/compiler.test.mjs",
+    "test:api": "node tests/api/api-suite.mjs",
+    "test:e2e": "node tests/e2e/web-flow.mjs",
+    "release": "sh deploy/build-release.sh"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

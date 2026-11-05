@@ -1,0 +1,277 @@
+{
+  "fixtureMeta": {
+    "dataMode": "fixture",
+    "fictional": true,
+    "notAValidRuntimeStory": true,
+    "notEvidenceOfGenerationOrPayment": true,
+    "note": "供界面与契约开发；不能直接传入现有produce；选项ID仅示例，最终题库须由Hark发布版本。"
+  },
+  "scenarios": [
+    {
+      "name": "job-queued",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_queued",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "QUEUED",
+          "stage": "queued",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [],
+          "errorCode": null
+        }
+      }
+    },
+    {
+      "name": "job-generating",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_generating",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "GENERATING",
+          "stage": "generating",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [],
+          "errorCode": null
+        }
+      }
+    },
+    {
+      "name": "job-assembling",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_assembling",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "ASSEMBLING",
+          "stage": "assembling",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [],
+          "errorCode": null
+        }
+      }
+    },
+    {
+      "name": "job-needs_input",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_needs_input",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "NEEDS_INPUT",
+          "stage": "needs_input",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [
+            "characters[0].referenceAssetId"
+          ],
+          "errorCode": "CHARACTER_INPUT_INVALID"
+        }
+      }
+    },
+    {
+      "name": "job-verifying",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_verifying",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "VERIFYING",
+          "stage": "verifying",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [],
+          "errorCode": null
+        }
+      }
+    },
+    {
+      "name": "job-ready",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_ready",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "READY",
+          "stage": "ready",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": false,
+          "needsInputFields": [],
+          "errorCode": null
+        }
+      }
+    },
+    {
+      "name": "job-failed",
+      "httpStatus": 200,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_failed",
+        "data": {
+          "id": "job_fixture_a",
+          "giftId": "gift_fixture_a",
+          "snapshotId": "snapshot_fixture_a",
+          "state": "FAILED",
+          "stage": "failed",
+          "attempt": 1,
+          "updatedAt": "2026-11-05T00:00:00+08:00",
+          "percent": null,
+          "retryable": true,
+          "needsInputFields": [],
+          "errorCode": "JOB_FAILED"
+        }
+      }
+    },
+    {
+      "name": "error-revision_conflict",
+      "httpStatus": 409,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "REVISION_CONFLICT",
+          "message": "这份草稿有新的修改，请选择保留的内容。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-quota_exceeded",
+      "httpStatus": 429,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "QUOTA_EXCEEDED",
+          "message": "今天的免费制作次数已用完，草稿仍会保存。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-quote_expired",
+      "httpStatus": 409,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "QUOTE_EXPIRED",
+          "message": "报价已更新，请重新确认。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-capability_unavailable",
+      "httpStatus": 403,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "CAPABILITY_UNAVAILABLE",
+          "message": "这项能力暂未开放，已保存你的资料。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-upload_rejected",
+      "httpStatus": 422,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "UPLOAD_REJECTED",
+          "message": "这张图片未能处理，请换一张或重试。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-gift_expired",
+      "httpStatus": 403,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "GIFT_EXPIRED",
+          "message": "这份礼物已到期。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-gift_disabled",
+      "httpStatus": 403,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "GIFT_DISABLED",
+          "message": "这份礼物暂时无法打开。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-auth_required",
+      "httpStatus": 401,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "AUTH_REQUIRED",
+          "message": "请重新验证身份，草稿已保留。",
+          "retryable": false
+        }
+      }
+    },
+    {
+      "name": "error-internal_error",
+      "httpStatus": 503,
+      "body": {
+        "contractVersion": "gift-contract/1.0.0",
+        "requestId": "request_fixture_error",
+        "error": {
+          "code": "INTERNAL_ERROR",
+          "message": "暂时连接不上，请稍后重试。",
+          "retryable": true
+        }
+      }
+    }
+  ]
+}

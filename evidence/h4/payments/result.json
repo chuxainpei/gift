@@ -1,0 +1,386 @@
+{
+  "suite": "payments-suite",
+  "at": "2026-11-04T19:23:47.726Z",
+  "passed": 63,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "P01",
+      "name": "no QR uploaded → paymentEnabled=false with a reason; product closed, no price",
+      "ok": true,
+      "detail": "付费版暂未开放：收款二维码未上传"
+    },
+    {
+      "id": "P01",
+      "name": "full_gift (4 scenes + photo AI) stays closed and labelled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P02",
+      "name": "ops endpoints refuse missing / wrong ADMIN_TOKEN (orders list, QR upload)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P03",
+      "name": "QR upload rejects a non-image",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P03",
+      "name": "admin uploads WeChat QR → payment opens (manual_qr, channel wechat, ¥39.00)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P03",
+      "name": "ops QR status lists wechat present, alipay absent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P04",
+      "name": "anonymous (not bound) author cannot get a quote → AUTH_REQUIRED needsAccount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S01",
+      "name": "slug cannot be assigned before a paid order is confirmed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P04",
+      "name": "full_gift cannot be quoted (not built)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P05",
+      "name": "quote amount comes from the server (client price ignored): 3900 fen CNY, includes/excludes listed",
+      "ok": true,
+      "detail": "{\"a\":3900}"
+    },
+    {
+      "id": "P05",
+      "name": "expired quote → 409 QUOTE_EXPIRED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P06",
+      "name": "order created: UNPAID, 6-char reference [A-Z2-9], exact amount, QR + instructions + manual notice",
+      "ok": true,
+      "detail": "KAFRGM"
+    },
+    {
+      "id": "P06",
+      "name": "same Idempotency-Key → same order (replayed); same quote with a new key → same order, no duplicate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P06",
+      "name": "a second order while one is open → 409 PAYMENT_PENDING pointing to the open order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P07",
+      "name": "QR image served to the order owner only (private, no-store); other author → 404, anonymous → 401",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P07",
+      "name": "another author cannot read or claim the order",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P08",
+      "name": "unpaid order expires after ORDER_UNPAID_TTL_SEC → EXPIRED; claiming it → 409 ORDER_EXPIRED",
+      "ok": true,
+      "detail": "EXPIRED"
+    },
+    {
+      "id": "P08",
+      "name": "expired order no longer exposes the QR",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P09",
+      "name": "「我已付款」 → PENDING_REVIEW (claimed channel + review deadline); repeating it is idempotent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P09",
+      "name": "buyer cannot cancel after claiming payment",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P10",
+      "name": "forged channel callback (403 CAPABILITY_UNAVAILABLE) and forged client \"paid\" fields change nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P11",
+      "name": "ops list shows the pending order with reference, amount, claim time, masked buyer email",
+      "ok": true,
+      "detail": "b***@example.test"
+    },
+    {
+      "id": "P11",
+      "name": "ops lookup by reference code (case-insensitive)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P12",
+      "name": "admin reject → REJECTED; buyer sees the reason; gift stays unpaid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P13",
+      "name": "claimed order not reviewed within ORDER_REVIEW_TTL_SEC → EXPIRED (claim kept), never PAID by itself",
+      "ok": true,
+      "detail": "EXPIRED"
+    },
+    {
+      "id": "P14",
+      "name": "admin can still confirm an expired claim → PAID",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P14",
+      "name": "double / concurrent confirm is idempotent: exactly one transition, later calls alreadyConfirmed=true (also by reference)",
+      "ok": true,
+      "detail": "once=1"
+    },
+    {
+      "id": "P15",
+      "name": "PAID unlocks what is built: paid=true, retention ≈ 365 days, can.setSlug; photo characters still closed",
+      "ok": true,
+      "detail": "days=365.00"
+    },
+    {
+      "id": "P15",
+      "name": "buyer order page shows PAID, no QR any more, refund can be requested",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P15",
+      "name": "a PAID order cannot be rejected (must use refund)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P15",
+      "name": "no second purchase for an already paid gift",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P15",
+      "name": "server-side payment_verified event recorded (client copies are dropped)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S02",
+      "name": "slug rules enforced by the API: length / reserved / blocklist → 422 SLUG_INVALID",
+      "ok": true,
+      "detail": "length,reserved,blocked"
+    },
+    {
+      "id": "S03",
+      "name": "valid slug assigned (normalised), alias + subdomain URLs returned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S04",
+      "name": "uniqueness: another paid gift cannot take the same slug (409 SLUG_TAKEN; check says taken)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S05",
+      "name": "one slug per gift: changing it releases the old one (now usable by another paid gift)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S05",
+      "name": "other author cannot set a slug on a gift they do not own",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H01",
+      "name": "Host <slug>.gift.pkusi.com → / serves the SPA locked to that gift (gift-alias meta, base /gift/, noindex)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H01",
+      "name": "unknown slug host → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H02",
+      "name": "cover API on the slug host works for its gift only (two-way check: other gift id → 404)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H03",
+      "name": "slug host exposes no author/ops/session API or other pages (all 404)",
+      "ok": true,
+      "detail": "404,404,404,404,404,404"
+    },
+    {
+      "id": "H03",
+      "name": "static assets (css/js/img) are served on the slug host",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H04",
+      "name": "before unlock: private story 404, player index redirects to the host root cover",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H05",
+      "name": "passphrase rules identical: wrong → 403 PASSWORD_INVALID, right → unlocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H05",
+      "name": "recipient cookie is host-only (no Domain=), Path=/gift/, HttpOnly — cannot leak to other slugs or pkusi.com",
+      "ok": true,
+      "detail": "gr_gift_f2reterhyo5l=…; Path=/gift/; SameSite=Lax; Max-Age=2592000; HttpOnly"
+    },
+    {
+      "id": "H06",
+      "name": "after unlock the private story loads on its own host; the same gift path on another slug host → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H06",
+      "name": "author session cookie is ignored on the slug host (isOwner=false; no author preview there)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H07",
+      "name": "path alias /gift/s/<slug>/ (no wildcard DNS needed): 301 to trailing slash, 200 with the gift, unknown → 404 neutral",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H07",
+      "name": "old /gift/g/<id> address keeps working for paid gifts",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R01",
+      "name": "buyer refund request → REFUND_PENDING (no money movement claimed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R02",
+      "name": "admin marks refunded → refundStatus REFUNDED, notice says money moves outside the system; second call alreadyRefunded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R02",
+      "name": "refund ends the paid entitlements: paid=false, slug released (alias + host 404), retention back to the free period",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S06",
+      "name": "deleting a paid gift releases its slug",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P16",
+      "name": "buyer can cancel an unpaid order (CANCELED); its QR is gone",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P17",
+      "name": "code audit: exactly one statement sets payment_status=PAID, inside the ADMIN_TOKEN-protected confirm route",
+      "ok": true,
+      "detail": "setters=1"
+    },
+    {
+      "id": "M01",
+      "name": "production health: mailer=smtp",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P18",
+      "name": "file drop in DATA_DIR/payqr/alipay.jpg opens payment without restart (channel alipay, ¥19.90)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M02",
+      "name": "production OTP mail delivered through the SMTP client (TLS + AUTH as bran@pkusi.com, UTF-8 subject, From name); binding succeeds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M03",
+      "name": "PRODUCTION never auto-confirms: claim + forged callback + fault header + wrong admin token over 5 s → PENDING_REVIEW then EXPIRED, never PAID",
+      "ok": true,
+      "detail": "PENDING_REVIEW→EXPIRED"
+    },
+    {
+      "id": "M03",
+      "name": "gift still unpaid in production until a human confirms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M04",
+      "name": "ADMIN_NOTIFY_EMAIL gets a \"待核对转账\" mail with the reference when the buyer claims",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M05",
+      "name": "only the admin confirm makes it PAID in production; buyer gets a \"付款已确认\" mail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M06",
+      "name": "no SMTP password in server logs",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

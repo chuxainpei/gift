@@ -1,0 +1,29 @@
+{
+  "name": "pixel-letter-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "produce": "node tools/produce.mjs",
+    "validate": "node tools/validate.mjs",
+    "validate:selftest": "node tests/validator-selftest.mjs",
+    "assets": "python3 tools/make_assets.py",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:dist": "node tools/check-dist.mjs",
+    "e2e": "node tests/e2e/playthrough.mjs",
+    "serve": "node tools/serve-dist.mjs",
+    "package:source": "python3 tools/package_source.py"
+  },
+  "dependencies": {
+    "phaser": "^3.90.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "ajv": "^8.17.1",
+    "playwright-core": "^1.56.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
+  },
+  "description": "Story JSON → playable pixel narrative web game (validate, assets, build, real-browser playthrough, zip)"
+}

@@ -1,0 +1,116 @@
+{
+  "tarball": "gift-site-20261105-9310a3fe47.tgz",
+  "extractedTo": "/tmp/gift-rel-fSbXTH",
+  "checks": [
+    {
+      "name": "SHA256SUMS verifies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install.sh present + bash syntax ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "set-smtp.sh shipped (deploy/ and app/deploy/) + bash syntax ok",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wildcard nginx template shipped (written only with GIFT_WILDCARD=1)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "RELEASE.json contract version is gift-contract/1.1.0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mail-test CLI present (usage → exit 2)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no node_modules except engine runtime deps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "health ok in production mode",
+      "ok": true,
+      "detail": "{\"env\":\"production\",\"mailer\":\"disabled\",\"python\":{\"PIL\":true,\"fontTools\":true,\"brotli\":false}}"
+    },
+    {
+      "name": "MAILER=dev is forced off in production",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "web index under /gift/ with <base href=\"/gift/\">",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "public sample served",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nothing served outside /gift/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unknown paid subdomain host → 404, unknown /gift/s/<slug>/ alias → 404",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "production default: paid checkout closed (no price / QR), subdomains not advertised",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "account binding reports CAPABILITY_UNAVAILABLE without a mail provider",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "extracted worker produces a READY gift (fault header ignored in production)",
+      "ok": true,
+      "detail": "READY attempt 1 compile:2ms validate:272ms assets:5932ms font:456ms assemble:12ms verify:3ms"
+    },
+    {
+      "name": "author can open the gated player files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "anonymous visitor blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ops endpoint requires and accepts the admin token",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "ok": true,
+  "serverLogTail": [
+    "2026-11-04T19:27:30.744Z 2a3cd678a75a GET /gift/api/v1/jobs/job_… 200 2ms",
+    "2026-11-04T19:27:31.448Z 66533e9c99ef GET /gift/api/v1/jobs/job_… 200 2ms",
+    "2026-11-04T19:27:32.151Z 3ffbb3012b25 GET /gift/api/v1/jobs/job_… 200 2ms",
+    "2026-11-04T19:27:32.856Z c888df147bc2 GET /gift/api/v1/jobs/job_… 200 3ms",
+    "2026-11-04T19:27:33.560Z 9eb866a57452 GET /gift/api/v1/jobs/job_… 200 2ms",
+    "[worker] job job_iecvcur4208f READY gift=gift_blfk8ti2t9hp version=ver_ebvyprwlu0uh artifact=fadbe24992a3c582",
+    "2026-11-04T19:27:34.263Z 2ecfb543d8cd GET /gift/api/v1/jobs/job_… 200 1ms",
+    "2026-11-04T19:27:34.267Z ac98109435c1 GET /gift/g/gift_…/play/data/story.json 200 2ms",
+    "2026-11-04T19:27:34.269Z 5cd5cf1c24ef GET /gift/g/gift_…/play/data/story.json 404 1ms",
+    "2026-11-04T19:27:34.270Z 3a57f62d378a GET /gift/api/v1/ops/jobs 200 1ms",
+    "2026-11-04T19:27:34.272Z b9ffd2cfdc69 GET /gift/api/v1/ops/jobs 403 1ms",
+    ""
+  ]
+}

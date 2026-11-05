@@ -1,0 +1,147 @@
+{
+  "mode": "resume",
+  "prefix": "/gift/g/gift_yetryxmzz8sg/play/",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "touch": false,
+  "browser": "chromium 153.0.8010.0",
+  "renderer": "Phaser CANVAS (default build setting)",
+  "result": "completed",
+  "ok": true,
+  "seconds": 28,
+  "scenesVisited": [
+    "s01_home",
+    "s04_park"
+  ],
+  "checks": [
+    {
+      "name": "title shows story title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel CJK font loaded (no tofu fallback needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio not started before first interaction",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio unlocked by the first click and music playing",
+      "ok": true,
+      "detail": "{\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}"
+    },
+    {
+      "name": "after reload: 继续 enabled and shows chapter",
+      "ok": true,
+      "detail": "继续02 / 02 · 回忆 · 长椅旁的回忆"
+    },
+    {
+      "name": "resume restores scene",
+      "ok": true,
+      "detail": "s04_park → s04_park"
+    },
+    {
+      "name": "resume restores position (±2px)",
+      "ok": true,
+      "detail": "47.4,190 → 47,190"
+    },
+    {
+      "name": "resume restores completed steps, items and partial progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "progress continues after resume (+1 step)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "music toggle stops and restarts the music",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restart needs confirmation (cancel keeps progress)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "confirmed restart resets progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after restart + reload the fresh save is what continues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors / page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed or 4xx/5xx requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all 262 requests same-origin under /gift/g/gift_yetryxmzz8sg/play/",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedByNavigation": [
+    "http://127.0.0.1:8790/gift/g/gift_yetryxmzz8sg/play/assets/audio/theme.wav"
+  ],
+  "requestCount": 262,
+  "screenshots": [
+    "01-title.png",
+    "02-chapter-card.png",
+    "03-scene-s01_home.png",
+    "04-scene-s04_park.png",
+    "05-resume-before-reload.png",
+    "06-resume-title.png",
+    "07-resume-after-continue.png",
+    "08-menu-music-off.png",
+    "09-restart-confirm.png"
+  ],
+  "video": null,
+  "log": [
+    "[   1.3s] screenshot 01-title.png",
+    "[   1.4s] PASS title shows story title",
+    "[   1.4s] PASS pixel CJK font loaded (no tofu fallback needed)",
+    "[   1.4s] PASS audio not started before first interaction",
+    "[   1.6s] PASS audio unlocked by the first click and music playing — {\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}",
+    "[   2.9s] screenshot 02-chapter-card.png",
+    "[   3.6s] screenshot 03-scene-s01_home.png",
+    "[   5.3s] ✓ s01 看看家门口的信箱  (scene=s01_home, album 0/1, items 1)",
+    "[   5.3s] → exit home_to_park (s01_home → s04_park)",
+    "[  15.5s] screenshot 04-scene-s04_park.png",
+    "[  15.6s] ✓ s02 沿着东边的小路去公园  (scene=s04_park, album 0/1, items 1)",
+    "[  18.8s] screenshot 05-resume-before-reload.png",
+    "[  18.8s] before reload: scene=s04_park pos=47.4,190 done=2 partial={} items=note",
+    "[  19.3s] PASS after reload: 继续 enabled and shows chapter — 继续02 / 02 · 回忆 · 长椅旁的回忆",
+    "[  19.4s] screenshot 06-resume-title.png",
+    "[  20.3s] screenshot 07-resume-after-continue.png",
+    "[  20.3s] PASS resume restores scene — s04_park → s04_park",
+    "[  20.3s] PASS resume restores position (±2px) — 47.4,190 → 47,190",
+    "[  20.3s] PASS resume restores completed steps, items and partial progress",
+    "[  23.7s] ✓ s03 看看长椅旁的饼干  (scene=s04_park, album 1/1, items 2)",
+    "[  23.7s] PASS progress continues after resume (+1 step)",
+    "[  24.6s] screenshot 08-menu-music-off.png",
+    "[  25.2s] PASS music toggle stops and restarts the music",
+    "[  25.8s] screenshot 09-restart-confirm.png",
+    "[  26.0s] PASS restart needs confirmation (cancel keeps progress)",
+    "[  27.6s] PASS confirmed restart resets progress",
+    "[  28.2s] PASS after restart + reload the fresh save is what continues"
+  ]
+}

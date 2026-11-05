@@ -1,0 +1,370 @@
+{
+  "base": "http://127.0.0.1:8790/gift",
+  "ranAt": "2026-11-04T19:11:45.352Z",
+  "seconds": 62,
+  "ok": true,
+  "passed": 51,
+  "total": 51,
+  "checks": [
+    {
+      "id": "C09",
+      "name": "two different gifts produced concurrently, both READY",
+      "ok": true,
+      "detail": "READY/READY"
+    },
+    {
+      "id": "C09",
+      "name": "outputs isolated: different story ids, A text only in A, B text only in B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "A cannot read B manifest / gift / job",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "A cannot fetch B private files through the player path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "A cannot fetch B resource by id",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C02",
+      "name": "no photo AI called for free trials (costs.aiCalls = 0)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C08",
+      "name": "double submit with the same Idempotency-Key → one job",
+      "ok": true,
+      "detail": "202/202 job_x43cfjzncl69 job_x43cfjzncl69"
+    },
+    {
+      "id": "C08",
+      "name": "same key with different parameters → 409 IDEMPOTENCY_CONFLICT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C08",
+      "name": "second generation while one is running → 409 (no second job)",
+      "ok": true,
+      "detail": "409"
+    },
+    {
+      "id": "C08",
+      "name": "quota counts one trial",
+      "ok": true,
+      "detail": "{\"day\":\"2026-11-05\",\"usedToday\":1,\"perDay\":2,\"activeFreeGifts\":[\"gift_0lhuh2gnh1go\"]}"
+    },
+    {
+      "id": "C08",
+      "name": "editing a draft does not consume quota",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "confirm",
+      "name": "stale confirmation after an edit → 409, must re-confirm",
+      "ok": true,
+      "detail": "REVISION_CONFLICT"
+    },
+    {
+      "id": "quota",
+      "name": "one active free gift: second trial needs explicit replacement confirmation",
+      "ok": true,
+      "detail": "每位用户同时保留一份免费作品。继续生成后，新作品完成时旧作品会停用（包括已分享的链接）。"
+    },
+    {
+      "id": "share",
+      "name": "recipient unlock works without an account",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "quota",
+      "name": "replacement confirmed → new job accepted (2nd trial today)",
+      "ok": true,
+      "detail": "202"
+    },
+    {
+      "id": "quota",
+      "name": "old gift stays active while the replacement is still producing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "quota",
+      "name": "replacement READY → old free gift disabled atomically (reason replaced), share closed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "quota",
+      "name": "old recipient session revoked after replacement",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C08",
+      "name": "third free generation in one day → 429 QUOTA_EXCEEDED with Retry-After",
+      "ok": true,
+      "detail": "429 retry-after=74934"
+    },
+    {
+      "id": "C10",
+      "name": "injected failure at the assets stage → FAILED with failed stage + retryable",
+      "ok": true,
+      "detail": "FAILED assets INJECTED_FAULT"
+    },
+    {
+      "id": "C10",
+      "name": "system failure does not consume the free quota",
+      "ok": true,
+      "detail": "{\"day\":\"2026-11-05\",\"usedToday\":0,\"perDay\":2,\"activeFreeGifts\":[]}"
+    },
+    {
+      "id": "C10",
+      "name": "retry continues the same job (attempt 2) to READY; earlier stages reused where inputs match",
+      "ok": true,
+      "detail": "attempt 2, reused: validate"
+    },
+    {
+      "id": "C10",
+      "name": "retry is refused for a job that is not FAILED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C10",
+      "name": "injected crash really killed the server process",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C10",
+      "name": "after restart the job is recovered from the expired lease and finishes READY (attempt 2)",
+      "ok": true,
+      "detail": "attempt 2, stages reused: validate"
+    },
+    {
+      "id": "C15",
+      "name": "failed revision → old version stays current and playable",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C15",
+      "name": "revision READY → new version current, old archived, text changed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C15",
+      "name": "restore the old version atomically",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C15",
+      "name": "restoring a version of another gift is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C13",
+      "name": "recipient session works before password change",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C13",
+      "name": "password change revokes the old recipient session immediately",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C13",
+      "name": "old password no longer unlocks",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C13",
+      "name": "disable revokes sessions; cover is neutral and leaks no names",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "password guessing is rate limited",
+      "ok": true,
+      "detail": "1 of 9 attempts got 429"
+    },
+    {
+      "id": "C13",
+      "name": "delete removes files and access",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C05",
+      "name": "second device with a stale revision gets 409 and the current content to compare",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06",
+      "name": "HEIC refused at upload start with an explanation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06",
+      "name": "over 10 MB refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06",
+      "name": "a fake .jpg (not an image) is rejected by magic-byte check, other draft content kept",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06",
+      "name": "HEIC bytes disguised as JPEG are detected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C06",
+      "name": "real JPEG accepted: EXIF orientation applied (900×1200), metadata stripped, ready",
+      "ok": true,
+      "detail": "900×1200"
+    },
+    {
+      "id": "C06",
+      "name": "processed copy has no EXIF tags",
+      "ok": true,
+      "detail": "exif tags: 0"
+    },
+    {
+      "id": "C06",
+      "name": "free plan: second memory photo refused, character reference counted separately",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "cannot upload into another user's draft",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C12",
+      "name": "cannot read another user's photo preview",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C03",
+      "name": "generic wish only → not ready, asks for one concrete detail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C07",
+      "name": "20-char nickname, emoji, rare CJK ext-B and braces accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C07",
+      "name": "braces in user text are escaped, never substituted as name tokens",
+      "ok": true,
+      "detail": "READY"
+    },
+    {
+      "id": "H4",
+      "name": "quotes / orders / payment notify are closed (CAPABILITY_UNAVAILABLE), never simulated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "security",
+      "name": "write without the session CSRF token → 403",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "H5",
+      "name": "catalog capabilities: payment/photoCharacters/webView/miniGame off, free_short only route",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "log": [
+    "[   7.9s] PASS [C09] two different gifts produced concurrently, both READY — READY/READY",
+    "[   7.9s] PASS [C09] outputs isolated: different story ids, A text only in A, B text only in B",
+    "[   7.9s] PASS [C12] A cannot read B manifest / gift / job",
+    "[   7.9s] PASS [C12] A cannot fetch B private files through the player path",
+    "[   7.9s] PASS [C12] A cannot fetch B resource by id",
+    "[   7.9s] PASS [C02] no photo AI called for free trials (costs.aiCalls = 0)",
+    "[   8.0s] PASS [C08] double submit with the same Idempotency-Key → one job — 202/202 job_x43cfjzncl69 job_x43cfjzncl69",
+    "[   8.0s] PASS [C08] same key with different parameters → 409 IDEMPOTENCY_CONFLICT",
+    "[   8.0s] PASS [C08] second generation while one is running → 409 (no second job) — 409",
+    "[  15.7s] PASS [C08] quota counts one trial — {\"day\":\"2026-11-05\",\"usedToday\":1,\"perDay\":2,\"activeFreeGifts\":[\"gift_0lhuh2gnh1go\"]}",
+    "[  15.7s] PASS [C08] editing a draft does not consume quota",
+    "[  15.7s] PASS [confirm] stale confirmation after an edit → 409, must re-confirm — REVISION_CONFLICT",
+    "[  15.7s] PASS [quota] one active free gift: second trial needs explicit replacement confirmation — 每位用户同时保留一份免费作品。继续生成后，新作品完成时旧作品会停用（包括已分享的链接）。",
+    "[  15.8s] PASS [share] recipient unlock works without an account",
+    "[  15.8s] PASS [quota] replacement confirmed → new job accepted (2nd trial today) — 202",
+    "[  15.8s] PASS [quota] old gift stays active while the replacement is still producing",
+    "[  22.8s] PASS [quota] replacement READY → old free gift disabled atomically (reason replaced), share closed",
+    "[  22.8s] PASS [quota] old recipient session revoked after replacement",
+    "[  22.9s] PASS [C08] third free generation in one day → 429 QUOTA_EXCEEDED with Retry-After — 429 retry-after=74934",
+    "[  24.3s] PASS [C10] injected failure at the assets stage → FAILED with failed stage + retryable — FAILED assets INJECTED_FAULT",
+    "[  24.3s] PASS [C10] system failure does not consume the free quota — {\"day\":\"2026-11-05\",\"usedToday\":0,\"perDay\":2,\"activeFreeGifts\":[]}",
+    "[  31.3s] PASS [C10] retry continues the same job (attempt 2) to READY; earlier stages reused where inputs match — attempt 2, reused: validate",
+    "[  31.3s] PASS [C10] retry is refused for a job that is not FAILED",
+    "[  31.3s] server will be killed by the injected crash during the assets stage…",
+    "[  35.4s] PASS [C10] injected crash really killed the server process",
+    "[  46.8s] PASS [C10] after restart the job is recovered from the expired lease and finishes READY (attempt 2) — attempt 2, stages reused: validate",
+    "[  53.9s] PASS [C15] failed revision → old version stays current and playable",
+    "[  54.6s] PASS [C15] revision READY → new version current, old archived, text changed",
+    "[  54.6s] PASS [C15] restore the old version atomically",
+    "[  54.6s] PASS [C15] restoring a version of another gift is refused",
+    "[  54.7s] PASS [C13] recipient session works before password change",
+    "[  54.7s] PASS [C13] password change revokes the old recipient session immediately",
+    "[  54.8s] PASS [C13] old password no longer unlocks",
+    "[  54.8s] PASS [C13] disable revokes sessions; cover is neutral and leaks no names",
+    "[  54.8s] PASS [C12] password guessing is rate limited — 1 of 9 attempts got 429",
+    "[  54.8s] PASS [C13] delete removes files and access",
+    "[  54.9s] PASS [C05] second device with a stale revision gets 409 and the current content to compare",
+    "[  54.9s] PASS [C06] HEIC refused at upload start with an explanation",
+    "[  54.9s] PASS [C06] over 10 MB refused",
+    "[  54.9s] PASS [C06] a fake .jpg (not an image) is rejected by magic-byte check, other draft content kept",
+    "[  54.9s] PASS [C06] HEIC bytes disguised as JPEG are detected",
+    "[  55.0s] PASS [C06] real JPEG accepted: EXIF orientation applied (900×1200), metadata stripped, ready — 900×1200",
+    "[  55.1s] PASS [C06] processed copy has no EXIF tags — exif tags: 0",
+    "[  55.1s] PASS [C06] free plan: second memory photo refused, character reference counted separately",
+    "[  55.1s] PASS [C12] cannot upload into another user's draft",
+    "[  55.1s] PASS [C12] cannot read another user's photo preview",
+    "[  55.1s] PASS [C03] generic wish only → not ready, asks for one concrete detail",
+    "[  55.1s] PASS [C07] 20-char nickname, emoji, rare CJK ext-B and braces accepted",
+    "[  62.2s] PASS [C07] braces in user text are escaped, never substituted as name tokens — READY",
+    "[  62.2s] PASS [H4] quotes / orders / payment notify are closed (CAPABILITY_UNAVAILABLE), never simulated",
+    "[  62.2s] PASS [security] write without the session CSRF token → 403",
+    "[  62.2s] PASS [H5] catalog capabilities: payment/photoCharacters/webView/miniGame off, free_short only route"
+  ]
+}

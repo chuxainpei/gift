@@ -1,0 +1,328 @@
+{
+ "schemaVersion": 2,
+ "id": "gift-test-a",
+ "title": "给{recipient}的一段回忆",
+ "subtitle": "我记忆里的可爱的你",
+ "language": "zh-CN",
+ "player": "recipient",
+ "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板",
+ "start": {
+  "scene": "s01_home",
+  "spawn": "start"
+ },
+ "characters": [
+  {
+   "id": "recipient",
+   "name": "小满",
+   "role": "player",
+   "look": {
+    "skin": "#f6d7c3",
+    "hair": "#3e2f2f",
+    "hairStyle": "bob",
+    "top": "#f4d58d",
+    "bottom": "#7c8db0",
+    "glasses": true,
+    "shoes": "#6a5048"
+   }
+  },
+  {
+   "id": "sender",
+   "name": "阿禾",
+   "role": "companion",
+   "look": {
+    "skin": "#f3d2bc",
+    "hair": "#2f2b33",
+    "hairStyle": "short",
+    "top": "#5b6f94",
+    "bottom": "#d9c7a6",
+    "shoes": "#5a4a48",
+    "accent": "#f0c070"
+   }
+  }
+ ],
+ "chapters": [
+  {
+   "id": "c1",
+   "period": "开场",
+   "title": "家门口的信箱",
+   "goal": "打开信箱，读一读{sender}留下的便条。"
+  },
+  {
+   "id": "c2",
+   "period": "图书馆",
+   "title": "最后一块饼干",
+   "goal": "找到长椅旁的那件纪念物，再读完最后的信。"
+  }
+ ],
+ "items": [
+  {
+   "id": "note",
+   "name": "便条",
+   "icon": "note",
+   "desc": "{sender}留在信箱里的便条。"
+  }
+ ],
+ "album": {
+  "slots": 1,
+  "images": [
+   {
+    "id": "memory_01",
+    "theme": "library",
+    "title": "最后一块饼干（布景插图）",
+    "caption": "布景插图，不是真实照片。图书馆快闭馆时，你把最后一块饼干留给了我。 还有一个{lb}花括号{rb}测试"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "s01_home",
+   "name": "家门口的小路",
+   "layout": "town",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "home_to_park",
+     "zone": "east_road",
+     "to": "s04_park",
+     "spawn": "from_town",
+     "label": "公园",
+     "requires": "s01",
+     "lockedText": "先看看家门口的信箱吧。"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "mailbox",
+     "kind": "object",
+     "anchor": "mailbox",
+     "sprite": "mailbox",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "便条已经好好收起来了。"
+      }
+     ]
+    },
+    {
+     "id": "home_bench",
+     "kind": "object",
+     "anchor": "bench",
+     "sprite": "bench",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "一张晒得暖暖的长椅。"
+      }
+     ]
+    },
+    {
+     "id": "road_sign",
+     "kind": "object",
+     "anchor": "bridge_sign",
+     "sprite": "sign_r",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "路牌上写着：东 → 公园 · 过桥直走。"
+      }
+     ]
+    },
+    {
+     "id": "cat",
+     "kind": "object",
+     "anchor": "cat",
+     "sprite": "cat",
+     "label": "摸摸",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "小猫眯起眼睛，蹭了蹭手心。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s04_park",
+   "name": "公园长椅",
+   "layout": "park",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "park_to_home",
+     "zone": "west_path",
+     "to": "s01_home",
+     "spawn": "from_campus",
+     "label": "回家"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "keepsake",
+     "kind": "object",
+     "anchor": "keepsake",
+     "sprite": "gift_a",
+     "label": "饼干",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "饼干还在长椅旁边。"
+      }
+     ]
+    },
+    {
+     "id": "sender_park",
+     "kind": "npc",
+     "character": "sender",
+     "anchor": "companion",
+     "label": "对话",
+     "idle": [
+      {
+       "speaker": "sender",
+       "text": "你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。"
+      }
+     ]
+    },
+    {
+     "id": "final_letter",
+     "kind": "object",
+     "anchor": "letter_spot",
+     "sprite": "letter_table",
+     "label": "读信",
+     "before": [
+      {
+       "speaker": "sender",
+       "text": "信要最后读哦——先去长椅旁边看看。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "信纸叠得整整齐齐。"
+      }
+     ],
+     "action": "ending"
+    },
+    {
+     "id": "park_sign",
+     "kind": "object",
+     "anchor": "park_sign",
+     "sprite": "sign_l",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "路牌：西 ← 回家的小路。"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "s01",
+   "chapter": "c1",
+   "scene": "s01_home",
+   "title": "看看家门口的信箱",
+   "hint": "信箱就在家门口小路的右边，走近按 E 查看。",
+   "trigger": {
+    "type": "interact",
+    "target": "mailbox"
+   },
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "信箱里有一张折好的便条，是{sender}留下的。"
+    },
+    {
+     "speaker": "sender",
+     "text": "去东边公园的长椅那边看看，饼干在那里等你。"
+    }
+   ],
+   "reward": [
+    "note"
+   ]
+  },
+  {
+   "id": "s02",
+   "chapter": "c1",
+   "scene": "s01_home",
+   "title": "沿着东边的小路去公园",
+   "hint": "顺着中间的大路一直向东，过桥就是公园。",
+   "trigger": {
+    "type": "enter",
+    "target": "s04_park"
+   }
+  },
+  {
+   "id": "s03",
+   "chapter": "c2",
+   "scene": "s04_park",
+   "title": "看看长椅旁的饼干",
+   "hint": "长椅就在小路左边，靠近后按 E。",
+   "trigger": {
+    "type": "interact",
+    "target": "keepsake"
+   },
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "长椅旁放着——饼干。"
+    },
+    {
+     "speaker": "sender",
+     "text": "图书馆快闭馆时，你把最后一块饼干留给了我。 还有一个{lb}花括号{rb}测试"
+    }
+   ],
+   "reward": [
+    "memory_01"
+   ]
+  },
+  {
+   "id": "s04",
+   "chapter": "c2",
+   "scene": "s04_park",
+   "title": "读完最后一封信",
+   "hint": "信放在池塘边的小桌上。",
+   "trigger": {
+    "type": "interact",
+    "target": "final_letter"
+   },
+   "requires": [
+    "s03"
+   ],
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "信封上写着：给{recipient}。"
+    }
+   ]
+  }
+ ],
+ "minigames": {},
+ "ending": {
+  "letterTo": "recipient",
+  "letterFrom": "sender",
+  "letter": "{recipient}：\n\n那块饼干的甜，我一直记得。\n\n{sender}",
+  "scenes": [
+   {
+    "bg": "bg_dusk",
+    "layers": [
+     "a_stand",
+     "b_wave"
+    ],
+    "caption": "晚风、灯串，还有说不完的话。"
+   }
+  ],
+  "finale": "给{recipient}，来自{sender}。",
+  "afterEnding": [
+   "album",
+   "title",
+   "restart"
+  ]
+ }
+}

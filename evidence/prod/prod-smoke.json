@@ -1,0 +1,58 @@
+{
+  "base": "https://pkusi.com/gift",
+  "at": "2026-11-04T18:26:27.437Z",
+  "checks": [
+    {
+      "name": "public health production",
+      "ok": true,
+      "detail": "{\"node\":\"v22.23.4\",\"mailer\":\"disabled\",\"python\":{\"PIL\":true,\"fontTools\":true,\"brotli\":true}}"
+    },
+    {
+      "name": "web index has base href",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "public sample served",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "binding closed (CAPABILITY_UNAVAILABLE)",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "name": "trial accepted",
+      "ok": true,
+      "detail": "202 {}"
+    },
+    {
+      "name": "server x64 worker produced READY gift",
+      "ok": true,
+      "detail": "READY compile:7ms validate:600ms assets:8449ms font:1150ms assemble:30ms verify:6ms"
+    },
+    {
+      "name": "author opens player files",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "anonymous blocked",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ops needs admin token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "checkout closed",
+      "ok": true,
+      "detail": "403"
+    }
+  ],
+  "giftId": "gift_50kopq1l3lxj",
+  "ok": true
+}

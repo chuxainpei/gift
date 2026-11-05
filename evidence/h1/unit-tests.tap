@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: deterministic: same snapshot → byte-identical story + same content hash
+ok 1 - deterministic: same snapshot → byte-identical story + same content hash
+  ---
+  duration_ms: 7.180085
+  type: 'test'
+  ...
+# Subtest: fixture A and B compile and pass the engine validator (reachability + main-line simulation)
+ok 2 - fixture A and B compile and pass the engine validator (reachability + main-line simulation)
+  ---
+  duration_ms: 763.245514
+  type: 'test'
+  ...
+# Subtest: user original text is kept verbatim (paginated, never rewritten)
+ok 3 - user original text is kept verbatim (paginated, never rewritten)
+  ---
+  duration_ms: 2.084709
+  type: 'test'
+  ...
+# Subtest: braces are escaped with {lb}/{rb}; only compiler tokens remain
+ok 4 - braces are escaped with {lb}/{rb}; only compiler tokens remain
+  ---
+  duration_ms: 368.780528
+  type: 'test'
+  ...
+# Subtest: no photo → album uses a labelled generic illustration, never called a photo
+ok 5 - no photo → album uses a labelled generic illustration, never called a photo
+  ---
+  duration_ms: 1.649044
+  type: 'test'
+  ...
+# Subtest: missing ending letter → labelled system frame from Q28, not invented private text
+ok 6 - missing ending letter → labelled system frame from Q28, not invented private text
+  ---
+  duration_ms: 2.504979
+  type: 'test'
+  ...
+# Subtest: C03: generic wishes are not personal details
+ok 7 - C03: generic wishes are not personal details
+  ---
+  duration_ms: 1.457631
+  type: 'test'
+  ...
+# Subtest: checkDraft: unavailable routes and photo characters are refused
+ok 8 - checkDraft: unavailable routes and photo characters are refused
+  ---
+  duration_ms: 3.647119
+  type: 'test'
+  ...
+# Subtest: route suggestions filter availability first, stable order
+ok 9 - route suggestions filter availability first, stable order
+  ---
+  duration_ms: 2.088549
+  type: 'test'
+  ...
+# Subtest: text split by blank lines with explicit dates only
+ok 10 - text split by blank lines with explicit dates only
+  ---
+  duration_ms: 1.677498
+  type: 'test'
+  ...
+# Subtest: paginate never drops characters
+ok 11 - paginate never drops characters
+  ---
+  duration_ms: 0.51842
+  type: 'test'
+  ...
+# Subtest: question bank: 30 questions, stable option ids, 8 core
+ok 12 - question bank: 30 questions, stable option ids, 8 core
+  ---
+  duration_ms: 0.53586
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1255.936424

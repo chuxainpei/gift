@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "gr_gift_yetryxmzz8sg",
+      "value": "Ghe3R8pvIEOZGNQNMOxuKot-Lo3LuW-sACUSA67hWBQ",
+      "domain": "127.0.0.1",
+      "path": "/gift/",
+      "expires": 1796411678.022045,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

@@ -1,0 +1,88 @@
+{
+  "fixtureMeta": {
+    "dataMode": "fixture",
+    "fictional": true,
+    "notAValidRuntimeStory": true,
+    "notEvidenceOfGenerationOrPayment": true,
+    "note": "供界面与契约开发；不能直接传入现有produce；选项ID仅示例，最终题库须由Hark发布版本。"
+  },
+  "data": {
+    "id": "draft_fixture_b",
+    "revision": 1,
+    "ownerId": "actor_fixture_b",
+    "contractVersion": "gift-contract/1.0.0",
+    "plan": "free",
+    "names": {
+      "sender": "林一",
+      "recipient": "小夏"
+    },
+    "captureMode": "text",
+    "answers": [
+      {
+        "questionId": "Q04",
+        "value": "text",
+        "state": "answered"
+      }
+    ],
+    "memories": [
+      {
+        "id": "memory_fixture_b1",
+        "title": "慢一点的散步",
+        "originalText": "你每次都放慢脚步，陪我走完操场最后一圈。",
+        "source": {
+          "kind": "text",
+          "referenceId": "text_fixture_b",
+          "paragraphIndex": 0
+        },
+        "sceneCategory": "park",
+        "confirmed": true,
+        "order": 0,
+        "timeText": "去年秋天",
+        "placeLabel": "操场",
+        "actorIds": [
+          "recipient",
+          "sender"
+        ],
+        "photoAssetId": null,
+        "objectLabel": null,
+        "interaction": "read"
+      }
+    ],
+    "assetIds": [],
+    "route": {
+      "routeId": "free_short",
+      "catalogVersion": "catalog-fixture-1",
+      "reasonCodes": [
+        "FREE_FIXED_ROUTE"
+      ],
+      "confirmed": true
+    },
+    "characters": [
+      {
+        "id": "recipient",
+        "name": "小夏",
+        "role": "recipient",
+        "mode": "template",
+        "look": {
+          "hairStyle": "bob",
+          "glasses": true
+        }
+      },
+      {
+        "id": "sender",
+        "name": "林一",
+        "role": "sender",
+        "mode": "template",
+        "look": {
+          "hairStyle": "short"
+        }
+      }
+    ],
+    "letters": {
+      "opening": "",
+      "ending": "谢谢你总愿意慢一点，等我一起。"
+    },
+    "status": "DRAFT",
+    "updatedAt": "2026-11-05T00:00:00+08:00"
+  }
+}

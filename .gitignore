@@ -1,0 +1,12 @@
+node_modules/
+deploy/out/
+deploy/vendor/*.tar.xz
+engine/pixel-letter-studio/out/
+data/
+*.db
+*.db-*
+*.env
+gift-site.env
+*.log
+*.mp4
+*.webm

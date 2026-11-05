@@ -1,0 +1,126 @@
+{
+  "mode": "mobile",
+  "prefix": "/gift/g/gift_yetryxmzz8sg/play/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "touch": true,
+  "browser": "chromium 153.0.8010.0",
+  "renderer": "Phaser CANVAS (default build setting)",
+  "result": "completed",
+  "ok": true,
+  "seconds": 34,
+  "scenesVisited": [
+    "s01_home",
+    "s04_park"
+  ],
+  "checks": [
+    {
+      "name": "title shows story title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel CJK font loaded (no tofu fallback needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio not started before first interaction",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio unlocked by the first click and music playing",
+      "ok": true,
+      "detail": "{\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}"
+    },
+    {
+      "name": "ending letter shows the story letter text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ending reached with finale + after-ending buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "state marked ended and every step done",
+      "ok": true,
+      "detail": "4/4"
+    },
+    {
+      "name": "restart cancelled keeps the finished save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "title offers 继续 for the finished journey",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors / page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed or 4xx/5xx requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all 102 requests same-origin under /gift/g/gift_yetryxmzz8sg/play/",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedByNavigation": [],
+  "requestCount": 102,
+  "screenshots": [
+    "01-title.png",
+    "02-help.png",
+    "03-chapter-card.png",
+    "04-scene-s01_home.png",
+    "05-scene-s04_park.png",
+    "06-ending-letter.png",
+    "07-ending-pixel-transition.png",
+    "08-ending-toon-1.png",
+    "09-ending-final.png",
+    "10-ending-album-revisit.png",
+    "11-ending-restart-confirm.png",
+    "12-title-after-ending.png"
+  ],
+  "video": null,
+  "log": [
+    "[   1.4s] screenshot 01-title.png",
+    "[   1.4s] PASS title shows story title",
+    "[   1.4s] PASS pixel CJK font loaded (no tofu fallback needed)",
+    "[   1.4s] PASS audio not started before first interaction",
+    "[   2.2s] screenshot 02-help.png",
+    "[   2.7s] PASS audio unlocked by the first click and music playing — {\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}",
+    "[   4.0s] screenshot 03-chapter-card.png",
+    "[   4.8s] screenshot 04-scene-s01_home.png",
+    "[   6.9s] ✓ s01 看看家门口的信箱  (scene=s01_home, album 0/1, items 1)",
+    "[   6.9s] → exit home_to_park (s01_home → s04_park)",
+    "[  17.4s] screenshot 05-scene-s04_park.png",
+    "[  17.4s] ✓ s02 沿着东边的小路去公园  (scene=s04_park, album 0/1, items 1)",
+    "[  21.6s] ✓ s03 看看长椅旁的饼干  (scene=s04_park, album 1/1, items 2)",
+    "[  28.1s] screenshot 06-ending-letter.png",
+    "[  28.1s] PASS ending letter shows the story letter text",
+    "[  29.0s] screenshot 07-ending-pixel-transition.png",
+    "[  30.4s] screenshot 08-ending-toon-1.png",
+    "[  32.1s] screenshot 09-ending-final.png",
+    "[  32.1s] PASS ending reached with finale + after-ending buttons",
+    "[  32.2s] PASS state marked ended and every step done — 4/4",
+    "[  32.6s] screenshot 10-ending-album-revisit.png",
+    "[  33.2s] screenshot 11-ending-restart-confirm.png",
+    "[  33.5s] PASS restart cancelled keeps the finished save",
+    "[  33.8s] PASS title offers 继续 for the finished journey",
+    "[  34.0s] screenshot 12-title-after-ending.png"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "cookies": [
+    {
+      "name": "gs_sid",
+      "value": "ABEi1Uv5Be2w0JnIFJ4F1UtirCEg25xKSx1Ns-VlClo",
+      "domain": "127.0.0.1",
+      "path": "/gift/",
+      "expires": 1809371714.294303,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

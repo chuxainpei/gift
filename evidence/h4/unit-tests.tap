@@ -1,0 +1,208 @@
+TAP version 13
+# Subtest: deterministic: same snapshot → byte-identical story + same content hash
+ok 1 - deterministic: same snapshot → byte-identical story + same content hash
+  ---
+  duration_ms: 6.167094
+  type: 'test'
+  ...
+# Subtest: fixture A and B compile and pass the engine validator (reachability + main-line simulation)
+ok 2 - fixture A and B compile and pass the engine validator (reachability + main-line simulation)
+  ---
+  duration_ms: 746.782276
+  type: 'test'
+  ...
+# Subtest: user original text is kept verbatim (paginated, never rewritten)
+ok 3 - user original text is kept verbatim (paginated, never rewritten)
+  ---
+  duration_ms: 2.024868
+  type: 'test'
+  ...
+# Subtest: braces are escaped with {lb}/{rb}; only compiler tokens remain
+ok 4 - braces are escaped with {lb}/{rb}; only compiler tokens remain
+  ---
+  duration_ms: 352.984611
+  type: 'test'
+  ...
+# Subtest: no photo → album uses a labelled generic illustration, never called a photo
+ok 5 - no photo → album uses a labelled generic illustration, never called a photo
+  ---
+  duration_ms: 1.239007
+  type: 'test'
+  ...
+# Subtest: missing ending letter → labelled system frame from Q28, not invented private text
+ok 6 - missing ending letter → labelled system frame from Q28, not invented private text
+  ---
+  duration_ms: 3.632285
+  type: 'test'
+  ...
+# Subtest: C03: generic wishes are not personal details
+ok 7 - C03: generic wishes are not personal details
+  ---
+  duration_ms: 1.569295
+  type: 'test'
+  ...
+# Subtest: checkDraft: unavailable routes and photo characters are refused
+ok 8 - checkDraft: unavailable routes and photo characters are refused
+  ---
+  duration_ms: 3.224341
+  type: 'test'
+  ...
+# Subtest: route suggestions filter availability first, stable order
+ok 9 - route suggestions filter availability first, stable order
+  ---
+  duration_ms: 3.058091
+  type: 'test'
+  ...
+# Subtest: text split by blank lines with explicit dates only
+ok 10 - text split by blank lines with explicit dates only
+  ---
+  duration_ms: 1.663592
+  type: 'test'
+  ...
+# Subtest: paginate never drops characters
+ok 11 - paginate never drops characters
+  ---
+  duration_ms: 0.471344
+  type: 'test'
+  ...
+# Subtest: question bank: 30 questions, stable option ids, 8 core
+ok 12 - question bank: 30 questions, stable option ids, 8 core
+  ---
+  duration_ms: 0.603091
+  type: 'test'
+  ...
+# Subtest: payment stays closed (CAPABILITY_UNAVAILABLE path) until price, QR and admin token all exist
+ok 13 - payment stays closed (CAPABILITY_UNAVAILABLE path) until price, QR and admin token all exist
+  ---
+  duration_ms: 3.751798
+  type: 'test'
+  ...
+# Subtest: QR files: {wechat,alipay}.{png,jpg,jpeg}; anything else ignored
+ok 14 - QR files: {wechat,alipay}.{png,jpg,jpeg}; anything else ignored
+  ---
+  duration_ms: 0.740137
+  type: 'test'
+  ...
+# Subtest: products: paid_gift lists only built entitlements; full_gift always closed
+ok 15 - products: paid_gift lists only built entitlements; full_gift always closed
+  ---
+  duration_ms: 1.49331
+  type: 'test'
+  ...
+# Subtest: reference codes: 6 chars, unambiguous alphabet, retries on collision
+ok 16 - reference codes: 6 chars, unambiguous alphabet, retries on collision
+  ---
+  duration_ms: 12.476655
+  type: 'test'
+  ...
+# Subtest: valid slugs (3–30, [a-z0-9-], normalised to lower case)
+ok 17 - valid slugs (3–30, [a-z0-9-], normalised to lower case)
+  ---
+  duration_ms: 1.554106
+  type: 'test'
+  ...
+# Subtest: length rule
+ok 18 - length rule
+  ---
+  duration_ms: 0.344398
+  type: 'test'
+  ...
+# Subtest: charset rule: no dots, underscores, spaces, unicode, punycode-looking or all-digit labels
+ok 19 - charset rule: no dots, underscores, spaces, unicode, punycode-looking or all-digit labels
+  ---
+  duration_ms: 1.444289
+  type: 'test'
+  ...
+# Subtest: hyphen rule
+ok 20 - hyphen rule
+  ---
+  duration_ms: 0.277129
+  type: 'test'
+  ...
+# Subtest: reserved words (infrastructure + impersonation)
+ok 21 - reserved words (infrastructure + impersonation)
+  ---
+  duration_ms: 0.238152
+  type: 'test'
+  ...
+# Subtest: minimal profanity / impersonation blocklist (substring)
+ok 22 - minimal profanity / impersonation blocklist (substring)
+  ---
+  duration_ms: 0.142463
+  type: 'test'
+  ...
+# Subtest: slugFromHost: exactly one label under the base, port/case/trailing dot ignored
+ok 23 - slugFromHost: exactly one label under the base, port/case/trailing dot ignored
+  ---
+  duration_ms: 0.4877
+  type: 'test'
+  ...
+# Subtest: implicit TLS (465 style) + AUTH PLAIN: delivered, UTF-8 subject, From name, text + html, dot-stuffing
+ok 24 - implicit TLS (465 style) + AUTH PLAIN: delivered, UTF-8 subject, From name, text + html, dot-stuffing
+  ---
+  duration_ms: 33.299534
+  type: 'test'
+  ...
+# Subtest: AUTH LOGIN when the server only offers LOGIN; plain text only body
+ok 25 - AUTH LOGIN when the server only offers LOGIN; plain text only body
+  ---
+  duration_ms: 10.514405
+  type: 'test'
+  ...
+# Subtest: STARTTLS on a plain port (587 style); refuses to send credentials when STARTTLS is missing
+ok 26 - STARTTLS on a plain port (587 style); refuses to send credentials when STARTTLS is missing
+  ---
+  duration_ms: 12.610217
+  type: 'test'
+  ...
+# Subtest: wrong password → SmtpError stage auth 535; error text never contains the password or its base64
+ok 27 - wrong password → SmtpError stage auth 535; error text never contains the password or its base64
+  ---
+  duration_ms: 11.493281
+  type: 'test'
+  ...
+# Subtest: timeout: server accepts but never greets → rejects within the timeout
+ok 28 - timeout: server accepts but never greets → rejects within the timeout
+  ---
+  duration_ms: 803.792892
+  type: 'test'
+  ...
+# Subtest: untrusted certificate is refused (no silent TLS downgrade)
+ok 29 - untrusted certificate is refused (no silent TLS downgrade)
+  ---
+  duration_ms: 7.805179
+  type: 'test'
+  ...
+# Subtest: header injection is impossible: CR/LF in subject is flattened, bad recipient rejected before connecting
+ok 30 - header injection is impossible: CR/LF in subject is flattened, bad recipient rejected before connecting
+  ---
+  duration_ms: 1.010048
+  type: 'test'
+  ...
+# Subtest: RFC 2047: long Chinese subject → encoded words ≤ 75 chars, never splitting a character
+ok 31 - RFC 2047: long Chinese subject → encoded words ≤ 75 chars, never splitting a character
+  ---
+  duration_ms: 1.514334
+  type: 'test'
+  ...
+# Subtest: env-file parser: quotes, comments, export
+ok 32 - env-file parser: quotes, comments, export
+  ---
+  duration_ms: 1.221524
+  type: 'test'
+  ...
+# Subtest: mail-test CLI: uses the env file, prints only OK / FAILED, never the password
+ok 33 - mail-test CLI: uses the env file, prints only OK / FAILED, never the password
+  ---
+  duration_ms: 113.829814
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2479.33977

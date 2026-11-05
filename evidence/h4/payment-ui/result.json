@@ -1,0 +1,104 @@
+{
+  "suite": "payment-ui",
+  "at": "2026-11-04T19:24:28.524Z",
+  "passed": 19,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "work page shows the paid offer with price, includes/excludes and the manual-confirmation note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "checkout page: server amount + manual review + refund explanation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "order page: exact amount, 6-char reference, QR image actually loads, note to write the reference",
+      "ok": true,
+      "detail": "XA35V7"
+    },
+    {
+      "name": "order page at 390 px (WeChat-size): no horizontal overflow",
+      "ok": true,
+      "detail": "overflow 0px"
+    },
+    {
+      "name": "「我已付款」 → page says waiting for manual review (not paid)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ops page refuses a wrong token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ops page lists the pending order with reference + amount",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "confirm dialog stays open until the operator types the matching reference",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after the operator confirms, the gift is paid",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "order page updates to 已确认收款 by itself (polling) or on reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "slug live hint rejects a reserved word",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "paid box shows the alias and the subdomain address",
+      "ok": true,
+      "detail": "http://127.0.0.1:8793/gift/s/xiaoman-ui/ https://xiaoman-ui.gift.pkusi.com/"
+    },
+    {
+      "name": "alias /gift/s/<slug>/: neutral locked cover, no names before unlock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "alias /gift/s/<slug>/: passphrase unlocks and the private game loads (engine probe present)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "alias /gift/s/<slug>/: recipient cookie is host-only",
+      "ok": true,
+      "detail": "gr_gift_3vnklpxonbof@127.0.0.1"
+    },
+    {
+      "name": "subdomain <slug>.gift.pkusi.com: neutral locked cover, no names before unlock",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "subdomain <slug>.gift.pkusi.com: passphrase unlocks and the private game loads (engine probe present)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "subdomain <slug>.gift.pkusi.com: recipient cookie is host-only",
+      "ok": true,
+      "detail": "gr_gift_3vnklpxonbof@xiaoman-ui.gift.pkusi.com"
+    },
+    {
+      "name": "unknown subdomain → 404 page",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "note": "TEST collection image only; no real money moved"
+}

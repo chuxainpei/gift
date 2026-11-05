@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import { compileStory, checkDraft } from '../packages/story-compiler/index.mjs';
+import { CATALOG, isGenericText } from '../packages/gift-contract/index.mjs';
+const fx = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).data;
+fx.characters = [{ id: 'recipient', role: 'recipient', mode: 'template', templateId: 't_bob_glasses', name: fx.names.recipient }, { id: 'sender', role: 'sender', mode: 'template', templateId: 't_short_navy', name: fx.names.sender }];
+fx.memories[0].originalText += ' 还有一个{花括号}测试';
+console.log(JSON.stringify(checkDraft(fx, { catalog: CATALOG, isGeneric: isGenericText })));
+const r = compileStory(fx, { catalog: CATALOG, storyId: 'gift-test-a' });
+fs.writeFileSync(process.argv[3], JSON.stringify(r.story, null, 1));
+console.log(r.contentHash, JSON.stringify(r.diagnostics.album));

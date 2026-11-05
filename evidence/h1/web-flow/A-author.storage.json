@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "gs_sid",
+      "value": "9ovxLdQGkEGLd7cIPN-1Io14WwfVRgfvS1gh2Ps9MzE",
+      "domain": "127.0.0.1",
+      "path": "/gift/",
+      "expires": 1809371570.160943,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:8790",
+      "localStorage": [
+        {
+          "name": "pixelletter:gift-samplefreeshort:93b5c1280122e5e3",
+          "value": "{\"v\":1,\"scene\":\"s01_home\",\"x\":88,\"y\":142,\"facing\":\"down\",\"done\":[],\"partial\":{},\"items\":[],\"wheel\":[],\"ended\":false,\"chapterShown\":\"c1\",\"startedAt\":1793819571494,\"savedAt\":1793819573145}"
+        }
+      ]
+    }
+  ]
+}
