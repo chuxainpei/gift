@@ -26,21 +26,37 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const s = ui.story, w = ui.world;
   const to = s.characters.find((c) => c.id === s.ending.letterTo)?.name ?? '';
   const from = s.characters.find((c) => c.id === s.ending.letterFrom)?.name ?? '';
+  const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const rawBlocks = fmt(s, s.ending.letter).trim().split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  const firstLine = rawBlocks[0]?.split('\n')[0]?.trim() ?? '';
-  const hasSalutation = Boolean(firstLine && ((to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
-  const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
   const midText = rawBlocks.length >= 3 ? rawBlocks.slice(1, -1).join('\n').trim() : '';
   const isSystemFrame = SYSTEM_ENDING_FRAMES.has(midText);
-  const paras = rawBlocks.map((p, idx) => {
-    const isSignOff = idx === rawBlocks.length - 1 && idx > 0 && from && p === from;
+  const blocks = [...rawBlocks];
+  const hadWrapper = blocks.length >= 3;
+  if (hadWrapper && to && (blocks[0] === `${to}：` || blocks[0] === `${to}:`)) {
+    const secFirst = blocks[1].split('\n')[0]?.trim() ?? '';
+    const salRe = new RegExp(`^(${escRe(to)}|亲爱的[^：:,，]{0,20})[：:,，]`);
+    if (salRe.test(secFirst)) blocks.shift();
+  }
+  if (hadWrapper && blocks.length >= 2 && from && blocks[blocks.length - 1] === from) {
+    const prevLines = blocks[blocks.length - 2].split('\n').map((l) => l.trim()).filter(Boolean);
+    const prevLast = prevLines[prevLines.length - 1] ?? '';
+    const signRe = new RegExp(`^([—\\-─]{1,2}\\s*)?${escRe(from)}$`);
+    if (signRe.test(prevLast)) blocks.pop();
+  }
+  const firstLine = blocks[0]?.split('\n')[0]?.trim() ?? '';
+  const hasSalutation = Boolean(firstLine && ((to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
+  const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
+  const paras = blocks.map((p, idx) => {
+    const isSignOff = idx === blocks.length - 1 && idx > 0 && Boolean(from && (p === from || new RegExp(`^[—\\-─]{1,2}\\s*${escRe(from)}$`).test(p)));
     return `<p${isSignOff ? ' class="letter-signoff"' : ''}>${esc(p).replace(/\n/g, '<br/>')}</p>`;
   }).join('');
-  const sysNote = isSystemFrame ? '<div class="letter-sys-note">（送礼人留下的回忆卡片）</div>' : '';
+  const sysNote = isSystemFrame ? '<div class="letter-sys-note">（默认收尾寄语 · 回忆原话保存在相册里）</div>' : '';
+  const openedAt = performance.now();
+  const guardChoice = (c: EndingChoice) => { if (performance.now() - openedAt < 450) return; onChoice(c); };
   if (import.meta.env.MODE === 'gift') {
     const el = ui.panel('ending', `<div class="end">
       <section class="end-letter" data-testid="end-letter"><div class="letter paper">
-        <div class="stamp" aria-hidden="true">♡</div>${headerHtml}<div class="letter-body">${paras}${sysNote}</div>
+        <div class="stamp" aria-hidden="true">♡</div>${headerHtml}<div class="letter-body">${paras}</div>${sysNote}
         <div class="row wrap letter-actions">
           <button class="btn primary" data-testid="end-restart">再走一遍</button>
           <button class="btn" data-testid="end-album">看看相册</button>
@@ -50,13 +66,13 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
     el.dataset.phase = 'letter';
     ui.audio.music('ending');
     el.querySelectorAll('.letter-body p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.25 + i * 0.55}s`));
-    el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => onChoice('restart'));
-    el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => onChoice('album'));
-    el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => onChoice('title'));
+    el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
+    el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
+    el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
     return { close: () => { ui.close(el, 'ending'); ui.audio.music('theme'); } };
   }
   const el = ui.panel('ending', `<div class="end">
-      <section class="end-letter" data-testid="end-letter"><div class="letter paper"><div class="stamp">♡</div>${headerHtml}<div class="letter-body">${paras}${sysNote}</div>
+      <section class="end-letter" data-testid="end-letter"><div class="letter paper"><div class="stamp" aria-hidden="true">♡</div>${headerHtml}<div class="letter-body">${paras}</div>${sysNote}
         <button class="btn primary" data-testid="end-next">继续 ▸</button></div></section>
       <section class="end-toon" data-testid="end-toon" hidden><div class="toon-stage"></div><div class="toon-cap"></div>
         <div class="toon-nav"><span class="toon-dots"></span><button class="btn" data-testid="toon-skip">跳过动画</button><button class="btn primary" data-testid="toon-next">下一幕 ▸</button></div></section>
@@ -68,7 +84,7 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const letter = el.querySelector('.end-letter') as HTMLElement;
   const toon = el.querySelector('.end-toon') as HTMLElement;
   const fin = el.querySelector('.end-final') as HTMLElement;
-  letter.querySelectorAll('p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.4 + i * 0.9}s`));
+  letter.querySelectorAll('.letter-body p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.25 + i * 0.55}s`));
   let phase = 'letter', sceneIdx = -1, timer = 0;
   el.dataset.phase = phase;
 
@@ -108,7 +124,8 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   function next() {
     ui.audio.sfx('select');
     if (phase === 'letter') {
-      if (!w.ending || !s.ending.scenes?.length) {
+      const hasToonAssets = Boolean(w.ending && s.ending.scenes?.length && s.ending.scenes.every((sc) => w.ending[sc.bg] && sc.layers.every((k) => w.ending[k])));
+      if (!hasToonAssets) {
         pixelTransition(() => { letter.hidden = true; showFinal(); });
         return;
       }
@@ -120,12 +137,12 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
       else { clearTimeout(timer); showFinal(); }
     }
   }
-  el.querySelector('[data-testid=end-next]')!.addEventListener('click', next);
+  el.querySelector('[data-testid=end-next]')!.addEventListener('click', () => { if (performance.now() - openedAt < 450) return; next(); });
   el.querySelector('[data-testid=toon-next]')!.addEventListener('click', next);
   el.querySelector('[data-testid=toon-skip]')!.addEventListener('click', () => { if (phase === 'toon') { clearTimeout(timer); showFinal(); } });
-  el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => onChoice('album'));
-  el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => onChoice('title'));
-  el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => onChoice('restart'));
-  (el as any).__advance = () => { if (phase !== 'final') next(); };
+  el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
+  el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
+  el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
+  (el as any).__advance = () => { if (performance.now() - openedAt < 450) return; if (phase !== 'final') next(); };
   return { close: () => { clearTimeout(timer); ui.close(el, 'ending'); ui.audio.music('theme'); } };
 }

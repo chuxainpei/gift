@@ -284,7 +284,7 @@ export async function homeView(main) {
 }
 export async function sampleView(main) {
   const items = t('sample.items');
-  main.innerHTML = `<section class="px-sec px-w">
+  main.innerHTML = `<section class="px-sec px-sample px-w">
     <p class="px-chip">${t('sample.chip')}</p>
     <h1>${t('sample.title')}</h1>
     <p class="px-panel px-note">${esc(t('sample.intro'))}</p>
@@ -292,7 +292,7 @@ export async function sampleView(main) {
       ${items.map((it, i) => `<li class="px-panel"><span class="px-wscene"><img src="${SAMPLES[i].src}" alt="${esc(it.h)}" width="640" height="480"></span><h3>${esc(it.h)}</h3><p>${esc(it.p)}</p><button class="px-btn px-btn-2" data-start="${SAMPLES[i].id}" data-testid="sample-start-${SAMPLES[i].id}">${esc(it.cta)}</button></li>`).join('')}
     </ul>
     <div id="sample-stage"></div>
-    <p class="px-acts"><a href="${href('/')}" data-link>${esc(t('sample.back'))}</a></p>
+    <p class="px-acts"><a class="px-btn px-btn-2" href="${href('/')}" data-link>${esc(t('sample.back'))}</a></p>
   </section>`;
   main.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => openSample(b.dataset.start)));
 }

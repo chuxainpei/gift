@@ -91,7 +91,7 @@ export function registerPayments({ on, repo, config, mailer, h }) {
       manualReview: true,
       notice: '转账后由运营人员在收款记录里核对金额与备注订单号，确认后自动生效（通常当天，最长 72 小时）。点「我已付款」仅提交核对，核对完成才算到账。',
       channels: open ? st.channels.map((c) => ({ channel: c, label: PAY_CHANNELS[c], shortLabel: SHORT[c], qrUrl: `${B}/api/v1/orders/${o.id}/qr/${c}` })) : [],
-      instructions: open ? [`用${st.channels.map((c) => SHORT[c]).join('或')}扫码，金额填写 ${yuan(o.amountMinor)}（必须一致）`, `在转账备注 / 留言里写上订单号 ${o.reference}`, '转账完成后回到本页，点下方「我已用微信/支付宝付款」'] : [],
+      instructions: open ? [`用${st.channels.map((c) => SHORT[c]).join('或')}扫码，金额填写 ${yuan(o.amountMinor)}（必须一致）`, `在转账备注 / 留言里写上订单号 ${o.reference}`, `转账完成后回到本页，点下方「我已用${st.channels.map((c) => SHORT[c]).join('或')}付款」`] : [],
       can: { claim: o.paymentStatus === 'UNPAID', cancel: o.paymentStatus === 'UNPAID', refundRequest: o.paymentStatus === 'PAID' && o.refundStatus === 'NONE' },
     };
     if (admin) { v.ownerId = o.ownerId; v.log = repo.orderLog(o.id); const a = repo.actor(o.ownerId); v.ownerEmail = a?.email ? a.email.replace(/^(.).*?(@.*)$/, '$1***$2') : null; }

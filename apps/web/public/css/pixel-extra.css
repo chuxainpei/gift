@@ -18,7 +18,13 @@
 :root {
   --px-edge-sm: 0 -3px 0 var(--px-line), 0 3px 0 var(--px-line),
     -3px 0 0 var(--px-line), 3px 0 0 var(--px-line);
+  --error: var(--px-a);
+  --fs-s: var(--text-body, 14px);
+  --mono: var(--font-mono);
+  --border: color-mix(in srgb, var(--px-k2) 35%, transparent);
 }
+
+[hidden] { display: none !important; }
 
 /* ------------------------------------------------ 1. 精灵 */
 
@@ -206,7 +212,9 @@ html { background: var(--px-p); }
   padding: 2px 20px 0;
   font-size: 14px;
 }
-.entry:hover {
+.entry:hover,
+.entry[data-selected="true"],
+.card.accent-ring {
   box-shadow: var(--px-edge),
     inset 0 0 0 4px var(--px-a),
     8px 8px 0 4px color-mix(in srgb, var(--px-line) 40%, transparent);
@@ -312,8 +320,8 @@ html { background: var(--px-p); }
 .save-state.ok::before { content: "✓"; color: var(--px-grass); }
 
 /* 表单 */
-.app label,
-.field label {
+.app label:not(.check):not(.btn),
+.field > label:not(.check):not(.btn) {
   display: block;
   margin: 0 0 6px;
   color: var(--px-k);
@@ -322,6 +330,42 @@ html { background: var(--px-p); }
   text-transform: uppercase;
 }
 .field { margin: 0 0 20px; }
+fieldset.field {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+  min-width: 0;
+}
+fieldset.field > legend {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+  color: var(--px-k);
+  font: 700 12px/1.3 var(--font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.link-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 6px;
+  min-height: 32px;
+  cursor: pointer;
+  color: var(--px-at);
+  font: 600 13px/1.2 var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover { color: var(--px-a); }
 .field .hint,
 .hint {
   color: var(--px-k2);
@@ -342,6 +386,7 @@ html { background: var(--px-p); }
 
 /* 深色档下输入框必须"深底浅字"，绝不白底黑字。
    .dialog 里的输入框不在 .app 内，所以这里用全局选择器覆盖两种容器。 */
+input:not([type]),
 input[type="text"],
 input[type="email"],
 input[type="password"],
@@ -362,6 +407,25 @@ select {
   box-shadow: var(--px-edge-sm);
   caret-color: var(--px-a);
 }
+input[type="range"] {
+  width: 100%;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  accent-color: var(--px-a);
+  cursor: pointer;
+}
+input[type="file"] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  font: 500 15px/1.4 var(--font-sans);
+  color: var(--px-k);
+  cursor: pointer;
+}
 textarea { min-height: 112px; resize: vertical; line-height: 1.8; }
 input::placeholder,
 textarea::placeholder { color: color-mix(in srgb, var(--px-k2) 80%, transparent); }
@@ -371,7 +435,8 @@ select:focus { outline: 3px solid var(--px-g); outline-offset: 0; }
 input[type="checkbox"],
 input[type="radio"] { accent-color: var(--px-a); }
 
-.check {
+.check,
+.app label.check {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -379,18 +444,19 @@ input[type="radio"] { accent-color: var(--px-a); }
   padding: 8px 0;
   cursor: pointer;
   color: var(--px-k);
-  font-size: 15px;
-  font-weight: 400;
+  font: 400 15px/1.55 var(--font-sans);
   letter-spacing: 0;
   text-transform: none;
 }
 .check input { width: 22px; height: 22px; margin-top: 2px; flex: none; }
+.check > span { flex: 1; min-width: 0; }
 
 /* 徽标 */
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-right: 4px;
   padding: 3px 10px;
   background: var(--px-panel);
   color: var(--px-k);
@@ -400,6 +466,8 @@ input[type="radio"] { accent-color: var(--px-a); }
   text-transform: uppercase;
   white-space: nowrap;
 }
+.review-sec h3 .badge,
+.mem .row .badge { margin-right: 0; }
 .badge.ok,
 .badge.tag-user { background: var(--px-grass); color: var(--px-line); }
 .badge.warn { background: var(--px-a); color: var(--px-on-a); }
@@ -478,9 +546,16 @@ input[type="radio"] { accent-color: var(--px-a); }
 .progress-note[hidden] { display: none; }
 
 /* 记忆卡 */
+.mem .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mem textarea { min-height: 96px; }
 .mem-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .quote { white-space: pre-wrap; overflow-wrap: anywhere; }
+[data-testid="missing"] a,
+.notice a[data-link] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
 
 /* 角色选择 */
 .chars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -552,6 +627,8 @@ input[type="radio"] { accent-color: var(--px-a); }
   padding: 14px 0;
   border-bottom: 3px dashed color-mix(in srgb, var(--px-k2) 35%, transparent);
 }
+.uploads.card .up:first-child { padding-top: 0; }
+.uploads.card .up:last-child { border-bottom: 0; padding-bottom: 0; }
 .cropbox {
   position: relative;
   width: 100%;
@@ -590,7 +667,8 @@ input[type="radio"] { accent-color: var(--px-a); }
   padding: 16px 0;
   border-bottom: 3px solid color-mix(in srgb, var(--px-k2) 28%, transparent);
 }
-.filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.card > .list-item:last-child { border-bottom: 0; padding-bottom: 4px; }
+.filter { display: flex; gap: 14px 12px; flex-wrap: wrap; margin-bottom: 20px; }
 /* 筛选条：未选中的 .btn 要退回面板色，否则整排都是品红、分不出当前项 */
 .filter .btn:not(.primary) { background: var(--px-panel); color: var(--px-k); }
 .filter .btn.primary { background: var(--px-a); color: var(--px-on-a); }
@@ -655,6 +733,8 @@ input[type="radio"] { accent-color: var(--px-a); }
 
 /* 封面 / 弹窗 / 提示 */
 .gift-cover { max-width: 520px; margin: 0 auto; padding: 40px 0; text-align: center; }
+#unlock [data-testid="unlock-submit"] { margin-bottom: 14px; }
+#u-err:not(:empty) { margin-top: 8px; }
 .gift-cover img {
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -783,10 +863,14 @@ input[type="radio"] { accent-color: var(--px-a); }
 [data-palette="light"] .app .muted,
 [data-palette="light"] .gift-cover .muted,
 [data-palette="light"] .app .check,
+[data-palette="light"] .app > p:not(.card):not(.notice):not(.progress-note),
+[data-palette="light"] .app > section > p:not(.card):not(.notice):not(.progress-note),
 [data-palette="light"] .app > p > a,
+[data-palette="light"] .gift-cover > p > a,
 [data-palette="light"] .save-state,
 [data-palette="light"] .loading-page,
-[data-palette="light"] .px-faq > .px-head .px-note-text {
+[data-palette="light"] .px-faq > .px-head .px-note-text,
+[data-palette="light"] .px-legal > .px-head .px-note-text {
   color: var(--px-on-p);
   text-shadow: 0 1px 0 color-mix(in srgb, var(--px-line) 55%, transparent);
 }
@@ -868,6 +952,21 @@ input[type="radio"] { accent-color: var(--px-a); }
   .chars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .uploads .up { grid-template-columns: minmax(0, 1fr); }
   .kv { grid-template-columns: minmax(0, 1fr); }
+
+  .btn.small {
+    min-height: 44px;
+    height: auto;
+    padding-block: 8px;
+  }
+  .player .player-bar .btn,
+  .player .player-bar .btn.small {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 14px;
+  }
+  input[type="range"] {
+    min-height: 44px;
+  }
 
   .app { padding-bottom: calc(110px + var(--safe-b, 0px)); }
 

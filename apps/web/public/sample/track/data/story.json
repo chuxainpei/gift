@@ -44,7 +44,7 @@
   {
    "id": "c1",
    "period": "去年秋天",
-   "title": "跑道边的灯",
+   "title": "操场边的跑道",
    "goal": "跑道边有人在等你，走过去说句话。"
   },
   {
@@ -90,7 +90,7 @@
      "idle": [
       {
        "speaker": "sender",
-       "text": "灯还亮着，再走一小段吧。终点线那边有封信。"
+       "text": "再往前走一小段吧，终点线那边留了一封信。"
       }
      ]
     },
@@ -142,7 +142,7 @@
    "chapter": "c1",
    "scene": "s03_track",
    "title": "走过去，和{sender}说句话",
-   "hint": "沿着跑道往北走，{sender}靠在栏杆边。",
+   "hint": "沿着跑道往北走，{sender}就在跑道边等你。",
    "trigger": {
     "type": "interact",
     "target": "sender_track"
@@ -150,7 +150,7 @@
    "lines": [
     {
      "speaker": "recipient",
-     "text": "跑道边的灯还亮着，{sender}靠在栏杆边等我。"
+     "text": "{sender}已经在北边的跑道旁等我了。"
     },
     {
      "speaker": "sender",

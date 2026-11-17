@@ -127,8 +127,8 @@ function renderForm(main, draft, cat) {
     <div class="card" style="margin:20px 0">
       <h2 style="font-size:var(--fs-l)">两个人</h2>
       <div class="grid2">
-        <div class="field"><label for="answer-sender">你的称呼</label><input id="answer-sender" maxlength="20" value="${esc(draft.names?.sender || '')}" data-testid="answer-sender"></div>
-        <div class="field"><label for="answer-recipient">对方的称呼</label><input id="answer-recipient" maxlength="20" value="${esc(draft.names?.recipient || '')}" data-testid="answer-recipient"></div>
+        <div class="field"><label for="answer-sender">你的称呼</label><input id="answer-sender" type="text" maxlength="20" value="${esc(draft.names?.sender || '')}" data-testid="answer-sender"></div>
+        <div class="field"><label for="answer-recipient">对方的称呼</label><input id="answer-recipient" type="text" maxlength="20" value="${esc(draft.names?.recipient || '')}" data-testid="answer-recipient"></div>
       </div>
       <div class="field"><label for="answer-quote">当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span></label><textarea id="answer-quote" maxlength="500" data-testid="answer-quote">${esc(f.quote || '')}</textarea></div>
     </div>
@@ -141,7 +141,7 @@ function renderForm(main, draft, cat) {
         <div class="field"><label for="answer-actor">谁做这个动作</label><select id="answer-actor" data-testid="answer-actor">${['sender', 'recipient'].map((v) => `<option value="${v}" ${actor === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-target">动作交到谁手里</label><select id="answer-target" data-testid="answer-target">${['sender', 'recipient'].map((v) => `<option value="${v}" ${target === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-prop">道具</label><select id="answer-prop" data-testid="answer-prop">${(combos.props[scene] || []).map(([v, t]) => `<option value="${v}" ${prop === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label for="answer-prop-label">道具在游戏里的名字</label><input id="answer-prop-label" maxlength="12" value="${esc(f.propLabel || (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || '')}" data-testid="answer-prop-label"></div>
+        <div class="field"><label for="answer-prop-label">道具在游戏里的名字</label><input id="answer-prop-label" type="text" maxlength="12" value="${esc(f.propLabel || (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || '')}" data-testid="answer-prop-label"></div>
         <div class="field"><label for="answer-reveal">原话什么时候出现</label><select id="answer-reveal" data-testid="answer-reveal">${revealOptions(f.revealAt || 'after_action')}</select></div>
       </div>
       ${legacyReveal ? `<div class="notice error" role="alert" data-testid="answer-reveal-legacy">${REVEAL_LEGACY_NOTICE}</div>` : ''}
@@ -250,8 +250,8 @@ export async function answerMultiView(main, { draftId } = {}) {
     <span class="chip">三幕样例</span><h1>把三件事<em>按顺序放好</em></h1>
     <p class="muted">每幕独立保存原话、动作、方向和道具。可选照片按幕关联，默认挂最后一幕。只支持 1–3 幕。</p>
     <div class="card"><h2>两个人</h2><div class="grid2">
-      <div class="field"><label for="multi-sender">你的称呼</label><input id="multi-sender" maxlength="20" value="${esc(draft.names?.sender || '')}"></div>
-      <div class="field"><label for="multi-recipient">对方的称呼</label><input id="multi-recipient" maxlength="20" value="${esc(draft.names?.recipient || '')}"></div>
+      <div class="field"><label for="multi-sender">你的称呼</label><input id="multi-sender" type="text" maxlength="20" value="${esc(draft.names?.sender || '')}"></div>
+      <div class="field"><label for="multi-recipient">对方的称呼</label><input id="multi-recipient" type="text" maxlength="20" value="${esc(draft.names?.recipient || '')}"></div>
     </div></div>
     <div class="card" style="margin:16px 0"><h2>四个偏好</h2><div class="grid2">${QIDS.map((qid) => questionSelect(cat.questionBank, qid, option(qid))).join('')}</div>
       <label class="check"><input type="checkbox" id="multi-rain-fallback"> 如果选雨天且雨景未就绪，我接受默认光照替代</label>
@@ -266,7 +266,7 @@ export async function answerMultiView(main, { draftId } = {}) {
         <div class="field"><label>发起者</label><select data-f="actorRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${b.actorRole === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label>接受者</label><select data-f="targetRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${b.targetRole === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label>道具</label><select data-f="propId">${(combos.props[b.sceneId] || combos.props.campus_entry).map(([v, t]) => `<option value="${v}" ${b.propId === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label>道具名</label><input data-f="propLabel" maxlength="12" value="${esc(b.propLabel || '')}"></div>
+        <div class="field"><label>道具名</label><input type="text" data-f="propLabel" maxlength="12" value="${esc(b.propLabel || '')}"></div>
         <div class="field"><label>原话什么时候出现</label><select data-f="revealAt" data-testid="multi-reveal-${i}">${revealOptions(b.revealAt || 'after_action')}</select></div>
       </div>
       ${b.revealAt === 'on_enter' ? `<div class="notice error" role="alert" data-testid="multi-reveal-legacy-${i}">${REVEAL_LEGACY_NOTICE}</div>` : ''}
@@ -379,7 +379,7 @@ export async function answerPlanView(main, { draftId }) {
 
     ${checks.length ? `<section class="card" data-testid="answer-checks" style="margin:20px 0"><h2 style="font-size:var(--fs-l)">排除项逐项核对</h2>
       <p class="notice" data-testid="answer-checks-note">这些排除项机器不能自动识别，需要你逐项核对：请确认作品的原话、照片和署名里都没有出现下面每一项，再逐项勾选。勾选全部之后才能确认和发布。</p>
-      ${checks.map((c) => `<label class="check" style="min-height:44px"><input type="checkbox" data-check="${esc(c.checkId)}" data-testid="answer-check-${esc(c.checkId)}" ${ticked.has(c.checkId) ? 'checked disabled' : ''}> 「${esc(c.label)}」<span class="muted">${esc(c.capabilityReason || '机器不能自动识别，需要你逐项核对。')}</span> <span class="badge ${ticked.has(c.checkId) ? 'ok' : 'warn'}" data-testid="answer-check-state-${esc(c.checkId)}">${ticked.has(c.checkId) ? '已确认' : '待你确认'}</span></label>`).join('')}
+      ${checks.map((c) => `<label class="check" style="min-height:44px"><input type="checkbox" data-check="${esc(c.checkId)}" data-testid="answer-check-${esc(c.checkId)}" ${ticked.has(c.checkId) ? 'checked disabled' : ''}> <span>「${esc(c.label)}」 <span class="muted">${esc(c.capabilityReason || '机器不能自动识别，需要你逐项核对。')}</span> <span class="badge ${ticked.has(c.checkId) ? 'ok' : 'warn'}" data-testid="answer-check-state-${esc(c.checkId)}">${ticked.has(c.checkId) ? '已确认' : '待你确认'}</span></span></label>`).join('')}
     </section>` : ''}
 
     <div class="grid2" style="margin:20px 0">

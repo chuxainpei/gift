@@ -82,7 +82,7 @@ const DICT = {
       chip: '包含什么', title: '游戏里<em>会有什么</em>',
       items: [
         { h: '专属角色', p: '从模板人物里挑一个最像对方的：发型、衣着、走路的样子在游戏里都是真的。照片生成角色还在做，现在不会给你一张假的预览。' },
-        { h: '你写的信', p: '开场和结尾都有信。写不写由你决定；不写的话我们只用一句中性的寄语，不会替你编造任何经历。' },
+        { h: '留给对方的信', p: '开场有引入回忆的便条，终点有你留给对方的结尾信。信可以亲自写，也可以留空使用一句克制的默认寄语，绝不替你编造经历。' },
         { h: '回忆相册', p: '你确认过的那段回忆会收进游戏相册，随时可以翻看。所有原话和照片只留在这一份作品里。' },
         { h: '一条自己的路', p: '场景跟着你写的地点走：写图书馆就站在图书馆的长桌边，写操场就从跑道边走到终点线。' },
       ],
@@ -170,7 +170,7 @@ const DICT = {
     press: {
       chip: '试玩反馈', title: '玩过的人<em>怎么说</em>',
       items: [
-        { quote: '“图书馆那一下，饼干推回去的时候我真的愣了一下。”', name: '试玩 · 小满' },
+        { quote: '“图书馆那一下，看到书边留着那块饼干的时候我真的愣了一下。”', name: '试玩 · 小满' },
         { quote: '“结尾信那段我读了三遍。有些话当面说不出来。”', name: '试玩 · 阿禾' },
         { quote: '“两个人挤一块屏幕比想象的更好笑，也更好哭。”', name: '试玩 · 林一' },
       ],
@@ -242,7 +242,7 @@ const DICT = {
       chip: '样例', title: '玩一个<em>虚构样例</em>',
       intro: '样例里的人物、地点和回忆都是虚构的，不是任何人的真实经历。点“开始”后才会加载游戏；声音只在游戏里点击按钮后才播放，可以在游戏菜单里关闭。',
       items: [
-        { h: '虚构短篇 A', p: '用和你一样的免费流程、由真实生产线生成：图书馆靠窗长桌，把最后一块饼干推回对方书边，2–3 分钟。', cta: '开始' },
+        { h: '虚构短篇 A', p: '用和你一样的免费流程、由真实生产线生成：图书馆靠窗长桌，把书边留着的那块饼干收好，2–3 分钟。', cta: '开始' },
         { h: '虚构短篇 B', p: '同一套流程、同一个模板，只因为那句原话写了操场：从跑道边走到格子终点线。', cta: '开始' },
         { h: '历史生日样品', p: '更早制作的 6 场景生日样品，用来展示引擎的完整能力；它不是现在的免费短篇。', cta: '开始' },
       ],
@@ -269,7 +269,7 @@ const DICT = {
       chip: "What's inside", title: 'What the game <em>contains</em>',
       items: [
         { h: 'Their character', p: 'Pick the template that looks most like them: hair, clothes and the way they walk are all real in the game. Photo-generated characters are still in progress, so we will not show you a fake preview.' },
-        { h: 'Your letters', p: 'There is a letter at the opening and one at the ending. Writing them is up to you; if you skip them we use one neutral frame and never invent memories for you.' },
+        { h: 'A letter for them', p: 'An opening note leads into the memory, and your ending letter waits at the finish. Write it yourself or leave it blank for a quiet default line — we never invent experiences for you.' },
         { h: 'Memory album', p: 'The memory you confirmed is kept in the in-game album to revisit any time. Every word and photo stays inside this one gift.' },
         { h: 'A route of your own', p: 'The scene follows the place you wrote: write library and you stand at the library table; write track and you really walk from the lane to the finish line.' },
       ],
@@ -319,7 +319,7 @@ const DICT = {
       },
       sample: {
         h: 'A sample from the free short', amount: '2–3', unit: 'minutes',
-        p: 'See a whole segment in a couple of minutes: the library table by the window, pushing the last biscuit back to their side.',
+        p: 'Walk through a complete generated short: the library table by the window, keeping the biscuit left beside the book.',
         list: ['Made by the real production line', 'Not a recording — you can actually play it', 'People, places and memories are all fictional'],
         cta: 'Play the sample',
       },
@@ -357,7 +357,7 @@ const DICT = {
     press: {
       chip: 'Player feedback', title: 'What players <em>said</em>',
       items: [
-        { quote: '"The library moment — when the biscuit goes back, I actually froze."', name: 'Playtest · Xiaoman' },
+        { quote: '"The library moment — seeing that biscuit left beside the book, I actually froze."', name: 'Playtest · Xiaoman' },
         { quote: '"I read the ending letter three times. Some things are hard to say out loud."', name: 'Playtest · Ahe' },
         { quote: '"Two people on one screen was funnier than expected, and sadder."', name: 'Playtest · Linyi' },
       ],
@@ -373,15 +373,15 @@ const DICT = {
         { q: 'How do I make one?', a: 'Start right on the site: use guided questions, upload a photo, or write a detail directly. No sign-up is needed to preview; bind an email when you are ready to share with a passphrase.' },
         { q: 'What kind of photo should I send?', a: 'A clear photo in natural light works best. JPEG, PNG or WebP under 10 MB are supported (HEIC is not supported yet — export as JPEG/PNG or take a screenshot first). No photo is fine too; the album uses a matching pixel illustration.' },
         { q: 'What devices does the game run on?', a: 'A modern browser on a computer, phone or tablet. It also opens directly inside WeChat (an ordinary web page, not a mini program). The downloaded copy is yours to keep.' },
-        { q: 'Can I choose the characters?', a: 'Yes. Two custom NPCs made from photos of people who explicitly consented are included; each additional NPC is ¥39. We do not accept celebrities, public figures, brands or copyrighted characters.' },
-        { q: 'Do you do face swaps or deepfakes?', a: 'No. Characters are simplified pixel sprites generated from authorised photos — a cartoon likeness, not a realistic face. We do not do face swaps, deepfakes, photorealistic images or voice cloning, and every person in every photo you upload must have given permission.' },
-        { q: 'What occasions is it good for?', a: 'Birthdays, anniversaries, Valentine\u2019s Day, graduation, or just a day that matters to you two. Because you write the letters and the quiz yourself, it fits any occasion.' },
-        { q: 'How does payment work?', a: 'You submit the order on the site and the payment is checked by a human; production starts after that check, and nothing about your gift changes before it. Once online checkout opens, the final amount is shown on the confirmation page.' },
-        { q: 'Can I get a refund?', a: 'Every gift is custom and production starts immediately after confirmation, so refunds are not available once production has started. If generation fails, your free trial is not used up; if you paid and the gift is never delivered, you are refunded in full.' },
+        { q: 'Can I choose the characters?', a: 'In the free short, you pick a template pixel character for the recipient and for yourself. The planned full gift will support simplified pixel characters made from explicitly consented photos; we do not accept celebrities, public figures, brands or copyrighted characters.' },
+        { q: 'Do you do face swaps or deepfakes?', a: 'No. The game uses simplified pixel sprites — never face swaps, deepfakes, photorealistic images or voice cloning, and every person in every photo you upload must have given explicit permission.' },
+        { q: 'What occasions is it good for?', a: 'Birthdays, anniversaries, graduation reunions, or just an ordinary day the two of you remember. Because you write the memory and the ending letter yourself, it naturally fits different occasions.' },
+        { q: 'How does payment work?', a: 'When the Paid Retention edition (365-day retention plus a memorable custom address) is open on the gift page, payment is made by QR transfer and verified manually against the amount and order reference before taking effect; nothing about your gift changes beforehand.' },
+        { q: 'Can I get a refund?', a: 'The free short costs nothing, and a failed build does not use up your daily free limit. If you purchased the Paid Retention edition, you can request a refund on the order page or email us, and we will return it via the original transfer channel after verification.' },
         { q: 'What happens to my photos and text?', a: 'They are used only to make this one gift. We do not sell them and do not use your information for advertising. The gift is private by default and you can disable or delete it at any time.' },
-        { q: 'Is it a good long-distance gift?', a: 'Yes — and it needs no shipping at all: the finished game is delivered as a link, with no parcel, no customs and no delivery time.' },
-        { q: 'Can two people play it? Is it only for couples?', a: 'The game is single-player, but two people usually crowd around one screen or share a screen on a video call. It is not only for couples either: you write the letters and the quiz, so it works just as well for a friend.' },
-        { q: 'Do I need to know about video games to order?', a: 'No. You fill in one form with text and photos; generating, building the levels and packaging are done by the system. The recipient does not need a console either — an ordinary browser is enough.' },
+        { q: 'Is it a good long-distance gift?', a: 'Yes — the finished game is delivered via link and passphrase with no shipping needed, so they can open it on a phone or computer wherever they are.' },
+        { q: 'Can two people play it? Is it only for couples?', a: 'The game itself is a single-player short, though many people sit together to watch the other walk through it or share a screen on a call. It is not only for couples — since you write the memory and ending letter yourself, it works just as well for a close friend or family member.' },
+        { q: 'Do I need to know about video games to order?', a: 'No. Just write down the detail you remember and pick the characters; building the scene and packaging are handled by the system. The recipient needs no gaming experience either — gentle prompts guide them step by step.' },
       ],
     },
     legal: {
@@ -429,7 +429,7 @@ const DICT = {
       chip: 'Sample', title: 'Play a <em>fictional sample</em>',
       intro: 'The people, places and memories in these samples are fictional — not anybody\u2019s real experience. The game only loads after you press start; sound plays only after you click a button inside the game and can be turned off in the game menu.',
       items: [
-        { h: 'Sample A', p: 'Produced by the same free flow and the real production line: the library table by the window, pushing the last biscuit back to their side. 2–3 minutes.', cta: 'Start' },
+        { h: 'Sample A', p: 'Produced by the same free flow and the real production line: the library table by the window, keeping the biscuit left beside the book. 2–3 minutes.', cta: 'Start' },
         { h: 'Sample B', p: 'Same flow, same template — only because that one line mentioned a track: walk from the lane to the chequered finish line.', cta: 'Start' },
         { h: 'Earlier birthday sample', p: 'An older six-scene birthday sample that shows the full engine; it is not the current free short.', cta: 'Start' },
       ],

@@ -85,6 +85,7 @@ export class UI {
   showHud(on: boolean) { this.hud.hidden = !on; }
 
   panel(kind: Modal, html: string, cls = ''): HTMLElement {
+    if (kind === 'title' || kind === 'chapter' || kind === 'ending') this.toastEl.innerHTML = '';
     const wrap = document.createElement('div');
     wrap.className = `modal modal-${kind} ${cls}`;
     wrap.dataset.testid = `modal-${kind}`;
@@ -202,11 +203,13 @@ export class UI {
     }).join('');
     const items = this.story.items.filter((it) => this.state.has(it.id)).map((it) =>
       `<div class="keep" title="${esc(fmt(this.story, it.desc))}"><img class="pix" src="${this.world.items[it.icon]}" alt="" /><div><b>${esc(fmt(this.story, it.name))}</b><small>${esc(fmt(this.story, it.desc))}</small></div></div>`).join('');
+    const endEl = this.layer.querySelector('.modal-ending') as HTMLElement | null;
+    const backLabel = this.modalStack.includes('ending') ? (endEl?.dataset.phase === 'final' ? '返回结局 ▸' : '返回信件 ▸') : this.modalStack.includes('title') ? '返回开头 ▸' : '回到场景 ▸';
     const el = this.panel('album', `<div class="sheet paper album">
         <div class="sheet-head"><h2>回忆相册 <small>${this.state.albumCount()} / ${this.story.album.slots}</small></h2><button class="btn x" data-testid="album-close" aria-label="关闭">×</button></div>
         <div class="grid">${cells}</div>
         <div class="keeps"><h3>留下的便条与小物</h3>${items || '<p class="muted">路上收好的便条会留在这里。</p>'}</div>
-        <div class="row"><button class="btn primary" data-testid="album-continue">回到场景 ▸</button></div></div>`);
+        <div class="row"><button class="btn primary" data-testid="album-continue">${backLabel}</button></div></div>`);
     const close = () => { this.audio.sfx('select'); this.close(el, 'album'); onClose?.(); };
     el.querySelector('[data-testid=album-close]')!.addEventListener('click', close);
     el.querySelector('[data-testid=album-continue]')!.addEventListener('click', close);
@@ -217,19 +220,24 @@ export class UI {
   openPhoto(id: string): void {
     const imgs = this.story.album.images.filter((i) => this.state.has(i.id));
     let idx = imgs.findIndex((i) => i.id === id);
+    const multi = imgs.length > 1;
+    const nav = multi ? '<button class="btn" data-testid="photo-prev" aria-label="上一张">◀</button><span class="ph-idx"></span><button class="btn" data-testid="photo-next" aria-label="下一张">▶</button>' : '';
     const el = this.panel('photo', `<div class="sheet paper photo"><div class="ph-frame"><img data-testid="photo-img" alt="" /></div>
       <div class="ph-cap"><b class="ph-title"></b><p class="ph-text" data-testid="photo-caption"></p></div>
-      <div class="row"><button class="btn" data-testid="photo-prev">◀</button><span class="ph-idx"></span><button class="btn" data-testid="photo-next">▶</button><button class="btn primary" data-testid="photo-close">返回相册</button></div></div>`);
+      <div class="row">${nav}<button class="btn primary" data-testid="photo-close">返回相册</button></div></div>`);
     const show = () => {
       const im = imgs[idx]; const a = this.world.album[im.id];
       const img = el.querySelector('img')!; img.src = a.file; img.className = a.pixel ? 'pix' : '';
       (el.querySelector('.ph-title') as HTMLElement).textContent = fmt(this.story, im.title);
       (el.querySelector('.ph-text') as HTMLElement).textContent = fmt(this.story, im.caption);
-      (el.querySelector('.ph-idx') as HTMLElement).textContent = `${idx + 1} / ${imgs.length}`;
+      const idxEl = el.querySelector('.ph-idx') as HTMLElement | null;
+      if (idxEl) idxEl.textContent = `${idx + 1} / ${imgs.length}`;
     };
     show();
-    el.querySelector('[data-testid=photo-prev]')!.addEventListener('click', () => { idx = (idx + imgs.length - 1) % imgs.length; show(); this.audio.sfx('swap'); });
-    el.querySelector('[data-testid=photo-next]')!.addEventListener('click', () => { idx = (idx + 1) % imgs.length; show(); this.audio.sfx('swap'); });
+    if (multi) {
+      el.querySelector('[data-testid=photo-prev]')!.addEventListener('click', () => { idx = (idx + imgs.length - 1) % imgs.length; show(); this.audio.sfx('swap'); });
+      el.querySelector('[data-testid=photo-next]')!.addEventListener('click', () => { idx = (idx + 1) % imgs.length; show(); this.audio.sfx('swap'); });
+    }
     const close = () => this.close(el, 'photo');
     el.querySelector('[data-testid=photo-close]')!.addEventListener('click', close);
     (el as any).__close = close;

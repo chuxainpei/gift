@@ -61,6 +61,8 @@
   --text-ui: 13px;
   --text-body: 14px;
   --text-title: 17px;
+  --fs-s: 14px;
+  --error: var(--px-a);
 
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
@@ -112,6 +114,7 @@ img { max-width: 100%; height: auto; }
 
 h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
 
 .skip { position: absolute; left: -999px; top: 0; background: var(--px-a); color: #fff; padding: 8px 12px; z-index: 50; }
 .skip:focus { left: 8px; }
@@ -301,7 +304,7 @@ h1 em, h2 em {
 }
 .px-qa summary:after { rotate: 90deg; }
 .px-qa details[open] summary:after { display: none; }
-.px-qa details p { padding: 0 28px 22px 24px; }
+.px-qa details > p { padding: 0 28px 22px 24px; }
 
 /* ============================================================
    6. Hero 与像素场景
@@ -661,10 +664,12 @@ h1 em, h2 em {
 .save-state.err { color: var(--px-a); }
 .save-state.ok:before { content: "✓"; color: var(--px-grass); }
 
-label { display: block; margin: 0 0 6px; font: 700 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+label:not(.check):not(.btn) { display: block; margin: 0 0 6px; font: 700 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .field { margin: 0 0 20px; }
+fieldset.field { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+fieldset.field > legend { display: block; width: 100%; padding: 0; margin: 0 0 6px; font: 700 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .field .hint { color: var(--px-k2); font-size: var(--text-body); font-weight: 400; letter-spacing: 0; text-transform: none; }
-input[type=text], input[type=email], input[type=password], input[type=search], textarea, select {
+input:not([type]), input[type=text], input[type=email], input[type=password], input[type=search], textarea, select {
   width: 100%; min-height: 48px; padding: 12px 14px;
   font: 500 16px/1.5 var(--font-sans); color: #1a1a1a; background: #fffdf2;
   border: 0; box-shadow: var(--px-edge-sm);
@@ -844,8 +849,6 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--px-g); outl
 .letter-paper {
   max-width: 560px; margin: 0 auto; padding: 32px 28px; text-align: left;
   background: var(--px-panel); color: var(--px-k);
-  background-image: linear-gradient(rgba(0, 0, 0, .06) 1px, transparent 1px);
-  background-size: 100% 34px;
   box-shadow: var(--px-edge), 8px 8px 0 4px rgba(7, 13, 26, .3);
 }
 .letter-paper h2 { font-size: 24px; }
@@ -897,6 +900,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--px-g); outl
 }
 @media (max-width: 760px) {
   .px-sec { padding-top: 92px; }
+  .px-hero h1 { font-size: clamp(36px, 11.4vw, 52px); }
   .px-hero-in { padding: 60px 0 260px; }
   .px-dialog { font-size: 16px; }
   .px-cl2, .px-co3 { display: none; }
@@ -986,6 +990,7 @@ main > section:not(.px-hero):not(.px-end):not(.px-sec) { padding-top: 120px; }
 }
 .px-lang a:hover { color: var(--px-gt); }
 .px-lang [aria-current="true"] { background: var(--px-panel); color: var(--px-gt); }
+[data-palette="light"] .px-lang [aria-current="true"] { background: var(--px-a); color: var(--px-on-a); }
 
 /* 9.2 价格卡的次要单位 */
 .px-unit {
@@ -1057,6 +1062,7 @@ html[lang="en"] .px-qa summary { text-transform: none; letter-spacing: 0; font-s
 /* ============================================================
    10. 法律页（服务条款 / 隐私政策 / 退款政策）
    ============================================================ */
+.px-sample, .px-legal { padding-bottom: 96px; }
 .px-legal .px-head h1 {
   margin: 0;
   font-family: var(--font-mono); font-weight: 800; line-height: 1;

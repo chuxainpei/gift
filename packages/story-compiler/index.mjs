@@ -129,7 +129,8 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   ];
   diagnostics.mapping.push({ where: 'characters[recipient].name', field: 'names.recipient' }, { where: 'characters[sender].name', field: 'names.sender' });
   const objectLabel = memory.objectLabel?.trim() || '';
-  const shortLabel = objectLabel && cps(objectLabel).length <= 4 && !/[{}]/.test(objectLabel) ? objectLabel : '回忆';
+  const hasShortObj = Boolean(objectLabel && cps(objectLabel).length <= 4 && !/[{}]/.test(objectLabel));
+  const shortLabel = hasShortObj ? objectLabel : '查看';
   const memTitle = memory.title?.trim() || '那天的回忆';
   const variant = memoryVariant(memory);
   diagnostics.variant = variant;
@@ -151,7 +152,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     const isCookie = /饼干|曲奇/.test(`${memory.originalText || ''} ${objectLabel}`);
     const keepId = isCookie ? 'last_cookie' : 'table_keepsake';
     const keepSprite = isCookie ? 'last_cookie' : (objectLabel ? 'gift_a' : 'letter_envelope');
-    const keepLabel = isCookie ? (shortLabel === '回忆' ? '饼干' : shortLabel) : (objectLabel ? (shortLabel === '回忆' ? '查看' : shortLabel) : '小卡');
+    const keepLabel = isCookie ? (hasShortObj ? objectLabel : '饼干') : (objectLabel ? shortLabel : '小卡');
     const s02Title = isCookie
       ? '看看书边的那块饼干'
       : objectLabel
@@ -212,7 +213,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   function trackRoute() {
     const S = 's03_track';
     const lines1 = [
-      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '跑道边的灯还亮着，{sender}靠在栏杆边等我。') },
+      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '{sender}已经在北边的跑道旁等我了。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
       ...(openingPages.length ? [{ speaker: 'recipient', text: sys('steps[s01].lines.note', '便条上是这样写的。') }, ...openingLines('steps[s01].lines.opening', 'sender')] : []),
     ];
@@ -224,19 +225,19 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     return {
       start: { scene: S, spawn: 'from_gate' },
       chapters: [
-        { id: 'c1', period: periodText('最后一圈'), title: '跑道边的灯', goal: sys('chapters[c1].goal', '跑道边有人在等你，走过去说句话。') },
+        { id: 'c1', period: periodText('最后一圈'), title: '操场边的跑道', goal: sys('chapters[c1].goal', '跑道边有人在等你，走过去说句话。') },
         { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '走到东边的终点线，再读长椅上的信。') },
       ],
       scenes: [{
         id: S, name: '操场 · 最后一圈', layout: 'track', music: 'theme', exits: [],
         interactables: [
-          { id: 'sender_track', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_track.idle', '灯还亮着，再走一小段吧。终点线那边有封信。') }] },
+          { id: 'sender_track', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_track.idle', '再往前走一小段吧，终点线那边留了一封信。') }] },
           { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', before: [{ speaker: 'recipient', text: '先过去说句话，再一起走完这段。' }], idle: [{ speaker: 'recipient', text: '终点线就在脚边。' }] },
           { id: 'track_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '信留到最后再拆吧，先一起走完这一小段。' }], idle: [{ speaker: 'recipient', text: '信压在桌角，折得很整齐。' }], action: 'ending' },
         ],
       }],
       steps: [
-        { id: 's01', chapter: 'c1', scene: S, title: '走过去，和{sender}说句话', hint: '沿着跑道往北走，{sender}靠在栏杆边。', trigger: { type: 'interact', target: 'sender_track' }, lines: lines1, reward: ['note'] },
+        { id: 's01', chapter: 'c1', scene: S, title: '走过去，和{sender}说句话', hint: '沿着跑道往北走，{sender}就在跑道边等你。', trigger: { type: 'interact', target: 'sender_track' }, lines: lines1, reward: ['note'] },
         { id: 's02', chapter: 'c2', scene: S, title: '走完最后一小段', hint: '终点线在东边的直道上，那面小旗就是。', trigger: { type: 'interact', target: 'finish_line' }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
         { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '信在跑道外侧的长椅旁边。', trigger: { type: 'interact', target: 'track_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '长椅旁的桌上放着一封信，信封上写着：给{recipient}。' }] },
       ],
@@ -281,7 +282,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
           exits: [{ id: 'park_to_home', zone: 'west_path', to: S1, spawn: 'from_campus', label: '回家' }],
           interactables: [
             { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: shortLabel, idle: [{ speaker: 'recipient', text: objectLabel ? `${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
-            { id: 'sender_park', kind: 'npc', character: 'sender', anchor: 'companion', label: '对话', idle: [{ speaker: 'sender', text: sys('sender_park.idle', '你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。') }] },
+            { id: 'sender_park', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_park.idle', '你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。') }] },
             { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'sender', text: '信留到最后再拆吧，先去长椅那边看看。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
             { id: 'park_sign', kind: 'object', anchor: 'park_sign', sprite: 'sign_l', label: '查看', idle: [{ speaker: 'recipient', text: '路牌：西 ← 回家的小路。' }] },
           ],

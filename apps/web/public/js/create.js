@@ -24,10 +24,18 @@ function draftVariant(d) {
   if (first.sceneCategory === 'library' || LIBRARY_WORDS.some((k) => hay.includes(k))) return 'library';
   return 'park';
 }
+function variantSceneTitle(variant) {
+  if (variant === 'library') return '图书馆 · 靠窗的长桌';
+  if (variant === 'track') return '操场 · 最后一圈';
+  return '家门口的小路与信箱 → 公园长椅';
+}
+function variantSceneDesc(variant) {
+  if (variant === 'library') return '单场景模板布景——在长桌边读到便条与你的原话，最后打开结尾信。';
+  if (variant === 'track') return '单场景模板布景——在跑道边相遇、走完最后一小段，再读结尾信。';
+  return '两场景模板布景——读过信箱里的便条后走到长椅旁，最后打开结尾信。';
+}
 function variantSceneCopy(variant) {
-  if (variant === 'library') return '布景：图书馆 · 靠窗的长桌（单场景模板布景）——在长桌边读到便条与你的原话，最后打开结尾信。';
-  if (variant === 'track') return '布景：操场 · 最后一圈（单场景模板布景）——在跑道边相遇、走完最后一小段，再读结尾信。';
-  return '布景：家门口的小路与信箱 → 公园长椅（两场景模板布景）——读过信箱里的便条后走到长椅旁，最后打开结尾信。';
+  return `布景：${variantSceneTitle(variant)}（${variantSceneDesc(variant).replace('——', '）——')}`;
 }
 const GENERIC = /^(生日快乐|纪念日快乐|我爱你|爱你|喜欢你|想你|谢谢你|新年快乐|情人节快乐|永远在一起|一直在一起|开心|快乐|幸福|[\s\p{P}\p{S}])+$/u;
 /** 答案变游戏草稿的编辑入口：多幕（facts.length>1）进多幕编辑器，其余进单幕编辑器；始终沿用同一草稿 ID */
@@ -43,13 +51,13 @@ export async function createView(main) {
   main.innerHTML = `<div class="wrap app" style="max-width:860px">
     <span class="chip">开始</span><h1>先做一小段<em>我们的回忆</em></h1>
     <p class="muted">只需要两个称呼和一件你记得的具体小事。不用登录，草稿保存在你的这个浏览器会话里；以后想跨设备保存或分享，再绑定邮箱。</p>
-    ${drafts.length ? `<div class="card" style="margin:20px 0"><h2 style="font-size:var(--fs-l)">继续上次的草稿</h2>${drafts.slice(0, 5).map((d) => `<div class="list-item"><div><b>${esc(d.names?.recipient ? `给${d.names.recipient}的回忆` : '还没写称呼的草稿')}</b><div class="muted">${d.flowVersion === 'answer_to_game_v1' ? '答案变游戏 · 待核对计划' : `${d.memoryCount} 张记忆卡 · ${d.plan === 'full' ? '完整礼物草稿' : '免费短篇'}`}</div></div><a class="btn small" href="${href(d.flowVersion === 'answer_to_game_v1' ? answerEditPath(d.id, d.factCount ?? 0) : `/create/${d.id}/capture`)}" data-link data-testid="continue-draft">继续</a></div>`).join('')}<p class="muted" style="margin-top:10px">新建一份不会覆盖这些草稿。</p></div>` : ''}
+    ${drafts.length ? `<div class="card" style="margin:20px 0"><h2 style="font-size:var(--fs-l)">继续上次的草稿</h2>${drafts.slice(0, 5).map((d) => `<div class="list-item"><div><b>${esc(d.names?.recipient ? `给${d.names.recipient}的回忆` : '还没写称呼的草稿')}</b><div class="muted">${d.flowVersion === 'answer_to_game_v1' ? `答案变游戏 · 已填 ${d.factCount ?? 0} 幕` : `${d.memoryCount} 张记忆卡 · ${d.plan === 'full' ? '完整礼物草稿' : '免费短篇'}`}</div></div><a class="btn small" href="${href(d.flowVersion === 'answer_to_game_v1' ? answerEditPath(d.id, d.factCount ?? 0) : `/create/${d.id}/capture`)}" data-link data-testid="continue-draft">继续</a></div>`).join('')}<p class="muted" style="margin-top:10px">新建一份不会覆盖这些草稿。</p></div>` : ''}
     <h2 style="font-size:var(--fs-l);margin-top:28px">从哪里开始？</h2>
     <div class="grid3" style="margin-top:12px">
       ${modeBtn('questions', '回答几个问题', '7 个可跳过的小问题', mode)}${modeBtn('photo', '从照片开始', '先选照片用途再上传', mode)}${modeBtn('text', '放入已有文字', '粘贴或上传 TXT / MD', mode)}
     </div>
     <p class="muted" style="margin-top:16px">三个入口是同一份草稿的不同编辑方式，之后可以随时切换。</p>
-    ${cat.capabilities?.answerToGameEnabled ? `<div class="card" style="margin-top:18px;border-color:var(--pink-d)"><span class="badge">新流程</span><h3 style="margin:8px 0">先确认一件事，再看它怎么变成游戏</h3><p class="muted">不靠关键词猜。你明确选择地点、动作、谁递给谁和道具，服务端只按已验收的组合给出计划；雨景等缺口必须由你接受替代。</p><a class="btn primary" href="${href('/create/answer-to-game')}" data-link data-testid="new-answer-to-game">从一件真事开始</a> <a class="btn" href="${href('/create/answer-to-game/multi')}" data-link data-testid="new-answer-to-game-multi">做三幕样例</a></div>` : ''}
+    ${cat.capabilities?.answerToGameEnabled ? `<div class="card accent-ring" style="margin-top:18px"><span class="badge">新流程</span><h3 style="margin:8px 0">按一幕幕小事定制动作与场景</h3><p class="muted">选好当时的地点、互动动作和那件小物件，先核对每一步怎么演，再生成专属礼物。</p><div class="btn-row" style="margin-top:14px"><a class="btn primary" href="${href('/create/answer-to-game')}" data-link data-testid="new-answer-to-game">从一件真事开始</a><a class="btn" href="${href('/create/answer-to-game/multi')}" data-link data-testid="new-answer-to-game-multi">试做多幕版（最多 3 幕）</a></div></div>` : ''}
     <div id="create-err"></div>
 
     <section style="padding:48px 0 0">
@@ -63,11 +71,11 @@ export async function createView(main) {
 
     <section style="padding:32px 0 0">
       <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
-        <img src="img/route-free-short.png" alt="" class="pix" style="width:180px;border:2px solid var(--edge-d)" width="640" height="480">
+        <img src="img/route-free-short.png" alt="" class="pix" style="width:180px;border:2px solid var(--px-line)" width="640" height="480">
         <div style="flex:1;min-width:240px">
           <span class="badge fict">虚构样例</span>
           <h3 style="margin:8px 0">先看一个完整样例</h3>
-          <p class="muted">用和你一样的流程、由真实生产线生成的短篇：图书馆靠窗长桌，把最后一块饼干推回对方书边。2–3 分钟。</p>
+          <p class="muted">用和你一样的流程、由真实生产线生成的短篇：图书馆靠窗长桌，把书边留着的那块饼干收好。2–3 分钟。</p>
         </div>
         <a class="btn" href="${href('/sample')}" data-link>玩样例</a>
       </div>
@@ -84,13 +92,13 @@ export async function createView(main) {
   // clicking the card selects that entry; the button inside starts it
   main.querySelectorAll('[data-entry]').forEach((c) => c.addEventListener('click', (e) => {
     if (e.target.closest('[data-new]')) return;
-    main.querySelectorAll('[data-entry]').forEach((x) => x.removeAttribute('style'));
-    c.style.borderColor = 'var(--pink-d)';
+    main.querySelectorAll('[data-entry]').forEach((x) => x.removeAttribute('data-selected'));
+    c.setAttribute('data-selected', 'true');
     sessionStorage.setItem('gift:mode', c.dataset.entry);
   }));
   void s; void cat;
 }
-const modeBtn = (m, t, d, sel) => `<div class="card entry" data-entry="${m}" data-testid="entry-${m}"${sel === m ? ' style="border-color:var(--pink-d)"' : ''}>
+const modeBtn = (m, t, d, sel) => `<div class="card entry" data-entry="${m}" data-testid="entry-${m}"${sel === m ? ' data-selected="true"' : ''}>
   <h3>${esc(t)}</h3><p class="muted">${esc(d)}</p>
   <button type="button" class="btn small primary" data-new="${m}" data-testid="new-${m}" style="align-self:flex-start">从这里开始</button></div>`;
 
@@ -98,7 +106,7 @@ const modeBtn = (m, t, d, sel) => `<div class="card entry" data-entry="${m}" dat
 async function loadDraft(id) { return api('GET', `/drafts/${id}`); }
 function shell(main, draft, step, inner) {
   main.innerHTML = `<div class="wrap app"><div class="cap-grid">
-    <div class="steps-col"><ol class="steps" aria-label="制作步骤">${STEPS.map(([k, t], i) => `<li><a href="${href(`/create/${draft.id}/${k}`)}" data-link ${k === step ? 'aria-current="step"' : ''}><span class="n">${i + 1}</span>${t}</a></li>`).join('')}</ol>
+    <div class="steps-col"><ol class="steps" aria-label="制作步骤">${STEPS.map(([k, t], i) => `<li><a href="${href(`/create/${draft.id}/${k}`)}" data-step-to="/create/${draft.id}/${k}" data-link ${k === step ? 'aria-current="step"' : ''}><span class="n">${i + 1}</span>${t}</a></li>`).join('')}</ol>
       <p class="muted desk-only" style="margin-top:16px;padding:0 12px">${draft.plan === 'full' ? '完整礼物草稿（准备中，暂不能生成）' : '免费短篇'}</p></div>
     <div class="editor"><div class="savebar"><div class="savebar-status"><span id="save-state" class="save-state" role="status" aria-live="polite"></span><span id="unsaved-detail-note" class="unsaved-note" hidden>还有一段刚写的话未放进记忆卡，点下一步会自动收好</span></div><button class="btn small mobile-only" type="button" id="pv-toggle" aria-expanded="false">预览</button></div>${inner}</div>
     <aside class="preview drawer" id="preview" aria-label="结果预览"></aside>
@@ -122,10 +130,14 @@ function readyCount(d) { return (d.memories || []).filter((m) => m.confirmed && 
 function previewHtml(d) {
   const n = readyCount(d);
   const mem = (d.memories || []).filter((m) => m.originalText?.trim());
+  const rawDetail = document.querySelector('#detail')?.value?.trim() || '';
+  const unsaved = rawDetail && !mem.some((m) => m.originalText.trim() === rawDetail) ? rawDetail : '';
+  const unsavedObj = document.querySelector('#obj')?.value?.trim() || '';
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0">预览 <span class="muted" style="font-weight:400">只显示你写下的内容</span></h3><button type="button" class="btn small mobile-only" data-pv-close>收起</button></div>
-    <p class="progress-note" data-testid="ready-note">${n ? `已收集 ${n} 段回忆，可以试玩` : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : '再写一句你记得的小事，就能放进这张地图。'}</p>
+    <p class="progress-note" data-testid="ready-note">${n ? `已收集 ${n} 段回忆，可以试玩` : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : unsaved ? '刚写下一段回忆，点下一步会自动收进记忆卡' : '再写一句你记得的小事，就能放进这张地图。'}</p>
     <div class="pv-card"><div class="src">称呼</div>${d.names?.recipient ? `给 <b>${esc(d.names.recipient)}</b>` : '<span class="muted">对方的称呼还没填</span>'} · ${d.names?.sender ? `来自 <b>${esc(d.names.sender)}</b>` : '<span class="muted">你的称呼还没填</span>'}</div>
     ${mem.map((m) => `<div class="pv-card"><div class="src">${esc(srcLabel(m))} · ${m.confirmed ? '已确认' : '未确认'}</div>“${esc(m.originalText)}”${m.objectLabel ? `<div class="src">物件：${esc(m.objectLabel)}</div>` : ''}</div>`).join('')}
+    ${unsaved ? `<div class="pv-card"><div class="src">刚写下（点下一步自动收进记忆卡）</div>“${esc(unsaved)}”${unsavedObj ? `<div class="src">物件：${esc(unsavedObj)}</div>` : ''}</div>` : ''}
     ${d.letters?.opening ? `<div class="pv-card"><div class="src">开场信</div>${esc(d.letters.opening.slice(0, 120))}${cp(d.letters.opening) > 120 ? '…' : ''}</div>` : ''}
     ${d.letters?.ending ? `<div class="pv-card"><div class="src">结尾信</div>${esc(d.letters.ending.slice(0, 120))}${cp(d.letters.ending) > 120 ? '…' : ''}</div>` : ''}
   </div>`;
@@ -156,9 +168,10 @@ export async function captureView(main, { draftId }) {
       <button role="tab" data-tab="questions" data-testid="tab-questions">回答问题</button><button role="tab" data-tab="photo" data-testid="tab-photo">照片</button><button role="tab" data-tab="text" data-testid="tab-text">已有文字</button>
     </div>
     <div id="panel"></div>
-    <div class="btn-row desk-only" style="margin-top:24px"><a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-link data-testid="next-memories">下一步：整理记忆卡</a></div>`);
-  bottomCta(main, `<a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-link>下一步：整理记忆卡</a>`);
+    <div class="btn-row desk-only" style="margin-top:24px"><a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-step-to="/create/${draft.id}/memories" data-link data-testid="next-memories">下一步：整理记忆卡</a></div>`);
+  bottomCta(main, `<a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-step-to="/create/${draft.id}/memories" data-link>下一步：整理记忆卡</a>`);
   const v = () => store.view;
+  const refreshPreview = () => { const pv = $('#preview'); if (pv) pv.innerHTML = previewHtml(v()); };
   // names
   const nr = $('#n-recipient'), ns = $('#n-sender'), detailEl = $('#detail'), objEl = $('#obj'), unsavedNote = $('#unsaved-detail-note');
   nr.value = v().names?.recipient ?? ''; ns.value = v().names?.sender ?? '';
@@ -172,10 +185,16 @@ export async function captureView(main, { draftId }) {
   };
   const saveNames = () => { counters(); if (cp(nr.value) <= 20 && cp(ns.value) <= 20) store.set({ names: { recipient: nr.value.trim(), sender: ns.value.trim() } }); };
   nr.addEventListener('input', saveNames); ns.addEventListener('input', saveNames);
-  detailEl.addEventListener('input', () => { $('#detail-err').textContent = ''; counters(); });
+  detailEl.addEventListener('input', () => { $('#detail-err').textContent = ''; counters(); refreshPreview(); });
+  objEl.addEventListener('input', () => { if (detailEl.value.trim()) refreshPreview(); });
   counters();
   const memCount = () => { const n = (v().memories || []).length; $('#mem-count').textContent = n ? `已有 ${n} 张记忆卡` : ''; };
   memCount(); store.onChange(memCount);
+  const autoPhotoAssetId = (mems) => {
+    if (mems.some((m) => m.photoAssetId)) return null;
+    const ready = (v().assets || []).find((a) => a.purpose === 'memory_photo' && a.state === 'ready');
+    return ready ? ready.id : null;
+  };
   const tryAddDetailMemory = ({ silentToast = false } = {}) => {
     const t = detailEl.value.trim(); const err = $('#detail-err');
     if (!t) { err.textContent = '再写一句你记得的小事，就能放进这张地图。'; return { ok: false, empty: true }; }
@@ -185,25 +204,29 @@ export async function captureView(main, { draftId }) {
     err.textContent = '';
     const mems = [...(v().memories || [])];
     if (!mems.some((m) => m.originalText.trim() === t)) {
-      mems.push({ id: memId(), title: '', originalText: t, source: { kind: 'manual', referenceId: null, paragraphIndex: null }, sceneCategory: $('#cat').value, confirmed: false, order: mems.length, objectLabel: objEl.value.trim(), timeText: '', placeLabel: '', interaction: 'find_object', photoAssetId: null });
+      const photoAssetId = autoPhotoAssetId(mems);
+      mems.push({ id: memId(), title: '', originalText: t, source: { kind: 'manual', referenceId: null, paragraphIndex: null }, sceneCategory: $('#cat').value, confirmed: false, order: mems.length, objectLabel: objEl.value.trim(), timeText: '', placeLabel: '', interaction: 'find_object', photoAssetId });
+      detailEl.value = ''; objEl.value = ''; counters();
       store.set({ memories: mems });
-      if (!silentToast) toast('已放进记忆卡，下一步里确认它');
-    } else if (!silentToast) {
-      toast('这句已经在记忆卡里了');
+      if (!silentToast) toast(photoAssetId ? '已放进记忆卡，并自动关联你上传的回忆照片' : '已放进记忆卡，下一步里确认它');
+    } else {
+      detailEl.value = ''; objEl.value = ''; counters(); refreshPreview();
+      if (!silentToast) toast('这句已经在记忆卡里了');
     }
-    detailEl.value = ''; objEl.value = ''; counters();
     return { ok: true };
   };
   $('#add-mem').addEventListener('click', () => { tryAddDetailMemory(); });
-  for (const link of $$('a[href$="/memories"]', main)) {
+  for (const link of $$('[data-step-to]', main)) {
     link.addEventListener('click', async (e) => {
       if (!detailEl.value.trim()) return;
+      const target = link.dataset.stepTo;
+      if (target.endsWith('/capture')) return;
       e.preventDefault(); e.stopPropagation();
       const r = tryAddDetailMemory({ silentToast: true });
       if (!r.ok) { detailEl.focus(); detailEl.scrollIntoView({ block: 'center' }); return; }
       await store.flush();
-      toast('已自动把刚写的话收进记忆卡，请在下面确认它');
-      go(`/create/${draft.id}/memories`);
+      toast(target.endsWith('/memories') ? '已自动把刚写的话收进记忆卡，请在下面确认它' : '已自动把刚写的话收进记忆卡（生成前记得在“整理记忆卡”里确认）');
+      go(target);
     });
   }
   // tabs
@@ -215,7 +238,8 @@ export async function captureView(main, { draftId }) {
     if (t === 'questions') questionsPanel(p, store, qb); else if (t === 'photo') photoPanel(p, store, cat); else textPanel(p, store);
   };
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
-  show(['questions', 'photo', 'text'].includes(v().captureMode) ? v().captureMode : 'questions');
+  const qTab = new URLSearchParams(location.search).get('tab');
+  show(['questions', 'photo', 'text'].includes(qTab) ? qTab : (['questions', 'photo', 'text'].includes(v().captureMode) ? v().captureMode : 'questions'));
 }
 
 // ---- questions
@@ -234,7 +258,7 @@ function questionsPanel(p, store, qb) {
       <div class="own" ${vals.includes('write_own') ? '' : 'hidden'}><div class="field"><label>你的说法 <span class="hint">保存为你的原话，不做 AI 理解</span></label><input type="text" maxlength="200" data-own-text value="${esc(a?.value?.text ?? '')}"></div>
         <div class="field"><label>它更接近哪类场景</label><select data-own-cat>${CATS.map(([k, l]) => `<option value="${k}" ${a?.value?.sceneCategory === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div><button type="button" class="btn small" data-own-save>保存</button></div>
       ${q.id === 'Q23' && a?.state === 'answered' ? `<div class="notice">选择不等于已经写好一张记忆卡。如果这件事真的发生过，写一句当时的细节吧。<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-q23>把这件事写成记忆卡</button></div></div>` : ''}
-      ${q.id === 'Q28' ? `<div class="field" style="margin-top:10px"><label for="ending">写一句你自己的话 <span class="hint">会出现在结尾信里，原样保留</span> <span class="count" id="ending-count"></span></label><textarea id="ending" maxlength="3200" data-testid="ending-letter" placeholder="不写也可以：系统会用一句标注为“系统结尾框架”的中性句子。">${esc(store.view.letters?.ending ?? '')}</textarea></div>` : ''}
+      ${q.id === 'Q28' ? `<div class="field" style="margin-top:10px"><label for="ending">写一句你自己的话 <span class="hint">会出现在结尾信里，原样保留</span> <span class="count" id="ending-count"></span></label><textarea id="ending" maxlength="3000" data-testid="ending-letter" placeholder="不写也可以：系统会用一句标注为“系统结尾框架”的中性句子。">${esc(store.view.letters?.ending ?? '')}</textarea></div>` : ''}
       ${q.id === 'Q05' && ['q05.about_8', 'q05.about_12'].includes(a?.value) ? '<p class="muted">免费短篇约 2–3 分钟；更长的时长需要完整礼物承载更多内容。这里只记下你的偏好，不会收费，也不会删掉你的选择。</p>' : ''}
     </div>`;
   };
@@ -269,7 +293,23 @@ function questionsPanel(p, store, qb) {
       }));
       box.querySelectorAll('[data-skip]').forEach((b) => b.addEventListener('click', () => { setAnswer(q.id, { value: b.dataset.skip, state: 'skipped' }); if (!all && idx < CORE_ORDER.length - 1) idx++; paint(); }));
       box.querySelector('[data-own]')?.addEventListener('click', () => { box.querySelector('.own').hidden = false; box.querySelector('[data-own-text]').focus(); });
-      box.querySelector('[data-own-save]')?.addEventListener('click', () => { const t = box.querySelector('[data-own-text]').value.trim(); if (!t) return; setAnswer(q.id, { value: { optionId: 'write_own', text: t, sceneCategory: box.querySelector('[data-own-cat]').value }, state: 'answered' }); paint(); });
+      const ownText = box.querySelector('[data-own-text]');
+      const ownCat = box.querySelector('[data-own-cat]');
+      const syncOwn = () => {
+        if (!ownText) return;
+        const t = ownText.value.trim();
+        const cur = answerOf(q.id);
+        if (t) {
+          setAnswer(q.id, { value: { optionId: 'write_own', text: t, sceneCategory: ownCat?.value || 'other' }, state: 'answered' });
+          box.querySelector('[data-own]')?.setAttribute('aria-pressed', 'true');
+        } else if (cur?.value?.optionId === 'write_own') {
+          setAnswer(q.id, null);
+          box.querySelector('[data-own]')?.setAttribute('aria-pressed', 'false');
+        }
+      };
+      ownText?.addEventListener('input', syncOwn);
+      ownCat?.addEventListener('change', syncOwn);
+      box.querySelector('[data-own-save]')?.addEventListener('click', () => { const t = ownText?.value.trim(); if (!t) { ownText?.focus(); return; } syncOwn(); toast('已保存这题的回答'); paint(); });
       box.querySelector('[data-q23]')?.addEventListener('click', () => { $('#detail').focus(); $('#detail').scrollIntoView({ block: 'center' }); toast('在上面写下那件事，再点“放进记忆卡”'); });
       const ending = box.querySelector('#ending');
       if (ending) { const c = () => { $('#ending-count').textContent = `${cp(ending.value)}/3000`; }; c(); ending.addEventListener('input', () => { c(); if (cp(ending.value) <= 3000) store.set({ letters: { ...(store.view.letters || {}), ending: ending.value } }); }); }
@@ -283,6 +323,7 @@ function photoPanel(p, store, cat) {
   currentStore = store;
   const paint = async () => {
     let d; try { d = await api('GET', `/drafts/${store.draft.id}`); } catch (e) { p.innerHTML = `<div class="notice error">${esc(e.message)}</div>`; return; }
+    store.draft.assets = d.assets;
     const assets = d.assets;
     const memories = store.view.memories || [];
     p.innerHTML = `<div class="card"><h3>先选这张照片的用途</h3>
@@ -291,11 +332,33 @@ function photoPanel(p, store, cat) {
       <div class="field"><label for="file">选择图片 <span class="hint">JPEG / PNG / WebP，小于 10 MB</span></label><input id="file" type="file" accept="image/jpeg,image/png,image/webp" data-testid="photo-input"></div>
       <div id="up-err" role="alert"></div>
       <p class="muted">没法打开相册或不想放照片？也完全可以只用文字：没有上传照片时，相册会使用一张对应的像素插画，并保留你的原话说明。</p></div>
-      <div class="uploads" id="uploads">${assets.map((a) => assetRow(a, memories)).join('') || '<p class="muted" style="padding:12px 0">还没有照片。</p>'}</div>`;
+      <div class="uploads${assets.length ? ' card' : ''}" id="uploads" style="margin-top:16px">${assets.map((a) => assetRow(a, memories)).join('') || '<p class="muted" style="padding:4px 0">还没有照片。</p>'}</div>`;
     const note = () => { const v = p.querySelector('[name=purpose]:checked').value; $('#purpose-note').textContent = v === 'memory_photo' ? '免费短篇最多 1 张回忆照片，会放进游戏相册；需要你补一句说明并调整裁切。' : v === 'character_reference' ? '角色参考会先保存在草稿里，完整礼物制作时才使用；免费短篇不会调用照片 AI，人物仍是你手选的模板人物。' : '地点/物件参考只帮你回忆和整理，首版不会照着照片还原地图。'; };
     p.querySelectorAll('[name=purpose]').forEach((r) => r.addEventListener('change', note)); note();
     $('#file').addEventListener('change', (e) => upload(e.target.files[0], p.querySelector('[name=purpose]:checked').value));
     for (const row of $$('[data-asset]', p)) bindAsset(row, assets.find((a) => a.id === row.dataset.asset));
+  };
+  const syncUseSelects = () => {
+    const uploadsEl = $('#uploads', p);
+    if (!uploadsEl) return;
+    const memories = store.view.memories || [];
+    for (const row of $$('[data-asset]', uploadsEl)) {
+      const sel = row.querySelector('[data-use]');
+      if (!sel) continue;
+      const aid = row.dataset.asset;
+      const used = memories.find((m) => m.photoAssetId === aid);
+      sel.innerHTML = `<option value="">${memories.length ? '暂不使用' : '写下第一张记忆卡后自动放入'}</option>${memories.map((m, i) => `<option value="${m.id}" ${used?.id === m.id ? 'selected' : ''}>第 ${i + 1} 张：${esc(m.originalText.slice(0, 18))}</option>`).join('')}`;
+      const hint = row.querySelector('[data-no-mem-hint]');
+      if (hint) hint.hidden = memories.length > 0;
+    }
+  };
+  store.onChange(syncUseSelects);
+  const resetEmptyUploads = () => {
+    const uploadsEl = $('#uploads');
+    if (uploadsEl && !uploadsEl.querySelector('.up')) {
+      uploadsEl.classList.remove('card');
+      uploadsEl.innerHTML = '<p class="muted" style="padding:4px 0">还没有照片。</p>';
+    }
   };
   const upload = async (file, purpose) => {
     const err = $('#up-err'); err.innerHTML = '';
@@ -303,7 +366,10 @@ function photoPanel(p, store, cat) {
     if (/heic|heif/i.test(file.type) || /\.(heic|heif)$/i.test(file.name)) { err.innerHTML = '<div class="notice error">暂不支持 HEIC/HEIF 照片（服务器转换还没有经过手机实测）。请在相册里选择“兼容格式”或截图后上传 JPEG/PNG。其他内容都还在。</div>'; return; }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { err.innerHTML = '<div class="notice error">只支持 JPEG、PNG、WebP 图片。</div>'; return; }
     if (file.size > 10 * 1024 * 1024) { err.innerHTML = `<div class="notice error">这张图片有 ${(file.size / 1048576).toFixed(1)} MB，需要小于 10 MB。</div>`; return; }
-    const up = document.createElement('div'); up.className = 'up'; up.innerHTML = `<div class="thumb"></div><div><b>${esc(file.name)}</b><div class="muted" data-st>上传中…</div></div>`; $('#uploads').prepend(up);
+    const uploadsEl = $('#uploads');
+    uploadsEl.querySelector(':scope > p.muted')?.remove();
+    uploadsEl.classList.add('card');
+    const up = document.createElement('div'); up.className = 'up'; up.innerHTML = `<div class="thumb"></div><div><b>${esc(file.name)}</b><div class="muted" data-st>上传中…</div></div>`; uploadsEl.prepend(up);
     try {
       await store.flush();
       const start = await api('POST', '/assets/uploads', { draftId: store.draft.id, purpose, mime: file.type, bytes: file.size });
@@ -314,9 +380,17 @@ function photoPanel(p, store, cat) {
       up.querySelector('[data-st]').textContent = '处理中…';
       const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((b) => b.toString(16).padStart(2, '0')).join('');
       await api('POST', `/assets/${start.assetId}/complete`, { checksum: sum, crop: { x: 0, y: 0, w: 1, h: 1 }, caption: '' });
-      toast('照片已处理好，调整一下裁切和说明吧');
+      const mems = [...(store.view.memories || [])];
+      let autoBound = false;
+      if (purpose === 'memory_photo' && mems.length > 0 && !mems.some((m) => m.photoAssetId)) {
+        const firstId = [...mems].sort((a, b) => a.order - b.order)[0].id;
+        store.set({ memories: mems.map((m) => (m.id === firstId ? { ...m, photoAssetId: start.assetId } : m)) });
+        await store.flush();
+        autoBound = true;
+      }
+      toast(autoBound ? '照片已处理好并放进第 1 张记忆卡，调整一下裁切和说明吧' : '照片已处理好，调整一下裁切和说明吧');
       paint();
-    } catch (e) { up.querySelector('[data-st]').innerHTML = `<span style="color:var(--error)">${esc(e.message)}</span> <button class="btn small" type="button">移除</button>`; up.querySelector('button').addEventListener('click', () => up.remove()); }
+    } catch (e) { up.querySelector('[data-st]').innerHTML = `<span style="color:var(--error)">${esc(e.message)}</span> <button class="btn small" type="button">移除</button>`; up.querySelector('button').addEventListener('click', () => { up.remove(); resetEmptyUploads(); }); }
   };
   paint();
 }
@@ -330,7 +404,7 @@ function assetRow(a, memories) {
     ${a.state === 'ready' && a.purpose === 'memory_photo' ? `<div class="cropbox" data-crop style="margin:10px 0"><img src="${esc(a.previewUrl)}" alt="裁切预览"></div>
       <div class="grid3" style="gap:8px"><label>缩放<input type="range" min="1" max="3" step="0.05" data-z></label><label>左右<input type="range" min="0" max="1" step="0.01" data-x></label><label>上下<input type="range" min="0" max="1" step="0.01" data-y></label></div>
       <div class="field"><label>一句说明 <span class="hint">当时在哪里、想留下什么</span></label><input type="text" maxlength="200" data-caption value="${esc(a.caption)}"></div>
-      <div class="field"><label>放进哪张记忆卡</label><select data-use><option value="">暂不使用</option>${memories.map((m, i) => `<option value="${m.id}" ${used?.id === m.id ? 'selected' : ''}>第 ${i + 1} 张：${esc(m.originalText.slice(0, 18))}</option>`).join('')}</select></div>` : ''}
+      <div class="field"><label>放进哪张记忆卡</label><select data-use><option value="">${memories.length ? '暂不使用' : '写下第一张记忆卡后自动放入'}</option>${memories.map((m, i) => `<option value="${m.id}" ${used?.id === m.id ? 'selected' : ''}>第 ${i + 1} 张：${esc(m.originalText.slice(0, 18))}</option>`).join('')}</select><p class="muted" data-no-mem-hint style="margin-top:6px"${memories.length ? ' hidden' : ''}>现在还没有记忆卡；在上方写下回忆后，这张照片会自动放进第 1 张记忆卡。</p></div>` : ''}
     <div class="btn-row"><button class="btn small danger" type="button" data-del>移除</button></div></div></div>`;
 }
 function bindAsset(row, a) {
@@ -338,7 +412,17 @@ function bindAsset(row, a) {
   row.querySelector('[data-del]')?.addEventListener('click', async () => {
     const mems = store?.view.memories || [];
     if (mems.some((m) => m.photoAssetId === a.id)) { store.set({ memories: mems.map((m) => (m.photoAssetId === a.id ? { ...m, photoAssetId: null } : m)) }); await store.flush(); }
-    try { await api('DELETE', `/assets/${a.id}`); row.remove(); toast('照片已移除'); } catch (e) { toast(e.message); }
+    try {
+      await api('DELETE', `/assets/${a.id}`);
+      if (store?.draft?.assets) store.draft.assets = store.draft.assets.filter((x) => x.id !== a.id);
+      row.remove();
+      const uploadsEl = $('#uploads');
+      if (uploadsEl && !uploadsEl.querySelector('.up')) {
+        uploadsEl.classList.remove('card');
+        uploadsEl.innerHTML = '<p class="muted" style="padding:4px 0">还没有照片。</p>';
+      }
+      toast('照片已移除');
+    } catch (e) { toast(e.message); }
   });
   const box = row.querySelector('[data-crop]'); if (!box) return;
   const img = box.querySelector('img');
@@ -397,7 +481,8 @@ function textPanel(p, store) {
         if (use === 'memory') {
           if (cp(para.text) > 500) { toast('这段超过 500 字，放不进一张记忆卡；可以作为开场信或结尾信'); e.target.value = para.use; return; }
           const mems = [...(v.memories || [])];
-          if (!mems.some((m) => m.source?.kind === 'text' && m.source.paragraphIndex === idx)) mems.push({ id: memId(), title: '', originalText: para.text, source: { kind: 'text', referenceId: s2.id, paragraphIndex: idx }, sceneCategory: 'other', confirmed: false, order: mems.length, objectLabel: '', timeText: para.dateText || '', placeLabel: '', interaction: 'find_object', photoAssetId: null });
+          const readyPhoto = !mems.some((m) => m.photoAssetId) ? (v.assets || []).find((a) => a.purpose === 'memory_photo' && a.state === 'ready') : null;
+          if (!mems.some((m) => m.source?.kind === 'text' && m.source.paragraphIndex === idx)) mems.push({ id: memId(), title: '', originalText: para.text, source: { kind: 'text', referenceId: s2.id, paragraphIndex: idx }, sceneCategory: 'other', confirmed: false, order: mems.length, objectLabel: '', timeText: para.dateText || '', placeLabel: '', interaction: 'find_object', photoAssetId: readyPhoto ? readyPhoto.id : null });
           patch.memories = mems;
         }
         if (use === 'opening' || use === 'ending') {
@@ -504,8 +589,9 @@ export async function styleView(main, { draftId }) {
     const variant = draftVariant(v);
     $('#routes').innerHTML = `<div class="card" style="margin-bottom:20px"><h3>路线与布景</h3>${routes.map((r) => {
       const reasons = (sugg.find((x) => x.routeId === r.routeId)?.reasonCodes ?? []).map((code) => REASON[code]).filter(Boolean);
-      const desc = r.routeId === 'free_short' ? variantSceneCopy(variant) : r.description;
-      return `<div class="list-item"><div style="flex:1;min-width:220px"><b>${esc(r.title)}</b><div class="muted" style="margin-top:4px">${esc(desc)}</div>${routes.length > 1 && reasons.length ? `<div class="muted">${esc(reasons.join('，'))}</div>` : ''}</div>
+      const routeTitle = r.routeId === 'free_short' ? variantSceneTitle(variant) : r.title;
+      const desc = r.routeId === 'free_short' ? variantSceneDesc(variant) : r.description;
+      return `<div class="list-item"><div style="flex:1;min-width:220px"><b>${esc(routeTitle)}</b><div class="muted" style="margin-top:4px">${esc(desc)}</div>${routes.length > 1 && reasons.length ? `<div class="muted">${esc(reasons.join('，'))}</div>` : ''}</div>
         <label class="check"><input type="radio" name="route" value="${r.routeId}" ${r === (selected ?? routes[0]) ? 'checked' : ''}> 选这条</label></div>`;
     }).join('')}
     ${routes.length ? '' : '<p class="muted">这份草稿暂时没有可选路线。</p>'}
@@ -514,7 +600,7 @@ export async function styleView(main, { draftId }) {
     const chars = v.characters || [];
     const pick = (role) => chars.find((c) => c.role === role)?.templateId;
     $('#people').innerHTML = ['recipient', 'sender'].map((role) => `<div class="card" style="margin-bottom:20px"><h3>${role === 'recipient' ? `对方（${esc(v.names?.recipient || '收礼人')}）` : `你（${esc(v.names?.sender || '送礼人')}）`}</h3>
-      <p class="muted">从模板人物里选一个最像的。头像和四个方向的走路样子都是游戏里实际用的素材。</p>
+      <p class="muted">从模板人物里选一个最像的。选定后，角色在游戏里会有对应的头像和四向行走动画。</p>
       <div class="chars" role="group">${cat.catalog.characterTemplates.map((t) => `<button type="button" class="char" data-role="${role}" data-tpl="${t.id}" aria-pressed="${pick(role) === t.id}" data-testid="char-${role}-${t.id}"><img src="img/chars/${t.id}-portrait.png" alt=""><img class="strip" src="img/chars/${t.id}-walk.png" alt=""><small>${esc(t.label)}</small></button>`).join('')}</div></div>`).join('');
     $$('[name=route]').forEach((r) => r.addEventListener('change', () => { store.set({ route: { routeId: r.value, confirmed: $('#route-ok').checked } }); }));
     $('#route-ok')?.addEventListener('change', (e) => store.set({ route: { routeId: $('input[name=route]:checked').value, confirmed: e.target.checked } }));
@@ -538,22 +624,34 @@ export async function reviewView(main, { draftId }) {
   const mems = (d.memories || []).filter((m) => m.confirmed).sort((a, b) => a.order - b.order);
   const first = mems[0];
   const photo = first?.photoAssetId ? d.assets?.find((a) => a.id === first.photoAssetId) : null;
+  const readyMemPhotos = (d.assets || []).filter((a) => a.purpose === 'memory_photo' && a.state === 'ready');
+  const formatEndingPreview = (rawText) => {
+    const to = d.names?.recipient?.trim() || '对方';
+    const from = d.names?.sender?.trim() || '你';
+    const body = (rawText || '').trim() || d.endingFrame || '这段回忆，我想好好留给你。';
+    const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
+    const normH = (s) => s.replace(/[\s:：,，]+$/u, '').replace(/^亲爱的\s*/u, '').trim();
+    const normT = (s) => s.replace(/^[\s—\-–]+/u, '').trim();
+    const hasHead = lines.length > 0 && (normH(lines[0]) === to || /^(亲爱的|致)\s*\S+[:：,，]$/.test(lines[0]));
+    const hasTail = lines.length > 1 && normT(lines[lines.length - 1]) === from;
+    return `${hasHead ? '' : `${to}：\n\n`}${body}${hasTail ? '' : `\n\n${from}`}`;
+  };
   const FIELD_LINK = { 'names.recipient': 'capture', 'names.sender': 'capture', memories: 'memories', 'route.routeId': 'style', 'route.confirmed': 'style', 'characters.recipient': 'style', 'characters.sender': 'style' };
   const fieldLink = (f) => FIELD_LINK[f] || FIELD_LINK[f.split('.').slice(0, 2).join('.')] || 'capture';
   if (d.plan === 'full') { $('#rv').innerHTML = `<div class="notice">这是完整礼物草稿。照片角色、四场景路线和支付都还在准备中，所以现在不能确认生成或下单；草稿会一直保留。</div><a class="btn" href="${href('/works')}" data-link>回到我的作品</a>`; return; }
   $('#rv').innerHTML = `
-    ${chk.missingFields.length ? `<div class="notice error" role="alert" data-testid="missing"><b>还差一点：</b><ul style="margin:6px 0 0 18px">${chk.missingFields.map((m) => `<li><a href="${href(`/create/${draft.id}/${fieldLink(m.field)}`)}" data-link>${esc(m.message)}</a></li>`).join('')}</ul></div>` : ''}
+    ${chk.missingFields.length ? `<div class="notice error" role="alert" data-testid="missing"><b>还差一点：</b><ul style="margin:6px 0 0 18px">${chk.missingFields.map((m) => `<li><a href="${href(`/create/${draft.id}/${fieldLink(m.field)}`)}" data-link>${esc(m.message)} →</a></li>`).join('')}</ul></div>` : ''}
     ${chk.warnings.map((w) => `<div class="notice">${esc(w.message)}</div>`).join('')}
-    ${chk.conflicts.length ? `<div class="notice error" role="alert">有 ${chk.conflicts.length} 处日期前后不一致，请先在<a href="${href(`/create/${draft.id}/memories`)}" data-link>整理记忆卡</a>里选定。</div>` : ''}
+    ${chk.conflicts.length ? `<div class="notice error" role="alert">有 ${chk.conflicts.length} 处日期前后不一致，请先在<a href="${href(`/create/${draft.id}/memories`)}" data-link>整理记忆卡 →</a>里选定。</div>` : ''}
     <div class="card review-sec"><h3>称呼 <span class="badge tag-user">你写的</span></h3><p>给 <b>${esc(d.names?.recipient || '—')}</b> · 来自 <b>${esc(d.names?.sender || '—')}</b></p></div>
     <div class="card review-sec"><h3>会放进作品的原话 <span class="badge tag-user">你写的</span></h3>${first ? `<p class="quote" style="font-size:var(--fs-m)">“${esc(first.originalText)}”</p><p class="muted">${first.objectLabel ? `物件：${esc(first.objectLabel)} · ` : ''}${esc(srcLabel(first))}${first.timeText ? ` · ${esc(first.timeText)}` : ''}</p>${mems.length > 1 ? `<p class="muted">免费短篇放入第 1 张确认的卡；另外 ${mems.length - 1} 张会保留在草稿里，完整礼物可以用上。</p>` : ''}` : '<p class="muted">还没有确认的记忆卡</p>'}</div>
-    <div class="card review-sec"><h3>照片</h3>${photo ? `<img class="thumb" src="${esc(photo.previewUrl)}" alt="回忆照片"> <span class="muted">按你调整的裁切放进相册${photo.caption ? `，说明：“${esc(photo.caption)}”` : ''}</span>` : '<p class="muted">没有上传照片。相册里会使用一张对应的像素插画，并保留你的原话说明。</p>'}</div>
+    <div class="card review-sec"><h3>照片</h3>${photo ? `<img class="thumb" src="${esc(photo.previewUrl)}" alt="回忆照片"> <span class="muted">按你调整的裁切放进相册${photo.caption ? `，说明：“${esc(photo.caption)}”` : ''}</span>` : first && readyMemPhotos.length ? `<div class="notice" style="margin:0">你已上传 ${readyMemPhotos.length} 张回忆照片，但尚未放入当前记忆卡；返回<a href="${href(`/create/${draft.id}/capture?tab=photo`)}" data-link>「采集回忆 → 照片」 →</a>选择放进第 1 张记忆卡即可生效。</div>` : '<p class="muted">没有上传照片。相册里会使用一张对应的像素插画，并保留你的原话说明。</p>'}</div>
     <div class="card review-sec"><h3>布景与连接句 <span class="badge tag-sys">系统提供</span></h3><p>${esc(d.route?.routeId === 'free_short' ? variantSceneCopy(draftVariant(d)) : `路线：${routePath(cat, d.route?.routeId)}（模板布景）。`)}</p><p class="muted">系统会补上温和的引导语，不会添加任何你没写过的经历。</p></div>
     <div class="card review-sec"><h3>人物 <span class="badge tag-sys">模板人物</span></h3><p>${esc(d.names?.recipient || '对方')}：${esc(tpl('recipient')?.label || '未选')} · ${esc(d.names?.sender || '你')}：${esc(tpl('sender')?.label || '未选')}</p></div>
     <div class="card review-sec"><h3>结尾信 <span id="rv-ending-badge" class="badge ${d.letters?.ending?.trim() ? 'tag-user' : 'tag-sys'}">${d.letters?.ending?.trim() ? '你写的' : '系统结尾框架'}</span></h3>
-      <p id="rv-ending-preview" style="white-space:pre-wrap">${esc(d.letters?.ending?.trim() || d.endingFrame || '这段回忆，我想好好留给你。')}</p>
+      <p id="rv-ending-preview" style="white-space:pre-wrap">${esc(formatEndingPreview(d.letters?.ending))}</p>
       <div class="field" style="margin:12px 0 0">
-        <label for="rv-ending">想亲自留几句话给对方，可以直接写在下面；留空则使用上面这句简短寄语 <span class="count" id="rv-ending-count">${cp(d.letters?.ending ?? '')}/3000</span></label>
+        <label for="rv-ending">直接写信的正文即可（首行称呼与末尾署名会自动附在信纸上；留空则使用上面这句简短寄语） <span class="count" id="rv-ending-count">${cp(d.letters?.ending ?? '')}/3000</span></label>
         <textarea id="rv-ending" maxlength="3000" data-testid="review-ending-letter" placeholder="比如：那天之后每次路过图书馆，我都会想起你。">${esc(d.letters?.ending ?? '')}</textarea>
       </div>
     </div>
@@ -572,7 +670,7 @@ export async function reviewView(main, { draftId }) {
       const badge = $('#rv-ending-badge');
       if (badge) { badge.className = `badge ${trimmed ? 'tag-user' : 'tag-sys'}`; badge.textContent = trimmed ? '你写的' : '系统结尾框架'; }
       const prev = $('#rv-ending-preview');
-      if (prev) prev.textContent = trimmed || d.endingFrame || '这段回忆，我想好好留给你。';
+      if (prev) prev.textContent = formatEndingPreview(val);
       if (n <= 3000) store.set({ letters: { ...(store.view.letters || {}), ending: val } });
     });
   }

@@ -407,7 +407,14 @@ export class WorldScene extends Phaser.Scene {
   updateFocus(): void {
     let best: ItRuntime | null = null, bd = 13;
     if (!this.host.blocked()) {
-      for (const it of this.its) { const d = this.distTo(it.rect); if (d <= bd) { bd = d; best = it; } }
+      const mt = this.host.markerTarget();
+      if (mt?.kind === 'it') {
+        const targetIt = this.its.find((i) => i.def.id === mt.id);
+        if (targetIt && this.distTo(targetIt.rect) <= 13) best = targetIt;
+      }
+      if (!best) {
+        for (const it of this.its) { const d = this.distTo(it.rect); if (d <= bd) { bd = d; best = it; } }
+      }
     }
     if (best !== this.focus) { this.focus = best; this.host.onFocus(best ? best.def : null); }
     if (best) {
@@ -417,6 +424,7 @@ export class WorldScene extends Phaser.Scene {
         this.promptText.setText(label);
         const g = (this.prompt as any).bgGfx as Phaser.GameObjects.Graphics;
         const w = Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8), h = this.host.isTouch ? 17 : 15;
+        (this.prompt as any).boxW = w;
         g.clear(); g.fillStyle(0x6e5450, 1); g.fillRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 4);
         g.fillStyle(0xfdf6e6, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 3);
         if (this.host.isTouch) {
@@ -427,8 +435,20 @@ export class WorldScene extends Phaser.Scene {
           this.promptText.setPosition(1, 0);
         }
       }
-      const top = best.top - 10;
-      this.prompt.setPosition(Math.round(best.rect.x + best.rect.w / 2), Math.round(Math.min(top, this.player.y - 34))).setVisible(true);
+      const w = ((this.prompt as any).boxW as number | undefined) ?? (Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8));
+      const halfW = Math.ceil(w / 2) + 6;
+      const px = Phaser.Math.Clamp(Math.round(best.rect.x + best.rect.w / 2), halfW, Math.max(halfW, this.layout.w * T - halfW));
+      let py = Math.round(Math.min(best.top - 10, this.player.y - 34));
+      const cam = this.cameras.main;
+      const sx = (px - cam.scrollX - cam.centerX) * cam.zoom + cam.centerX;
+      const sy = (py - cam.scrollY - cam.centerY) * cam.zoom + cam.centerY;
+      const halfScreenW = (w * cam.zoom) / 2;
+      const hitsMobileHudTl = this.scale.width <= 720 && sx - halfScreenW < 224 && sy - 10 * cam.zoom < 220;
+      const hitsHudTop = sy - 10 * cam.zoom < 56 && (sx - halfScreenW < 316 || sx + halfScreenW > this.scale.width - 176);
+      if (hitsMobileHudTl || hitsHudTop) {
+        py = Math.min(this.layout.h * T - 12, Math.round(Math.max(best.rect.y + best.rect.h + 10, this.player.y + 8)));
+      }
+      this.prompt.setPosition(px, py).setVisible(true);
     } else this.prompt.setVisible(false);
   }
 

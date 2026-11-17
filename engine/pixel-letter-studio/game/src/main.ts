@@ -18,6 +18,7 @@ class Director implements WorldHost {
   scene: WorldScene | null = null;
   busy = false;
   transitioning = false;
+  quietArrive = false;
   lastPosSave = 0;
   ending: { close: () => void } | null = null;
   focusIt: Interactable | null = null;
@@ -46,7 +47,8 @@ class Director implements WorldHost {
     this.audio.music(sc.def.music ?? 'theme');
     this.state.data.scene = sc.def.id;
     this.savePos();
-    this.ui.toast(`<b>${esc(fmt(this.story, sc.def.name))}</b>`, 'place', 1800);
+    if (this.quietArrive) this.quietArrive = false;
+    else this.ui.toast(`<b>${esc(fmt(this.story, sc.def.name))}</b>`, 'place', 1800);
     void this.afterArrive(sc.def.id);
   }
   private async afterArrive(sceneId: string) {
@@ -143,8 +145,8 @@ class Director implements WorldHost {
     for (const id of got) {
       const im = this.story.album.images.find((a) => a.id === id);
       const it = this.story.items.find((a) => a.id === id);
-      if (im) this.ui.toast(`<img class="pix" src="${this.world.album[id].file}" alt=""/> 收进相册 · <b>${esc(fmt(this.story, im.title))}</b>（${this.state.albumCount()}/${this.story.album.slots}）`, 'item', 3000);
-      else if (it) this.ui.toast(`<img class="pix" src="${this.world.items[it.icon]}" alt=""/> 收好了 · <b>${esc(fmt(this.story, it.name))}</b>`, 'item', 2600);
+      if (im) this.ui.toast(`<img class="pix" src="${this.world.album[id].file}" alt=""/><span>收进相册 · <b>${esc(fmt(this.story, im.title))}</b>（${this.state.albumCount()}/${this.story.album.slots}）</span>`, 'item', 3000);
+      else if (it) this.ui.toast(`<img class="pix" src="${this.world.items[it.icon]}" alt=""/><span>收好了 · <b>${esc(fmt(this.story, it.name))}</b></span>`, 'item', 2600);
     }
     this.ui.flashSaved();
     this.refreshHud();
@@ -153,7 +155,7 @@ class Director implements WorldHost {
     await this.maybeChapterCard();
     this.refreshHud();
     const nx = this.state.current();
-    if (nx && !got.length) this.ui.toast(`接下来：<b>${esc(fmt(this.story, nx.title))}</b>`, 'new', 2400);
+    if (nx && !got.length) this.ui.toast(`<span>接下来：<b>${esc(fmt(this.story, nx.title))}</b></span>`, 'new', 2400);
   }
   targets(step: Step, id: string) {
     return step.trigger.type === 'interact_all' ? step.trigger.targets!.includes(id) : step.trigger.target === id;
@@ -258,7 +260,7 @@ class Director implements WorldHost {
       <button class="btn toggle" data-testid="toggle-music">音乐：<b>${s.music ? '开' : '关'}</b></button>
       <button class="btn toggle" data-testid="toggle-sfx">音效：<b>${s.sfx ? '开' : '关'}</b></button>
       <button class="btn" data-testid="menu-help">操作提示</button>
-      <button class="btn" data-testid="menu-title">回到开头封面</button>
+      <button class="btn" data-testid="menu-title">回到开头</button>
       <button class="btn danger" data-testid="menu-restart">从头走一遍</button>
       <button class="btn primary" data-testid="menu-resume">继续往下走</button></div>`);
     const close = () => this.ui.close(el, 'menu');
@@ -300,14 +302,20 @@ class Director implements WorldHost {
     const pl = this.world.characters[this.story.player].sheet;
     const comp = this.story.characters.find((c) => c.role === 'companion');
     const kicker = comp ? `${esc(comp.name)} 留给你的一段回忆` : '一段写给你的像素回忆';
+    const isGift = import.meta.env.MODE === 'gift';
     const btnsHtml = !has
       ? `<button class="btn primary big" data-testid="btn-new">打开这段回忆</button>
          <button class="btn big" data-testid="btn-continue" disabled hidden>继续</button>`
       : !ended
         ? `<button class="btn primary big" data-testid="btn-continue">接着往下走${info ? `<small>${esc(info)}</small>` : ''}</button>
            <button class="btn big" data-testid="btn-new">从头走一遍</button>`
-        : `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
-           <button class="btn big" data-testid="btn-continue">看看相册${info ? `<small>${esc(info)}</small>` : ''}</button>`;
+        : isGift
+          ? `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
+             <button class="btn big" data-testid="btn-reread">重读那封信</button>
+             <button class="btn big" data-testid="btn-continue">看看相册${info ? `<small>${esc(info)}</small>` : ''}</button>`
+          : `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
+             <button class="btn big" data-testid="btn-reread">重读那封信</button>
+             <button class="btn big" data-testid="btn-continue">回到场景${info ? `<small>${esc(info)}</small>` : ''}</button>`;
     const el = this.ui.panel('title', `<div class="title-bg" style="background-image:url('${map}')"></div>
       <div class="title-card paper">
         <div class="kicker">${kicker}</div>
@@ -320,7 +328,6 @@ class Director implements WorldHost {
         </div>
         <p class="foot">点开后会有轻柔音乐 · 进度会自动留在这台设备上</p>
       </div>`, 'title');
-    const isGift = import.meta.env.MODE === 'gift';
     el.querySelector('[data-testid=btn-new]')!.addEventListener('click', async () => {
       this.audio.unlock(); this.audio.sfx('select');
       if (this.state.hasSave()) {
@@ -329,12 +336,21 @@ class Director implements WorldHost {
       }
       this.ui.close(el, 'title'); this.newGame();
     });
+    el.querySelector('[data-testid=btn-reread]')?.addEventListener('click', () => {
+      this.audio.unlock(); this.audio.sfx('select');
+      if (!this.state.load()) return;
+      this.ui.close(el, 'title');
+      this.resume(true);
+      this.startEnding();
+    });
     el.querySelector('[data-testid=btn-continue]')!.addEventListener('click', () => {
       this.audio.unlock(); this.audio.sfx('select');
       if (!this.state.load()) return;
-      const wasEnded = this.state.data.ended;
+      if (this.state.data.ended && isGift) {
+        this.ui.openAlbum();
+        return;
+      }
       this.ui.close(el, 'title'); this.resume();
-      if (wasEnded && isGift) setTimeout(() => { if (!this.ui.modal()) this.ui.openAlbum(); }, 300);
     });
     el.querySelector('[data-testid=btn-help]')!.addEventListener('click', () => { this.audio.unlock(); this.ui.openHelp(); });
   }
@@ -345,20 +361,22 @@ class Director implements WorldHost {
     this.ui.showHud(true); this.refreshHud();
     this.startWorld(this.story.start.scene, this.story.start.spawn);
   }
-  resume() {
+  resume(quiet = false) {
+    this.quietArrive = quiet;
     this.ui.showHud(true); this.refreshHud();
     const d = this.state.data;
     this.startWorld(d.scene, undefined, d.x >= 0 ? { x: d.x, y: d.y, facing: d.facing } : undefined);
-    if (d.ended) setTimeout(() => this.ui.toast('这段路已经走完，可以随时再去读信或翻看相册。', 'info', 3600), 600);
+    if (d.ended && !quiet) setTimeout(() => { if (!this.ui.modal()) this.ui.toast('这段路已经走完，可以随时再去读信或翻看相册。', 'info', 3600); }, 600);
   }
 }
 
 // ------------------------------------------------------------------ boot
 async function boot() {
+  const getJson = <T>(u: string) => fetch(u).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json() as Promise<T>; });
   const [story, world, meta] = await Promise.all([
-    fetch('./data/story.json').then((r) => r.json() as Promise<Story>),
-    fetch('./data/world.json').then((r) => r.json() as Promise<World>),
-    fetch('./data/build.json').then((r) => r.json() as Promise<BuildMeta>),
+    getJson<Story>('./data/story.json'),
+    getJson<World>('./data/world.json'),
+    getJson<BuildMeta>('./data/build.json'),
   ]);
   document.title = fmt(story, story.title);
   document.documentElement.lang = story.language;
@@ -428,6 +446,9 @@ async function boot() {
 
 boot().catch((e) => {
   const el = document.getElementById('loading');
-  if (el) el.textContent = `加载失败：${e instanceof Error ? e.message : String(e)}`;
+  if (el) {
+    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 14px">可能是网络刚刚抖了一下，点下方按钮再试一次就好。</p><button class="btn primary" type="button" id="boot-retry">重新打开</button></div>`;
+    document.getElementById('boot-retry')?.addEventListener('click', () => location.reload());
+  }
   console.error(e);
 });
