@@ -81,7 +81,7 @@ export function openWheel(ui: UI, def: WheelDef, already: string[]): Promise<Whe
       <div class="sheet-head"><h2>${esc(def.title)}</h2><button class="btn x" data-testid="wheel-close" aria-label="关闭">×</button></div>
       <p class="muted">${esc(fmt(ui.story, def.help))}</p>
       <div class="wh-body"><div class="wh-stage"><div class="wh-pointer"></div><canvas width="280" height="280" data-testid="wheel-canvas"></canvas></div><ol class="wh-legend">${legend}</ol></div>
-      <div class="wh-result" data-testid="wheel-result">${already.length ? `上次的祝福：${esc(already[already.length - 1])}` : '还没有转过哦'}</div>
+      <div class="wh-result" data-testid="wheel-result">${already.length ? `上次的祝福：${esc(already[already.length - 1])}` : '点下方按钮转一次看看'}</div>
       <div class="row"><button class="btn primary" data-testid="wheel-spin">转一次（剩 ${left} 次）</button><button class="btn" data-testid="wheel-done" ${already.length ? '' : 'disabled'}>收下祝福 ▸</button></div></div>`);
     const cv = el.querySelector('canvas') as HTMLCanvasElement;
     const ctx = cv.getContext('2d')!;
@@ -113,7 +113,7 @@ export function openWheel(ui: UI, def: WheelDef, already: string[]): Promise<Whe
     spinBtn.addEventListener('click', () => {
       if (spinning || left <= 0) return;
       spinning = true; left--; spinBtn.disabled = true; doneBtn.disabled = true; closeBtn.disabled = true;
-      el.dataset.spinning = 'true'; resEl.textContent = '转呀转……';
+      el.dataset.spinning = 'true'; resEl.textContent = '指针正在转动…';
       const start = angle, total = 360 * 5 + Math.random() * 360, dur = 3200, t0 = performance.now();
       let lastSeg = pick();
       const tick = (now: number) => {
@@ -126,7 +126,7 @@ export function openWheel(ui: UI, def: WheelDef, already: string[]): Promise<Whe
         results.push(prize); el.dataset.result = prize; el.dataset.index = String(pick());
         resEl.innerHTML = `<b>第 ${pick() + 1} 格 · ${esc(prize)}</b>`;
         ui.audio.sfx('success');
-        spinBtn.textContent = left > 0 ? `再转一次（剩 ${left} 次）` : '次数用完啦';
+        spinBtn.textContent = left > 0 ? `再转一次（剩 ${left} 次）` : `已经转完 ${def.spins} 次`;
         spinBtn.disabled = left <= 0; doneBtn.disabled = false; closeBtn.disabled = false;
       };
       requestAnimationFrame(tick);

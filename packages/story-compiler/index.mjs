@@ -106,7 +106,7 @@ export function memoryVariant(memory) {
   return 'park';
 }
 
-export const VARIANT_LABELS = { library: '图书馆 · 书边的饼干', track: '操场 · 最后一小段', park: '公园长椅 · 那件纪念物' };
+export const VARIANT_LABELS = { library: '图书馆 · 靠窗的长桌', track: '操场 · 最后一小段', park: '公园长椅 · 那件纪念物' };
 
 /**
  * Compile a free_short snapshot.
@@ -145,37 +145,63 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   const memoryLines = (wherePrefix, speaker) => memoryPages.map((p, i) => ({ speaker, text: user(`${wherePrefix}[${i}]`, 'memories[0].originalText', p) }));
   const openingLines = (wherePrefix, speaker) => openingPages.map((p, i) => ({ speaker, text: user(`${wherePrefix}[${i}]`, 'letters.opening', p) }));
 
-  // ---- variant: library — the last cookie pushed back beside the open book
+  // ---- variant: library — the open book and small keepsake by the window table
   function libraryRoute() {
     const S = 's02_library';
+    const isCookie = /饼干|曲奇/.test(`${memory.originalText || ''} ${objectLabel}`);
+    const keepId = isCookie ? 'last_cookie' : 'table_keepsake';
+    const keepSprite = isCookie ? 'last_cookie' : (objectLabel ? 'gift_a' : 'letter_envelope');
+    const keepLabel = isCookie ? (shortLabel === '回忆' ? '饼干' : shortLabel) : (objectLabel ? (shortLabel === '回忆' ? '查看' : shortLabel) : '小卡');
+    const s02Title = isCookie
+      ? '看看书边的那块饼干'
+      : objectLabel
+        ? `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}`
+        : '收好书页边的那张小卡';
+    const c2Goal = isCookie
+      ? sys('chapters[c2].goal', '收好书边留着的那块饼干，再读最后那封信。')
+      : objectLabel
+        ? sys('chapters[c2].goal', `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}，再读最后那封信。`)
+        : sys('chapters[c2].goal', '收好书页边的那张小卡，再读最后那封信。');
     const lines1 = [
-      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '靠窗的长桌上摊着一本书，书页间压着一张折好的便条。') },
+      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '靠窗的长桌上摊着一本书，书页里夹着{sender}留给我的便条。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
       ...(openingPages.length ? [{ speaker: 'recipient', text: sys('steps[s01].lines.note', '便条背面还有一段话。') }, ...openingLines('steps[s01].lines.opening', 'sender')] : []),
     ];
-    const lines2 = [
-      { speaker: 'recipient', text: sys('steps[s02].lines[0]', '书边还放着一块饼干，用纸巾包得好好的。') },
-      { speaker: 'recipient', text: sys('steps[s02].lines[1]', '你把它轻轻推回书边，压在便条上——就像那天对方做的那样。') },
-      ...timeLine,
-    ];
+    const lines2 = isCookie
+      ? [
+          { speaker: 'recipient', text: sys('steps[s02].lines[0]', '书边还放着一块饼干，用纸巾包得好好的。') },
+          { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+          ...timeLine,
+        ]
+      : objectLabel
+        ? [
+            { speaker: 'recipient', text: `${sys('steps[s02].lines[0]', '{sender}把')}${user('steps[s02].lines[0].obj', 'memories[0].objectLabel', objectLabel)}${sys('steps[s02].lines[0].end', '留在了桌角，像那天一样。')}` },
+            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+            ...timeLine,
+          ]
+        : [
+            { speaker: 'recipient', text: sys('steps[s02].lines[0]', '{sender}把这件小东西留在了桌角，像那天一样。') },
+            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+            ...timeLine,
+          ];
     return {
       start: { scene: S, spawn: 'from_classroom' },
       chapters: [
-        { id: 'c1', period: periodText('闭馆前'), title: '图书馆靠窗的长桌', goal: sys('chapters[c1].goal', '书页间压着一张给你留着的话，走近那本书看看。') },
-        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '把书边的那块饼干推回去，再读最后那封信。') },
+        { id: 'c1', period: periodText('闭馆前'), title: '图书馆靠窗的长桌', goal: sys('chapters[c1].goal', '书页里夹着留给你的便条，走过去看看那本摊开的书。') },
+        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: c2Goal },
       ],
       scenes: [{
         id: S, name: '图书馆 · 靠窗的长桌', layout: 'library', music: 'theme', exits: [],
         interactables: [
           { id: 'open_book', kind: 'object', anchor: 'reading_table', sprite: 'open_book', label: '翻开', idle: [{ speaker: 'recipient', text: '书还摊开在那一页。' }] },
-          { id: 'last_cookie', kind: 'object', anchor: 'cookie_spot', sprite: 'last_cookie', label: shortLabel === '回忆' ? '饼干' : shortLabel, idle: [{ speaker: 'recipient', text: '饼干已经放回书边了。' }] },
-          { id: 'library_letter', kind: 'object', anchor: 'library_letter', sprite: 'note', label: '读信', before: [{ speaker: 'recipient', text: '先把书边那块饼干放好，再来读信。' }], idle: [{ speaker: 'recipient', text: '信封上没有多余的话。' }], action: 'ending' },
+          { id: keepId, kind: 'object', anchor: 'cookie_spot', sprite: keepSprite, label: keepLabel, idle: [{ speaker: 'recipient', text: isCookie ? '饼干已经好好收起来了。' : '桌角的小东西已经好好收起来了。' }] },
+          { id: 'library_letter', kind: 'object', anchor: 'library_letter', sprite: 'note', label: '读信', before: [{ speaker: 'recipient', text: '先把桌上的东西收好，再读这封信吧。' }], idle: [{ speaker: 'recipient', text: '都已经好好收起来了。' }], action: 'ending' },
         ],
       }],
       steps: [
-        { id: 's01', chapter: 'c1', scene: S, title: '看看桌上摊开的书', hint: '长桌就在面前，右边是那本没合上的书，走近按 E。', trigger: { type: 'interact', target: 'open_book' }, lines: lines1, reward: ['note'] },
-        { id: 's02', chapter: 'c2', scene: S, title: `把最后一块${shortLabel === '回忆' ? '饼干' : escUser(cps(shortLabel).slice(0, 8).join(''))}推回书边`, hint: '书右边的那块饼干，走近按 E。', trigger: { type: 'interact', target: 'last_cookie' }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
-        { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '长桌另一头还压着一封信。', trigger: { type: 'interact', target: 'library_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
+        { id: 's01', chapter: 'c1', scene: S, title: '看看桌上摊开的书', hint: '长桌就在面前，右边是那本没合上的书，走过去看看。', trigger: { type: 'interact', target: 'open_book' }, lines: lines1, reward: ['note'] },
+        { id: 's02', chapter: 'c2', scene: S, title: s02Title, hint: '就在摊开的书旁边，走过去看看。', trigger: { type: 'interact', target: keepId }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
+        { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '长桌另一头还压着一封信，走过去看看。', trigger: { type: 'interact', target: 'library_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
       ],
       albumTheme: 'library',
       itemDesc: '{sender}夹在书页里的便条。',
@@ -186,13 +212,13 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   function trackRoute() {
     const S = 's03_track';
     const lines1 = [
-      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '跑道边的灯亮着，{sender}靠在栏杆上等你。') },
+      { speaker: 'recipient', text: sys('steps[s01].lines[0]', '跑道边的灯还亮着，{sender}靠在栏杆边等我。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
       ...(openingPages.length ? [{ speaker: 'recipient', text: sys('steps[s01].lines.note', '便条上是这样写的。') }, ...openingLines('steps[s01].lines.opening', 'sender')] : []),
     ];
     const lines2 = [
-      { speaker: 'recipient', text: sys('steps[s02].lines[0]', '两个人沿着最外道，走完最后这一小段。') },
-      { speaker: 'recipient', text: sys('steps[s02].lines[1]', '脚步声慢慢叠在了一起，谁也没有先停下来。') },
+      { speaker: 'recipient', text: sys('steps[s02].lines[0]', '我们沿着最外道，慢慢走完了最后这一小段。') },
+      { speaker: 'recipient', text: sys('steps[s02].lines[1]', '脚步声叠在一起的时候，忽然希望这条路再长一点。') },
       ...timeLine,
     ];
     return {
@@ -206,7 +232,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
         interactables: [
           { id: 'sender_track', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_track.idle', '灯还亮着，再走一小段吧。终点线那边有封信。') }] },
           { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', before: [{ speaker: 'recipient', text: '先过去说句话，再一起走完这段。' }], idle: [{ speaker: 'recipient', text: '终点线就在脚边。' }] },
-          { id: 'track_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '信要最后读——先走完这一小段。' }], idle: [{ speaker: 'recipient', text: '信压在桌角，折得很整齐。' }], action: 'ending' },
+          { id: 'track_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '信留到最后再拆吧，先一起走完这一小段。' }], idle: [{ speaker: 'recipient', text: '信压在桌角，折得很整齐。' }], action: 'ending' },
         ],
       }],
       steps: [
@@ -229,7 +255,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       : [{ speaker: 'recipient', text: sys('steps[s01].lines[0]', '信箱里有一张折好的便条，是{sender}留下的。') },
          { speaker: 'sender', text: objectLabel ? `${sys('steps[s01].lines[1]', '去东边公园的长椅那边看看，')}${user('steps[s01].lines[1]', 'memories[0].objectLabel', objectLabel)}在那里等你。` : sys('steps[s01].lines[1]', '去东边公园的长椅那边看看，有一段回忆在那里等你。') }];
     const keepsake = [
-      { speaker: 'recipient', text: objectLabel ? `${sys('steps[s03].lines[0]', '长椅旁放着——')}${user('steps[s03].lines[0]', 'memories[0].objectLabel', objectLabel)}。` : sys('steps[s03].lines[0]', '长椅旁放着一个小盒子，里面是一张写着字的卡片。') },
+      { speaker: 'recipient', text: objectLabel ? `${sys('steps[s03].lines[0]', '长椅边放着')}${user('steps[s03].lines[0]', 'memories[0].objectLabel', objectLabel)}${sys('steps[s03].lines[0].end', '，旁边还压着一张写着字的卡片。')}` : sys('steps[s03].lines[0]', '长椅边放着一个小盒子，里面留着一张写满字的卡片。') },
       ...memoryLines('steps[s03].lines.memory', 'sender'),
       ...timeLine,
     ];
@@ -256,15 +282,15 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
           interactables: [
             { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: shortLabel, idle: [{ speaker: 'recipient', text: objectLabel ? `${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
             { id: 'sender_park', kind: 'npc', character: 'sender', anchor: 'companion', label: '对话', idle: [{ speaker: 'sender', text: sys('sender_park.idle', '你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。') }] },
-            { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'sender', text: '信要最后读哦——先去长椅旁边看看。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
+            { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'sender', text: '信留到最后再拆吧，先去长椅那边看看。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
             { id: 'park_sign', kind: 'object', anchor: 'park_sign', sprite: 'sign_l', label: '查看', idle: [{ speaker: 'recipient', text: '路牌：西 ← 回家的小路。' }] },
           ],
         },
       ],
       steps: [
-        { id: 's01', chapter: 'c1', scene: S1, title: '看看家门口的信箱', hint: '信箱就在家门口小路的右边，走近按 E 查看。', trigger: { type: 'interact', target: 'mailbox' }, lines: open1, reward: ['note'] },
+        { id: 's01', chapter: 'c1', scene: S1, title: '看看家门口的信箱', hint: '信箱就在家门口小路的右边，走过去看看。', trigger: { type: 'interact', target: 'mailbox' }, lines: open1, reward: ['note'] },
         { id: 's02', chapter: 'c1', scene: S1, title: '沿着东边的小路去公园', hint: '顺着中间的大路一直向东，过桥就是公园。', trigger: { type: 'enter', target: S2 } },
-        { id: 's03', chapter: 'c2', scene: S2, title: objectLabel ? `看看长椅旁的${escUser(cps(objectLabel).slice(0, 10).join(''))}` : '看看长椅旁的小盒子', hint: '长椅就在小路左边，靠近后按 E。', trigger: { type: 'interact', target: 'keepsake' }, lines: keepsake, reward: ['memory_01'] },
+        { id: 's03', chapter: 'c2', scene: S2, title: objectLabel ? `看看长椅旁的${escUser(cps(objectLabel).slice(0, 10).join(''))}` : '看看长椅旁的小盒子', hint: '长椅就在小路左边，走过去看看。', trigger: { type: 'interact', target: 'keepsake' }, lines: keepsake, reward: ['memory_01'] },
         { id: 's04', chapter: 'c2', scene: S2, title: '读完最后一封信', hint: '信放在池塘边的小桌上。', trigger: { type: 'interact', target: 'final_letter' }, requires: ['s03'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
       ],
       albumTheme: ALBUM_THEME_BY_CATEGORY[memory.sceneCategory] ?? 'bench',
@@ -280,14 +306,14 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   const rainy = answerValue(snap, 'Q10') === 'q10.rainy';
   const cooks = [].concat(answerValue(snap, 'Q17') ?? []).includes('q17.cook_home');
   const endingScenes = [
-    rainy ? { bg: 'bg_rain', layers: ['umbrella', 'a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '下雨也没关系，伞够大，路也够长。') }
-      : { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '晚风、灯串，还有说不完的话。') },
-    ...(cooks ? [{ bg: 'bg_kitchen', layers: ['a_plate', 'b_pan'], caption: sys('ending.scenes[1]', '厨房里有两个人的声音。') }] : []),
+    rainy ? { bg: 'bg_rain', layers: ['umbrella', 'a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '哪怕遇上下雨，只要并肩走着就不觉得远。') }
+      : { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '天快黑下来的时候，身边有你就觉得很安心。') },
+    ...(cooks ? [{ bg: 'bg_kitchen', layers: ['a_plate', 'b_pan'], caption: sys('ending.scenes[1]', '厨房里热气腾腾的，是最踏实的日常。') }] : []),
   ];
 
   const albumImage = albumPhoto
     ? { id: 'memory_01', theme: 'photo', title: user('album.images[0].title', 'memories[0].title', memTitle), caption: user('album.images[0].caption', albumPhoto.caption ? 'asset.caption' : 'memories[0].originalText', albumPhoto.caption || memory.originalText), src: albumPhoto.src }
-    : { id: 'memory_01', theme: route.albumTheme, title: `${user('album.images[0].title', 'memories[0].title', memTitle)}（布景插图）`, caption: `${sys('album.images[0].caption', '布景插图，不是真实照片。')}${user('album.images[0].caption', 'memories[0].originalText', memory.originalText)}` };
+    : { id: 'memory_01', theme: route.albumTheme, title: `${user('album.images[0].title', 'memories[0].title', memTitle)}（像素插画）`, caption: user('album.images[0].caption', 'memories[0].originalText', memory.originalText) };
   diagnostics.album = albumPhoto ? { kind: 'user-photo', count: 1 } : { kind: 'generic-illustration-labelled', count: 0, theme: route.albumTheme };
 
   const story = {

@@ -73,8 +73,8 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const rcTpl = characters.recipient ?? 't_long_bow';
   const scTpl = characters.sender ?? 't_short_navy';
   const openingFrameId = plan.presentation?.openingFrameId ?? 'frame_everyday';
-  const chapterOne = { id: 'c1', period: OPENING_PERIODS[openingFrameId] ?? '那件事', title: beat.propLabel || '那天的动作', goal: '' };
-  const chapterTwo = { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完作者留下的信。' };
+  const chapterOne = { id: 'c1', period: OPENING_PERIODS[openingFrameId] ?? '那件事', title: beat.propLabel ? escUser(beat.propLabel) : '那天的回忆', goal: '' };
+  const chapterTwo = { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完{sender}留给你的信。' };
   const diagnostics = { compiler: ANSWER_STORY_COMPILER_VERSION, planCompiler: ANSWER_COMPILER_VERSION, templateVersion: plan.templateVersion ?? ANSWER_TEMPLATE_VERSION,
     planSchema: plan.planSchema, planHash: null, mapping: [], systemText: [], visualAction: beat.recipeId, album: { kind: 'generic-illustration-labelled', count: 0 } };
   const sys = (where, text) => { diagnostics.systemText.push({ where, text }); return text; };
@@ -94,7 +94,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   // {sender}/{recipient}). With author closing text the author's words are shown verbatim, never rewritten.
   const letterBody = closing
     ? user('ending.letter', 'ending.closingText', closing)
-    : sys('ending.letter', `${ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。'}\n\n给{recipient}，来自{sender}。`);
+    : sys('ending.letter', ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。');
   const letter = `{recipient}：\n\n${letterBody}\n\n{sender}`;
   // Q01 occasion frame drives the opening period and the closing system frame.
   const finale = sys('ending.finale', FINALES[openingFrameId] ?? '给{recipient}，来自{sender}。');
@@ -118,7 +118,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     const photo = albumPhotos[b.memoryId] ?? (plan.beats.length === 1 ? albumPhoto : null);
     return photo
       ? { id: `memory_0${i + 1}`, theme: 'photo', title: user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`), caption: user(`album.images[${i}].caption`, `beats[${i}].photoCaption`, photo.caption || b.quote), src: photo.src }
-      : { id: `memory_0${i + 1}`, theme: b.actionId === 'walk_together' ? 'track' : 'bench', title: `${user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`)}（布景插图）`, caption: `${sys(`album.images[${i}].label`, '布景插图，不是真实照片。')}${user(`album.images[${i}].caption`, `beats[${i}].quote`, b.quote)}` };
+      : { id: `memory_0${i + 1}`, theme: b.actionId === 'walk_together' ? 'track' : 'bench', title: `${user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`)}（像素插画）`, caption: user(`album.images[${i}].caption`, `beats[${i}].quote`, b.quote) };
   });
   if (albumPhoto || Object.keys(albumPhotos).length) diagnostics.album = { kind: 'user-photo', count: albumImages.filter((x) => x.theme === 'photo').length };
 
@@ -135,17 +135,17 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       id: 'memory_path', name: '记忆路上的三件事', layout: 'memory_path', music: 'theme', exits: [],
       interactables: [
         { id: 'sender', kind: 'npc', character: 'sender', anchor: 'walk_companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '我们一件一件把它们走回来。') }] },
-        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '杯子已经交到手里了。') }] },
+        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '已经好好接过来了。') }] },
         { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] },
         { id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] },
-        { id: 'photo_frame', kind: 'object', anchor: 'photo_frame', sprite: 'album_table', label: '看照片', idle: [{ speaker: 'recipient', text: sys('photo_frame.idle', '照片已经放进相册。') }] },
-        { id: 'final_letter', kind: 'object', anchor: 'final_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先把三件事都走完。' }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
+        { id: 'photo_frame', kind: 'object', anchor: 'photo_frame', sprite: 'album_table', label: '看照片', idle: [{ speaker: 'recipient', text: sys('photo_frame.idle', '照片已经收进相册了。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'final_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先把路上这三件事都走完，再来读这封信吧。' }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
       ],
     };
     multiStart = { scene: 'memory_path', spawn: 'start' };
     multiChapters = [
-      { id: 'c1', period: '三件事', title: '记忆路上的三件事', goal: sys('chapters[c1].goal', '沿着这条路，把三件确认过的事一件件走回来。') },
-      { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完作者留下的信。' },
+      { id: 'c1', period: '三件事', title: '记忆路上的三件事', goal: sys('chapters[c1].goal', '沿着这条路，把我们记得的三件小事一件件走回来。') },
+      { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完{sender}留给你的信。' },
     ];
     multiSteps = plan.beats.map((b, i) => {
       const stepId = `s${i + 1}`;
@@ -156,38 +156,44 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       const post = bReveal === 'after_action' ? qLines : [];
       if (bReveal === 'on_read') multiReadQuotes.push(...qLines);
       const target = b.actionId === 'handoff' ? 'drink_cup' : b.actionId === 'walk_together' ? 'finish_line' : 'envelope';
-      const title = b.actionId === 'handoff' ? `接过${b.propLabel || '东西'}` : b.actionId === 'walk_together' ? '并肩走完这一小段' : '打开长椅旁的信封';
+      const title = b.actionId === 'handoff' ? (b.propLabel ? `接过${escUser(b.propLabel)}` : '接过那份心意') : b.actionId === 'walk_together' ? '并肩走完这一小段' : '打开长椅旁的信封';
+      const openLine = b.actionId === 'handoff'
+        ? '手心接过来的时候，还是暖的。'
+        : b.actionId === 'walk_together'
+          ? '我们像那天一样，不紧不慢地并肩走了一小段。'
+          : '信封折得很整齐，里面留着那天的字迹。';
       const visualAction = b.actionId === 'handoff'
         ? { type: 'handoff', actor: b.actorRole, target: b.targetRole, prop: 'drink_cup', durationMs: 1500 }
         : b.actionId === 'walk_together'
           ? { type: 'walk_together', actor: b.actorRole === 'recipient' ? 'sender' : b.actorRole, target: b.targetRole === 'sender' ? 'recipient' : b.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 }
           : { type: 'keepsake', prop: 'envelope', durationMs: 800 };
       return {
-        id: stepId, chapter: 'c1', scene: 'memory_path', title, hint: '走近高亮目标，按 E 或点操作键。',
+        id: stepId, chapter: 'c1', scene: 'memory_path', title, hint: '走过去看看带「!」提示的地方。',
         trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
-        lines: [...pre, { speaker: 'recipient', text: sys(`steps[${stepId}].lines.open`, '这一幕按你确认的动作发生。') }, ...post],
+        lines: [...pre, { speaker: 'recipient', text: sys(`steps[${stepId}].lines.open`, openLine) }, ...post],
         reward: [`memory_0${i + 1}`],
       };
     });
-    multiSteps.push({ id: 's_final', chapter: 'c2', scene: 'memory_path', title: '读完最后一封信', hint: '信在路的尽头。',
+    multiSteps.push({ id: 's_final', chapter: 'c2', scene: 'memory_path', title: '读完最后一封信', hint: '信在路的尽头，走过去看看。',
       trigger: { type: 'interact', target: 'final_letter' }, requires: [`s${plan.beats.length}`], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }, ...multiReadQuotes],
       ...(letterDone ? { done: letterDone } : {}) });
     stepOne = multiSteps[0];
   } else if (beat.actionId === 'handoff') {
     chapterOneTitle = '校园入口 · 宿舍门口';
+    const propName = beat.propLabel ? escUser(beat.propLabel) : '这份心意';
     scene = {
       id: 'campus_entry', name: '校园入口 · 宿舍门口', layout: 'campus', music: 'theme', exits: [],
       interactables: [
-        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'entry_giver', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '那杯还热着。') }] },
-        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '杯子已经交到手里了。') }] },
-        { id: 'final_letter', kind: 'object', anchor: 'entry_walk_end', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先把那杯豆浆接过来。' }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'entry_giver', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '趁还暖着，接过去吧。') }] },
+        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '已经好好接在手里了。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'entry_walk_end', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: `先把${propName}接过来吧。` }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
       ],
     };
     stepOne = {
-      id: 's01', chapter: 'c1', scene: 'campus_entry', title: `接过${beat.propLabel || '那杯饮料'}`, hint: '走近 {sender} 手边的杯子，按 E 或点操作键。',
+      id: 's01', chapter: 'c1', scene: 'campus_entry', title: beat.propLabel ? `接过${escUser(beat.propLabel)}` : '接过那份心意', hint: '走近{sender}身边，走过去看看。',
       trigger: { type: 'interact', target: 'drink_cup' },
       visualAction: { type: 'handoff', actor: beat.actorRole, target: beat.targetRole, prop: 'drink_cup', durationMs: 1500 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '宿舍门口的风有点凉。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '宿舍门口的风有点凉，手心接过来的时候却很暖。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
     };
   } else if (beat.actionId === 'walk_together') {
     chapterOneTitle = '操场 · 最后一小段';
@@ -196,30 +202,30 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       interactables: [
         { id: 'sender', kind: 'npc', character: 'sender', anchor: 'walk_companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '再走一小段吧。') }] },
         { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] },
-        { id: 'final_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先一起走完这一小段。' }], idle: [{ speaker: 'recipient', text: '信放在跑道外侧的小桌上。' }], action: 'ending' },
+        { id: 'final_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先一起走完这一小段，再来读这封信吧。' }], idle: [{ speaker: 'recipient', text: '信放在跑道外侧的小桌上。' }], action: 'ending' },
       ],
     };
     stepOne = {
-      id: 's01', chapter: 'c1', scene: 'track', title: '并肩走完这一小段', hint: '走到终点线旁，按 E 或点操作键，两个人会先靠拢再一起走。',
+      id: 's01', chapter: 'c1', scene: 'track', title: '并肩走完这一小段', hint: '走到终点线旁，两个人会先靠拢再一起走完这一段。',
       trigger: { type: 'interact', target: 'finish_line' },
       visualAction: { type: 'walk_together', actor: beat.actorRole === 'recipient' ? 'sender' : beat.actorRole, target: beat.targetRole === 'sender' ? 'recipient' : beat.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '两个人并肩走完了这一小段。') }, ...postQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.close', '谁也没有先停下来。') }], reward: ['memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '我们沿着跑道，慢慢并肩走完了这一小段。') }, ...postQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.close', '脚步声叠在一起的时候，谁也没有先停下来。') }], reward: ['memory_01'],
     };
   } else if (beat.actionId === 'keepsake') {
     chapterOneTitle = '公园 · 长椅旁的信';
     scene = {
       id: 'park', name: '公园 · 长椅旁', layout: 'park', music: 'theme', exits: [],
       interactables: [
-        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '长椅旁边有一样东西。') }] },
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '长椅旁边留了一样东西。') }] },
         { id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] },
-        { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先看看长椅旁的信封。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
+        { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先看看长椅旁的信封吧。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
       ],
     };
     stepOne = {
-      id: 's01', chapter: 'c1', scene: 'park', title: '打开长椅旁的信封', hint: '长椅右边有一个信封，走近按 E 或点操作键。',
+      id: 's01', chapter: 'c1', scene: 'park', title: '打开长椅旁的信封', hint: '长椅右边放着一个信封，走过去看看。',
       trigger: { type: 'interact', target: 'envelope' },
       visualAction: { type: 'keepsake', prop: 'envelope', durationMs: 800 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '信封没有封口。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '信封没有封口，里面夹着一张写着字的便条。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
     };
   } else {
     throw Object.assign(new Error(`unsupported action ${beat.actionId}`), { code: 'NEEDS_INPUT', fields: ['beat.actionId'] });
@@ -232,7 +238,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     subtitle: '我记忆里的可爱的你',
     language: 'zh-CN',
     player: 'recipient',
-    credits: '「我记忆里的可爱的你」· 原话与事实由作者确认',
+    credits: '「我记忆里的可爱的你」· 回忆原话来自送礼人',
     start: multiStart ?? { scene: scene.id, spawn: beat.actionId === 'handoff' ? 'entry_start' : beat.actionId === 'walk_together' ? 'walk_start' : 'from_town' },
     characters: [
       { id: 'recipient', name: escUser(recipient), role: 'player', look: lookFor(catalog, rcTpl) },

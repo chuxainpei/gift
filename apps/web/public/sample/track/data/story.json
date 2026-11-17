@@ -68,8 +68,8 @@
    {
     "id": "memory_01",
     "theme": "track",
-    "title": "慢一点的散步（布景插图）",
-    "caption": "布景插图，不是真实照片。你每次都放慢脚步，陪我走完操场最后一圈。"
+    "title": "慢一点的散步（像素插画）",
+    "caption": "你每次都放慢脚步，陪我走完操场最后一圈。"
    }
   ]
  },
@@ -122,7 +122,7 @@
      "before": [
       {
        "speaker": "recipient",
-       "text": "信要最后读——先走完这一小段。"
+       "text": "信留到最后再拆吧，先一起走完这一小段。"
       }
      ],
      "idle": [
@@ -150,7 +150,7 @@
    "lines": [
     {
      "speaker": "recipient",
-     "text": "跑道边的灯亮着，{sender}靠在栏杆上等你。"
+     "text": "跑道边的灯还亮着，{sender}靠在栏杆边等我。"
     },
     {
      "speaker": "sender",
@@ -177,11 +177,11 @@
    "lines": [
     {
      "speaker": "recipient",
-     "text": "两个人沿着最外道，走完最后这一小段。"
+     "text": "我们沿着最外道，慢慢走完了最后这一小段。"
     },
     {
      "speaker": "recipient",
-     "text": "脚步声慢慢叠在了一起，谁也没有先停下来。"
+     "text": "脚步声叠在一起的时候，忽然希望这条路再长一点。"
     },
     {
      "speaker": "recipient",
@@ -225,7 +225,7 @@
      "a_stand",
      "b_wave"
     ],
-    "caption": "晚风、灯串，还有说不完的话。"
+    "caption": "天快黑下来的时候，身边有你就觉得很安心。"
    }
   ],
   "finale": "给{recipient}，来自{sender}。",

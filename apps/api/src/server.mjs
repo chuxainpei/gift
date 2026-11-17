@@ -45,7 +45,7 @@ function sendFile(req, res, file, { cache = 'no-cache', mime, download, privateF
   fs.createReadStream(file).pipe(res);
 }
 function notFound(res, html = false) {
-  if (html) { res.writeHead(404, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><meta charset="utf-8"><title>没有找到</title><p style="font-family:sans-serif;padding:24px">没有找到这个页面。</p>'); }
+  if (html) { res.writeHead(404, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end('<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>没有找到这个页面</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#4f86f7;font-family:system-ui,-apple-system,sans-serif;padding:24px"><div style="max-width:440px;background:#fff8db;color:#1a1a1a;padding:28px 24px;border:4px solid #070d1a;box-shadow:8px 8px 0 rgba(7,13,26,.35);text-align:center"><h1 style="margin:0 0 12px;font-size:22px">没有找到这个页面</h1><p style="margin:0;color:#484641;line-height:1.6">没有找到这个页面，请检查收到的链接是否完整。</p></div></body></html>'); }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); res.end('not found');
 }
 const safeJoin = (root, rel) => { const p = path.resolve(root, '.' + path.posix.normalize('/' + rel)); return p.startsWith(path.resolve(root) + path.sep) || p === path.resolve(root) ? p : null; };

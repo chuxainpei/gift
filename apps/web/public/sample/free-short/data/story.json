@@ -5,7 +5,7 @@
  "subtitle": "我记忆里的可爱的你",
  "language": "zh-CN",
  "player": "recipient",
- "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板（图书馆 · 书边的饼干）",
+ "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板（图书馆 · 靠窗的长桌）",
  "start": {
   "scene": "s02_library",
   "spawn": "from_classroom"
@@ -45,13 +45,13 @@
    "id": "c1",
    "period": "闭馆前",
    "title": "图书馆靠窗的长桌",
-   "goal": "书页间压着一张给你留着的话，走近那本书看看。"
+   "goal": "书页里夹着留给你的便条，走过去看看那本摊开的书。"
   },
   {
    "id": "c2",
    "period": "图书馆",
    "title": "最后一块饼干",
-   "goal": "把书边的那块饼干推回去，再读最后那封信。"
+   "goal": "收好书边留着的那块饼干，再读最后那封信。"
   }
  ],
  "items": [
@@ -68,8 +68,8 @@
    {
     "id": "memory_01",
     "theme": "library",
-    "title": "最后一块饼干（布景插图）",
-    "caption": "布景插图，不是真实照片。图书馆快闭馆时，你把最后一块饼干留给了我。"
+    "title": "最后一块饼干（像素插画）",
+    "caption": "图书馆快闭馆时，你把最后一块饼干留给了我。"
    }
   ]
  },
@@ -103,7 +103,7 @@
      "idle": [
       {
        "speaker": "recipient",
-       "text": "饼干已经放回书边了。"
+       "text": "饼干已经好好收起来了。"
       }
      ]
     },
@@ -116,13 +116,13 @@
      "before": [
       {
        "speaker": "recipient",
-       "text": "先把书边那块饼干放好，再来读信。"
+       "text": "先把桌上的东西收好，再读这封信吧。"
       }
      ],
      "idle": [
       {
        "speaker": "recipient",
-       "text": "信封上没有多余的话。"
+       "text": "都已经好好收起来了。"
       }
      ],
      "action": "ending"
@@ -136,7 +136,7 @@
    "chapter": "c1",
    "scene": "s02_library",
    "title": "看看桌上摊开的书",
-   "hint": "长桌就在面前，右边是那本没合上的书，走近按 E。",
+   "hint": "长桌就在面前，右边是那本没合上的书，走过去看看。",
    "trigger": {
     "type": "interact",
     "target": "open_book"
@@ -144,7 +144,7 @@
    "lines": [
     {
      "speaker": "recipient",
-     "text": "靠窗的长桌上摊着一本书，书页间压着一张折好的便条。"
+     "text": "靠窗的长桌上摊着一本书，书页里夹着{sender}留给我的便条。"
     },
     {
      "speaker": "sender",
@@ -159,8 +159,8 @@
    "id": "s02",
    "chapter": "c2",
    "scene": "s02_library",
-   "title": "把最后一块饼干推回书边",
-   "hint": "书右边的那块饼干，走近按 E。",
+   "title": "看看书边的那块饼干",
+   "hint": "就在摊开的书旁边，走过去看看。",
    "trigger": {
     "type": "interact",
     "target": "last_cookie"
@@ -175,7 +175,7 @@
     },
     {
      "speaker": "recipient",
-     "text": "你把它轻轻推回书边，压在便条上——就像那天对方做的那样。"
+     "text": "我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。"
     }
    ],
    "reward": [
@@ -187,7 +187,7 @@
    "chapter": "c2",
    "scene": "s02_library",
    "title": "读完最后一封信",
-   "hint": "长桌另一头还压着一封信。",
+   "hint": "长桌另一头还压着一封信，走过去看看。",
    "trigger": {
     "type": "interact",
     "target": "library_letter"
@@ -215,7 +215,7 @@
      "a_stand",
      "b_wave"
     ],
-    "caption": "晚风、灯串，还有说不完的话。"
+    "caption": "天快黑下来的时候，身边有你就觉得很安心。"
    }
   ],
   "finale": "给{recipient}，来自{sender}。",

@@ -25,7 +25,7 @@ test('braces are escaped with {lb}/{rb}; only compiler tokens remain', () => {
 });
 test('no photo → album uses a labelled generic illustration, never called a photo', () => {
   const r = compileStory(fx('free-draft-a'), { catalog: CATALOG, storyId: 'gift-x' });
-  assert.match(r.story.album.images[0].title, /布景插图/); assert.match(r.story.album.images[0].caption, /不是真实照片/); assert.equal(r.diagnostics.album.count, 0);
+  assert.match(r.story.album.images[0].title, /像素插画/); assert.ok(!/照片/.test(r.story.album.images[0].title)); assert.equal(r.diagnostics.album.count, 0);
 });
 test('missing ending letter → labelled system frame from Q28, not invented private text', () => {
   const d = fx('free-draft-a'); d.letters.ending = ''; d.answers.push({ questionId: 'Q28', value: 'q28.future', state: 'answered' });

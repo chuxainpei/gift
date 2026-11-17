@@ -123,7 +123,7 @@ function renderForm(main, draft, cat) {
     <span class="chip">答案变游戏</span>
     <h1>先确认<em>这件真事</em></h1>
     <p class="muted">下面的地点、动作、方向、道具都由你明确选择。系统不会从原话里猜人物关系，也不会把雨自动变成伞。</p>
-    <div class="notice" role="note"><b>只写你确认发生过的事。</b> 这份表单只用于本地虚构样例，不会发送到生产环境。</div>
+    <div class="notice" role="note"><b>只写你们之间真的发生过的小事。</b>在最终确认发布之前，这份礼物只有你自己能看见。</div>
     <div class="card" style="margin:20px 0">
       <h2 style="font-size:var(--fs-l)">两个人</h2>
       <div class="grid2">
@@ -366,11 +366,13 @@ export async function answerPlanView(main, { draftId }) {
   const editHref = draft.facts?.length > 1 ? href(`/create/answer-to-game/multi/${draft.id}`) : href(`/create/answer-to-game/${draft.id}`);
   const multiBeats = beats.length > 1;
   const combos = combosFromCatalog(cat);
+  const showDebug = new URLSearchParams(location.search).get('debug') === '1';
+  const endingPreview = p.ending?.closingText?.trim() || p.ending?.systemText?.trim() || '这段回忆，我想好好留给你。（默认寄语，可返回填写你自己的话）';
   main.innerHTML = `<div class="wrap app" style="max-width:920px">
     <h1>游戏打算<em>这样呈现</em></h1>
     <div class="card" data-testid="answer-plan-summary"><b data-testid="answer-plan-status">${result.confirmed ? '内容已确认，可以制作' : planReady ? '请核对礼物里的内容' : '还有内容需要确认'}</b>
-      ${cat.devMode ? `<p class="muted">计划哈希 <code class="answer-plan-hash" data-testid="answer-plan-hash">${esc(result.planHash)}</code> · 模板 ${esc(p.templateVersion)} · 编译器 ${esc(p.compilerVersion)}</p>` : ''}
-      ${result.needsReconfirm ? `<div class="notice error" role="alert" data-testid="answer-plan-needs-reconfirm">内容已变化，请重新核对并确认。</div>` : ''}
+      ${showDebug ? `<p class="muted" style="margin-top:8px">计划哈希 <code class="answer-plan-hash" data-testid="answer-plan-hash">${esc(result.planHash)}</code> · 模板 ${esc(p.templateVersion)} · 编译器 ${esc(p.compilerVersion)}</p>` : ''}
+      ${result.needsReconfirm ? `<div class="notice error" role="alert" style="margin-top:10px" data-testid="answer-plan-needs-reconfirm">内容已变化，请重新核对并确认。</div>` : ''}
     </div>
 
     ${otherBlockers.length ? `<div class="notice error" role="alert" data-testid="answer-plan-blockers"><b>请返回修改以下内容</b><ul>${otherBlockers.map((x) => `<li>${esc(x.message)}${x.alternatives?.length ? `（可选：${x.alternatives.map((a) => esc(a.label || a.value || a.propId)).join('、')}）` : ''}</li>`).join('')}</ul></div>` : ''}
@@ -391,14 +393,14 @@ export async function answerPlanView(main, { draftId }) {
         </div>`).join('')}
       </section>
       <section class="card" data-testid="answer-plan-system"><h2 style="font-size:var(--fs-l)">礼物预览</h2>
-        <p>开场：<b>${esc(p.presentation.openingFrameLabel || '未选择')}</b></p>
-        <p data-testid="answer-plan-layout">成品布景：<b>${esc(p.presentation.sharedLayoutLabel || '未选择')}</b>${multiBeats ? '（各幕共用）' : ''}</p>
+        <p>开场：<b>${esc(p.presentation.openingFrameLabel || '平常的一天')}</b></p>
+        <p data-testid="answer-plan-layout">成品布景：<b>${esc(p.presentation.sharedLayoutLabel || '默认布景')}</b>${multiBeats ? '（各幕共用）' : ''}</p>
         <p>光照：<b>${esc(p.presentation.lightingLabel || '默认')}</b></p>
-        <p>结尾的信：</p><p>${esc(p.ending.closingText || p.ending.systemText || '')}</p>
+        <p>结尾的信：</p><p style="white-space:pre-wrap">${esc(endingPreview)}</p>
       </section>
     </div>
 
-    ${cat.devMode ? `<section class="card" data-testid="answer-plan-effects"><h2 style="font-size:var(--fs-l)">每个回答去了哪里</h2>
+    ${showDebug ? `<section class="card" data-testid="answer-plan-effects"><h2 style="font-size:var(--fs-l)">每个回答去了哪里</h2>
       <div class="answer-effect-list">
         <div class="answer-effect-row answer-effect-head" aria-hidden="true"><span>题目</span><span>状态</span><span>选项</span><span>落点</span><span>原因</span></div>
         ${effects.map((x) => `<div class="answer-effect-row" data-testid="answer-effect-${esc(x.questionId)}"><b>${esc(x.questionId)}</b><span>${esc(STATUS_LABEL[x.status] || x.status)}</span><span>${esc(x.optionIds.join('、') || '—')}</span><span class="answer-effect-target">${esc(x.target)}${x.scope ? `<br><span class="muted">生效范围：${esc(x.scope)}</span>` : ''}</span><span class="answer-effect-reason">${esc(x.reasonCode)}${x.capabilityReason ? `<br><span class="muted">${esc(x.capabilityReason)}</span>` : ''}</span></div>`).join('')}

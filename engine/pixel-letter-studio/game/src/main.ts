@@ -25,6 +25,7 @@ class Director implements WorldHost {
   constructor(public story: Story, public world: World, public state: GameState, public ui: UI, public audio: AudioManager, public meta: BuildMeta) {}
 
   // ------------------------------------------------------------- WorldHost
+  get isTouch(): boolean { return this.ui.isTouch; }
   blocked(): boolean { return this.ui.blocking() || this.busy || this.transitioning; }
   heldDir(): Dir | null { return this.ui.heldDir(); }
   isExitLocked(ex: Exit): boolean { return !!ex.requires && !this.state.isDone(ex.requires); }
@@ -32,6 +33,8 @@ class Director implements WorldHost {
   visualPosition(stepId: string): { x: number; y: number } | null { return this.state.data.visuals?.[stepId] ?? null; }
   saveVisualPosition(stepId: string, x: number, y: number): void { (this.state.data.visuals ??= {})[stepId] = { x, y }; this.state.save(); }
   onFocus(it: Interactable | null): void { this.focusIt = it; this.ui.setActionLabel(it ? it.label ?? '查看' : null); }
+  onTapInteract(): void { this.audio.unlock(); this.action(); }
+  onNearTapHint(): void { this.ui.toast('走近一点就能查看了', 'info', 1800); }
   onMoved(): void {
     const now = performance.now();
     if (now - this.lastPosSave > 2500) { this.lastPosSave = now; this.savePos(); }
@@ -112,7 +115,7 @@ class Director implements WorldHost {
     const step = this.state.current();
     if (!step) {
       const last = this.story.chapters.length - 1;
-      this.ui.refreshHud(this.story.chapters[last], last, '旅程完成 · 可重温信件与相册', { done: 1, total: 1 });
+      this.ui.refreshHud(this.story.chapters[last], last, '已经走到最后 · 可随时翻看信与相册', { done: 1, total: 1 });
       return;
     }
     const { ch, i } = this.chapterOf(step);
@@ -137,12 +140,11 @@ class Director implements WorldHost {
     const got = this.state.complete(step);
     if (!this.state.isDone(step.id)) return;
     this.audio.sfx('item');
-    this.ui.toast(`♥ 任务完成：${esc(fmt(this.story, step.title))}`, 'done');
     for (const id of got) {
       const im = this.story.album.images.find((a) => a.id === id);
       const it = this.story.items.find((a) => a.id === id);
-      if (im) this.ui.toast(`<img class="pix" src="${this.world.album[id].file}" alt=""/> 获得回忆 · <b>${esc(fmt(this.story, im.title))}</b>（相册 ${this.state.albumCount()}/${this.story.album.slots}）`, 'item', 3400);
-      else if (it) this.ui.toast(`<img class="pix" src="${this.world.items[it.icon]}" alt=""/> 获得 <b>${esc(fmt(this.story, it.name))}</b>`, 'item', 3000);
+      if (im) this.ui.toast(`<img class="pix" src="${this.world.album[id].file}" alt=""/> 收进相册 · <b>${esc(fmt(this.story, im.title))}</b>（${this.state.albumCount()}/${this.story.album.slots}）`, 'item', 3000);
+      else if (it) this.ui.toast(`<img class="pix" src="${this.world.items[it.icon]}" alt=""/> 收好了 · <b>${esc(fmt(this.story, it.name))}</b>`, 'item', 2600);
     }
     this.ui.flashSaved();
     this.refreshHud();
@@ -151,7 +153,7 @@ class Director implements WorldHost {
     await this.maybeChapterCard();
     this.refreshHud();
     const nx = this.state.current();
-    if (nx) this.ui.toast(`新任务：<b>${esc(fmt(this.story, nx.title))}</b>`, 'new', 2600);
+    if (nx && !got.length) this.ui.toast(`接下来：<b>${esc(fmt(this.story, nx.title))}</b>`, 'new', 2400);
   }
   targets(step: Step, id: string) {
     return step.trigger.type === 'interact_all' ? step.trigger.targets!.includes(id) : step.trigger.target === id;
@@ -235,11 +237,13 @@ class Director implements WorldHost {
   // ------------------------------------------------------------- ending
   startEnding() {
     this.ending?.close();
+    const isGift = import.meta.env.MODE === 'gift';
     this.ending = playEnding(this.ui, async (c) => {
       if (c === 'album') this.ui.openAlbum();
       if (c === 'title') { this.ending?.close(); this.ending = null; this.showTitle(); }
       if (c === 'restart') {
-        if (await this.ui.confirm('确定要重新开始吗？当前进度与相册会被清空。', '重新开始')) { this.ending?.close(); this.ending = null; this.newGame(); }
+        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '确定要重新开始吗？当前进度与相册会被清空。';
+        if (await this.ui.confirm(msg, isGift ? '再走一遍' : '重新开始')) { this.ending?.close(); this.ending = null; this.newGame(); }
       }
     });
   }
@@ -248,14 +252,15 @@ class Director implements WorldHost {
   openMenu() {
     if (this.ui.modal() && this.ui.modal() !== null) return;
     const s = this.state.settings;
+    const isGift = import.meta.env.MODE === 'gift';
     const el = this.ui.panel('menu', `<div class="sheet paper small menu">
       <div class="sheet-head"><h2>菜单</h2><button class="btn x" data-testid="menu-close">×</button></div>
       <button class="btn toggle" data-testid="toggle-music">音乐：<b>${s.music ? '开' : '关'}</b></button>
       <button class="btn toggle" data-testid="toggle-sfx">音效：<b>${s.sfx ? '开' : '关'}</b></button>
       <button class="btn" data-testid="menu-help">操作提示</button>
-      <button class="btn" data-testid="menu-title">保存并返回标题</button>
-      <button class="btn danger" data-testid="menu-restart">重新开始</button>
-      <button class="btn primary" data-testid="menu-resume">继续游戏</button></div>`);
+      <button class="btn" data-testid="menu-title">回到开头封面</button>
+      <button class="btn danger" data-testid="menu-restart">从头走一遍</button>
+      <button class="btn primary" data-testid="menu-resume">继续往下走</button></div>`);
     const close = () => this.ui.close(el, 'menu');
     (el as any).__close = close;
     const upd = () => {
@@ -270,7 +275,8 @@ class Director implements WorldHost {
     el.querySelector('[data-testid=menu-resume]')!.addEventListener('click', close);
     el.querySelector('[data-testid=menu-title]')!.addEventListener('click', () => { this.savePos(); close(); this.showTitle(); });
     el.querySelector('[data-testid=menu-restart]')!.addEventListener('click', async () => {
-      if (await this.ui.confirm('确定要重新开始吗？当前进度与相册会被清空。', '重新开始')) { close(); this.newGame(); }
+      const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '确定要重新开始吗？当前进度与相册会被清空。';
+      if (await this.ui.confirm(msg, isGift ? '再走一遍' : '重新开始')) { close(); this.newGame(); }
     });
   }
 
@@ -279,45 +285,63 @@ class Director implements WorldHost {
     this.ui.showHud(false);
     this.ui.layer.querySelectorAll('.modal').forEach((m) => m.remove());
     this.ui.modalStack.length = 0;
-    const has = this.state.hasSave();
+    let has = this.state.hasSave();
+    let ended = false;
     let info = '';
     if (has) {
       const tmp = new GameState(this.story, storageAvailable(), this.key());
-      tmp.load();
-      const st = tmp.current(); const { ch, i } = this.chapterOf(st);
-      info = tmp.data.ended ? '旅程已完成' : ch ? `${pad2(i + 1)} / ${pad2(this.story.chapters.length)} · ${ch.period} · ${fmt(this.story, ch.title)}` : '';
+      if (tmp.load()) {
+        ended = tmp.data.ended;
+        const st = tmp.current(); const { ch, i } = this.chapterOf(st);
+        info = ended ? '这段路已经走完' : ch ? `${pad2(i + 1)} / ${pad2(this.story.chapters.length)} · ${fmt(this.story, ch.period)} · ${fmt(this.story, ch.title)}` : '';
+      } else has = false;
     }
     const map = this.world.ui.keyart ?? this.world.layouts[this.story.scenes[0].layout].bg;
     const pl = this.world.characters[this.story.player].sheet;
     const comp = this.story.characters.find((c) => c.role === 'companion');
+    const kicker = comp ? `${esc(comp.name)} 留给你的一段回忆` : '一段写给你的像素回忆';
+    const btnsHtml = !has
+      ? `<button class="btn primary big" data-testid="btn-new">打开这段回忆</button>
+         <button class="btn big" data-testid="btn-continue" disabled hidden>继续</button>`
+      : !ended
+        ? `<button class="btn primary big" data-testid="btn-continue">接着往下走${info ? `<small>${esc(info)}</small>` : ''}</button>
+           <button class="btn big" data-testid="btn-new">从头走一遍</button>`
+        : `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
+           <button class="btn big" data-testid="btn-continue">看看相册${info ? `<small>${esc(info)}</small>` : ''}</button>`;
     const el = this.ui.panel('title', `<div class="title-bg" style="background-image:url('${map}')"></div>
       <div class="title-card paper">
-        <div class="kicker">A PIXEL LETTER · 原创像素短篇</div>
+        <div class="kicker">${kicker}</div>
         <h1 data-testid="title-text">${esc(fmt(this.story, this.story.title))}</h1>
         <p class="sub">${esc(fmt(this.story, this.story.subtitle))}</p>
         <div class="duo"><span class="spr" style="background-image:url('${pl}')"></span>${comp ? `<span class="heart">♡</span><span class="spr" style="background-image:url('${this.world.characters[comp.id].sheet}')"></span>` : ''}</div>
         <div class="col">
-          <button class="btn primary big" data-testid="btn-new">开始新旅程</button>
-          <button class="btn big" data-testid="btn-continue" ${has ? '' : 'disabled'}>继续${has ? `<small>${esc(info)}</small>` : '<small>暂无存档</small>'}</button>
+          ${btnsHtml}
           <button class="btn" data-testid="btn-help">操作提示</button>
         </div>
-        <p class="foot">点击任意按钮后开启音乐 · 进度自动保存在本机</p>
+        <p class="foot">点开后会有轻柔音乐 · 进度会自动留在这台设备上</p>
       </div>`, 'title');
+    const isGift = import.meta.env.MODE === 'gift';
     el.querySelector('[data-testid=btn-new]')!.addEventListener('click', async () => {
       this.audio.unlock(); this.audio.sfx('select');
-      if (this.state.hasSave() && !(await this.ui.confirm('开始新旅程会清空当前进度，确定吗？', '开始'))) return;
+      if (this.state.hasSave()) {
+        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '从头开始会清空当前进度，确定吗？';
+        if (!(await this.ui.confirm(msg, isGift ? '再走一遍' : '开始'))) return;
+      }
       this.ui.close(el, 'title'); this.newGame();
     });
     el.querySelector('[data-testid=btn-continue]')!.addEventListener('click', () => {
       this.audio.unlock(); this.audio.sfx('select');
       if (!this.state.load()) return;
+      const wasEnded = this.state.data.ended;
       this.ui.close(el, 'title'); this.resume();
+      if (wasEnded && isGift) setTimeout(() => { if (!this.ui.modal()) this.ui.openAlbum(); }, 300);
     });
     el.querySelector('[data-testid=btn-help]')!.addEventListener('click', () => { this.audio.unlock(); this.ui.openHelp(); });
   }
   key() { return `pixelletter:${this.story.id}:${this.meta.artifactId}`; }
   newGame() {
-    this.state.reset(); this.state.save();
+    if (import.meta.env.MODE === 'gift') this.state.resetKeepAlbum(); else this.state.reset();
+    this.state.save();
     this.ui.showHud(true); this.refreshHud();
     this.startWorld(this.story.start.scene, this.story.start.spawn);
   }
@@ -325,7 +349,7 @@ class Director implements WorldHost {
     this.ui.showHud(true); this.refreshHud();
     const d = this.state.data;
     this.startWorld(d.scene, undefined, d.x >= 0 ? { x: d.x, y: d.y, facing: d.facing } : undefined);
-    if (d.ended) setTimeout(() => this.ui.toast('旅程已经完成啦，可以重读信件或翻看相册。', 'info', 3600), 600);
+    if (d.ended) setTimeout(() => this.ui.toast('这段路已经走完，可以随时再去读信或翻看相册。', 'info', 3600), 600);
   }
 }
 

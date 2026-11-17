@@ -25,7 +25,7 @@ export class DraftStore {
   state(s, msg) {
     this.status = s;
     if (!this.statusEl) return;
-    const t = { saved: '已保存', dirty: '有修改，稍后自动保存', saving: '保存中…', pending: '本地待同步', error: msg || '保存失败' }[s];
+    const t = { saved: '已保存（自动同步）', dirty: '有修改，稍后自动保存', saving: '保存中…', pending: '本地待同步', error: msg || '保存失败' }[s];
     this.statusEl.className = `save-state ${s === 'saved' ? 'ok' : s === 'error' || s === 'pending' ? 'err' : ''}`;
     this.statusEl.innerHTML = `${esc(t)}${s === 'error' || s === 'pending' ? ' <button class="btn small" type="button" data-save-retry>重试保存</button>' : ''}`;
     this.statusEl.querySelector('[data-save-retry]')?.addEventListener('click', () => this.save());

@@ -11,6 +11,7 @@ export class UI {
   layer!: HTMLElement;
   dialogEl!: HTMLElement;
   toastEl!: HTMLElement;
+  isTouch: boolean;
   modalStack: Modal[] = [];
   held: Dir[] = [];
   padDir: Dir | null = null;
@@ -20,12 +21,14 @@ export class UI {
   private dlg: { lines: Line[]; i: number; shown: number; full: string; timer: number; resolve: () => void } | null = null;
 
   constructor(public story: Story, public world: World, public state: GameState, public audio: AudioManager) {
+    this.isTouch = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches === true || navigator.maxTouchPoints > 0);
+    document.body.dataset.touch = String(this.isTouch);
     this.root = document.getElementById('ui')!;
     this.root.innerHTML = `
       <div class="hud" data-testid="hud" hidden>
         <div class="hud-tl">
           <div class="chapter-card paper" data-testid="chapter-card"><div class="ch-num"></div><div class="ch-title"></div></div>
-          <div class="task-card paper" data-testid="task-card"><div class="task-label">当前任务</div><div class="task-title"></div><div class="task-hint"></div><div class="task-bar"></div></div>
+          <div class="task-card paper" data-testid="task-card"><div class="task-label">小小指引</div><div class="task-title"></div><div class="task-hint"></div><div class="task-bar"></div></div>
         </div>
         <div class="hud-tr">
           <button class="btn chip" data-testid="btn-album" aria-label="相册"><span class="ico">▣</span><span class="album-count">相册 0/${this.story.album.slots}</span></button>
@@ -39,7 +42,7 @@ export class UI {
           <button class="pad-b down" data-testid="pad-down" data-dir="down" aria-label="下">▼</button>
           <div class="pad-c"></div>
         </div>
-        <button class="act" data-testid="btn-e" aria-label="互动">E<span class="act-label"></span></button>
+        <button class="act" data-testid="btn-e" aria-label="互动"><span class="act-key">E</span><span class="act-label">${this.isTouch ? '走近互动' : ''}</span></button>
         <div class="kbd-hint">WASD / 方向键 移动　·　E 互动　·　B 相册　·　Esc 菜单</div>
       </div>
       <div class="toasts" data-testid="toasts"></div>
@@ -105,7 +108,7 @@ export class UI {
   }
   setActionLabel(label: string | null) {
     const el = this.hud.querySelector('.act') as HTMLElement;
-    (el.querySelector('.act-label') as HTMLElement).textContent = label ?? '';
+    (el.querySelector('.act-label') as HTMLElement).textContent = label ?? (this.isTouch ? '走近互动' : '');
     el.classList.toggle('ready', !!label);
   }
   flashSaved() {
@@ -113,6 +116,8 @@ export class UI {
     f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
   }
   toast(html: string, kind = 'info', ms = 2600) {
+    const maxKeep = this.isTouch || window.innerWidth <= 720 ? 1 : 2;
+    while (this.toastEl.children.length >= maxKeep) this.toastEl.firstElementChild?.remove();
     const t = document.createElement('div');
     t.className = `toast paper ${kind}`; t.dataset.testid = 'toast'; t.innerHTML = html;
     this.toastEl.appendChild(t);
@@ -171,7 +176,7 @@ export class UI {
       const fin = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { this.close(el, 'chapter'); resolve(); }, 350); };
       el.querySelector('button')!.addEventListener('click', fin);
       (el as any).__fin = fin;
-      setTimeout(fin, 3200);
+      setTimeout(fin, 5200);
     });
   }
   /** E / Space on a chapter card */
@@ -193,15 +198,15 @@ export class UI {
       const have = this.state.has(im.id);
       const a = this.world.album[have ? im.id : '_locked'];
       return `<button class="slot ${have ? 'have' : 'locked'}" data-testid="album-slot-${i}" data-id="${im.id}" ${have ? '' : 'aria-disabled="true"'}>
-        <img src="${a.file}" class="${a.pixel ? 'pix' : ''}" alt="" /><span class="cap">${have ? esc(fmt(this.story, im.title)) : '尚未收集'}</span></button>`;
+        <img src="${a.file}" class="${a.pixel ? 'pix' : ''}" alt="" /><span class="cap">${have ? esc(fmt(this.story, im.title)) : '还没走到这里'}</span></button>`;
     }).join('');
     const items = this.story.items.filter((it) => this.state.has(it.id)).map((it) =>
       `<div class="keep" title="${esc(fmt(this.story, it.desc))}"><img class="pix" src="${this.world.items[it.icon]}" alt="" /><div><b>${esc(fmt(this.story, it.name))}</b><small>${esc(fmt(this.story, it.desc))}</small></div></div>`).join('');
     const el = this.panel('album', `<div class="sheet paper album">
         <div class="sheet-head"><h2>回忆相册 <small>${this.state.albumCount()} / ${this.story.album.slots}</small></h2><button class="btn x" data-testid="album-close" aria-label="关闭">×</button></div>
         <div class="grid">${cells}</div>
-        <div class="keeps"><h3>收集品</h3>${items || '<p class="muted">还没有收集品。</p>'}</div>
-        <div class="row"><button class="btn primary" data-testid="album-continue">继续旅程 ▸</button></div></div>`);
+        <div class="keeps"><h3>留下的便条与小物</h3>${items || '<p class="muted">路上收好的便条会留在这里。</p>'}</div>
+        <div class="row"><button class="btn primary" data-testid="album-continue">回到场景 ▸</button></div></div>`);
     const close = () => { this.audio.sfx('select'); this.close(el, 'album'); onClose?.(); };
     el.querySelector('[data-testid=album-close]')!.addEventListener('click', close);
     el.querySelector('[data-testid=album-continue]')!.addEventListener('click', close);
@@ -238,13 +243,18 @@ export class UI {
 
   // ------------------------------------------------------------- help
   helpHtml(): string {
+    if (this.isTouch) {
+      return `<ul class="help">
+        <li><b>走动</b>　按住左下角方向键走近想去的地方</li>
+        <li><b>互动与翻页</b>　走近带「!」提示的位置，点气泡或右下角按钮；对话时轻点对话框继续</li>
+        <li><b>相册与声音</b>　右上角可随时翻看相册，或在菜单里开关音乐与音效</li>
+        <li><b>自动保存</b>　走过的进度会自动留在这台设备上</li></ul>`;
+    }
     return `<ul class="help">
-      <li><b>移动</b>　键盘 WASD / 方向键；手机按住左下角方向键</li>
-      <li><b>互动 / 继续对话</b>　E、空格或回车；手机点右下角 E 按钮</li>
-      <li><b>相册</b>　右上角“相册”或按 B；点开照片可查看说明</li>
-      <li><b>菜单</b>　Esc 或右上角“菜单”：音乐 / 音效开关、返回标题、重新开始</li>
-      <li><b>任务</b>　左上角任务卡显示当前目标，黄色“!”标出要去的地方</li>
-      <li><b>存档</b>　进度自动保存在本机浏览器，刷新后选择“继续”</li></ul>`;
+      <li><b>走动</b>　按键盘方向键 / WASD，或按住左下角方向键走近想去的地方</li>
+      <li><b>互动与翻页</b>　走近带「!」提示的位置，点击气泡或按 E / 空格；对话时轻点对话框继续</li>
+      <li><b>相册与声音</b>　右上角可随时翻看相册（快捷键 B），或在菜单（Esc）里开关音乐与音效</li>
+      <li><b>自动保存</b>　走过的进度会自动留在这台设备上</li></ul>`;
   }
   openHelp(): void {
     const el = this.panel('help', `<div class="sheet paper"><div class="sheet-head"><h2>操作提示</h2><button class="btn x" data-testid="help-close">×</button></div>${this.helpHtml()}<div class="row"><button class="btn primary" data-testid="help-ok">知道了</button></div></div>`);

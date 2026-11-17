@@ -46,6 +46,12 @@ export class GameState {
     try { this.store?.removeItem(this.key); } catch { /* */ }
     this.data = this.fresh();
   }
+  resetKeepAlbum(): void {
+    const kept = this.story.album.images.map((i) => i.id).filter((id) => this.data.items.includes(id));
+    try { this.store?.removeItem(this.key); } catch { /* */ }
+    this.data = this.fresh();
+    this.data.items = kept;
+  }
   isDone(id: string): boolean { return this.data.done.includes(id); }
   current(): Step | null { return this.story.steps.find((s) => !this.isDone(s.id)) ?? null; }
   /** a step can only complete when it is the current one and its explicit requirements are done */

@@ -43,9 +43,11 @@ export async function homeView(main) {
   const npcIncluded = P.npcIncluded ?? 2;
   const totalFor = (extra) => money.val + Math.max(0, extra) * money.step;
 
-  // 付费版是否真的开放由服务端 capabilities 决定；价格照常展示，但不假装能付款
+  // 付费版是否真的开放由服务端 capabilities 决定；完整礼物未开放时主推免费短篇，收起未开放计价器
   const paid = products.find((p) => p.productId === 'paid_gift');
+  const fullProd = products.find((p) => p.productId === 'full_gift');
   const paidOpen = !!(caps.paymentEnabled && paid?.enabled && paid.priceMinor != null);
+  const fullOpen = !!(caps.paymentEnabled && fullProd?.enabled && fullProd.priceMinor != null);
 
   const faqItems = t('faq.items');
   const regionRows = regions.map((r) => `<tr><td>${esc(isEn() ? r.labelEn : r.label)}</td><td>${esc(r.game)}</td><td>${esc(r.npc)}</td></tr>`).join('');
@@ -77,6 +79,7 @@ export async function homeView(main) {
         <a class="px-btn" href="${href('/create')}" data-link data-testid="cta-create">${t('hero.cta1')}</a>
         <a class="px-btn px-btn-2" href="${href('/sample')}" data-link data-testid="cta-sample">${t('hero.cta2')}</a>
       </div>
+      <p class="px-hero-works"><a href="${href('/works')}" data-link>${esc(t('hero.worksLink'))}</a></p>
     </div>
     <span class="px-ground" aria-hidden="true"></span>
   </section>
@@ -131,20 +134,13 @@ export async function homeView(main) {
   <section class="px-sec px-w" id="pricing" aria-labelledby="px-price">
     <div class="px-head"><p class="px-chip">${t('price.chip')}</p><h2 id="px-price">${t('price.title')}</h2></div>
     <ul class="px-eds">
-      <li class="px-panel">
+      <li class="px-panel px-top">
+        <p class="px-best">${esc(t('price.free').badge || '现在可用')}</p>
         <h3>${esc(t('price.free').h)}</h3>
         <p class="px-price"><b>${esc(t('price.free').amount)}</b></p>
         <p>${esc(t('price.free').p)}</p>
         <ul>${t('price.free').list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <a class="px-btn px-btn-2" href="${href('/create')}" data-link>${esc(t('price.free').cta)}</a>
-      </li>
-      <li class="px-panel px-top">
-        <p class="px-best">${esc(t('price.paid').badge)}</p>
-        <h3>${esc(t('price.paid').h)}</h3>
-        <p class="px-price"><b>${esc(money.fmt(money.val))}</b><span class="px-unit">${esc(t('price.paid').unit)}</span></p>
-        <p>${esc(t('price.paid').p)}</p>
-        <ul>${t('price.paid').list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-        <a class="px-btn" href="${href('/create')}" data-link data-testid="cta-paid">${esc(t('price.paid').cta)}</a>
+        <a class="px-btn" href="${href('/create')}" data-link>${esc(t('price.free').cta)}</a>
       </li>
       <li class="px-panel">
         <h3>${esc(t('price.sample').h)}</h3>
@@ -153,9 +149,17 @@ export async function homeView(main) {
         <ul>${t('price.sample').list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <a class="px-btn px-btn-2" href="${href('/sample')}" data-link>${esc(t('price.sample').cta)}</a>
       </li>
+      <li class="px-panel">
+        <p class="px-best px-best-muted">${esc(t('price.paid').badge)}</p>
+        <h3>${esc(t('price.paid').h)}</h3>
+        <p class="px-price"><b>${esc(money.fmt(money.val))}</b><span class="px-unit">${esc(t('price.paid').unit)}</span></p>
+        <p>${esc(t('price.paid').p)}</p>
+        <ul>${t('price.paid').list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+        <a class="px-btn px-btn-2" href="${href('/create')}" data-link data-testid="cta-paid">${esc(t('price.paid').cta)}</a>
+      </li>
     </ul>
 
-    <div class="px-panel px-npc" data-npc>
+    ${fullOpen ? `<div class="px-panel px-npc" data-npc>
       <div class="px-npc-copy">
         <p class="px-name">${esc(t('price.npc').h)}</p>
         <h3>${esc(t('price.npc').h2)}</h3>
@@ -180,7 +184,34 @@ export async function homeView(main) {
         <p class="px-note-text">${esc(t('price.note'))}</p>
         ${paidOpen ? '' : `<p class="px-note-text px-note-open">${esc(t('price.openNote'))}</p>`}
       </div>
-    </div>
+    </div>` : `<div class="px-qa" style="margin-top:28px"><details class="px-panel"><summary>${isEn() ? 'Planned pricing details for the Full Gift (not open for payment yet)' : '查看规划中的「完整礼物」定价明细（准备中 · 暂不收款）'}</summary>
+      <div class="px-npc" data-npc style="margin-top:0;padding:4px 24px 24px">
+        <div class="px-npc-copy">
+          <p class="px-name">${esc(t('price.npc').h)}</p>
+          <h3>${esc(t('price.npc').h2)}</h3>
+          <p>${esc(fill(t('price.npc').p, { unit: primary.npc }))}</p>
+        </div>
+        <div class="px-npc-calc">
+          <span class="px-npc-label">${esc(t('price.npc').label)}</span>
+          <div class="px-npc-step" role="group" aria-label="${esc(t('price.npc').label)}">
+            <button type="button" data-npc-step="-1" aria-label="−">−</button>
+            <output data-npc-extra aria-live="polite">0</output>
+            <button type="button" data-npc-step="1" aria-label="+">+</button>
+          </div>
+          <p class="px-npc-total"><span>${esc(t('price.npc').total)}</span><b data-npc-total>${esc(money.fmt(totalFor(0)))}</b></p>
+        </div>
+        <div class="px-region-table">
+          <p class="px-name">${esc(t('price.regions').h)}</p>
+          <p class="px-note-text">${esc(t('price.regions').p)}</p>
+          <table>
+            <thead><tr>${t('price.regions').cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>
+            <tbody>${regionRows}</tbody>
+          </table>
+          <p class="px-note-text">${esc(t('price.note'))}</p>
+          <p class="px-note-text px-note-open">${esc(t('price.openNote'))}</p>
+        </div>
+      </div>
+    </details></div>`}
   </section>
 
   <section class="px-sec px-w px-two" id="about">

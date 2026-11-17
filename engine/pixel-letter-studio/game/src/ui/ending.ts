@@ -10,33 +10,59 @@ export type EndingChoice = 'album' | 'title' | 'restart';
  *  3) soft-cartoon life scenes: pre-rendered smooth PNG layers (tools/art/illus.py) animated with CSS transforms;
  *  4) finale: album recap + confetti + after-ending choices.
  */
+const SYSTEM_ENDING_FRAMES = new Set([
+  '谢谢你，让这些小事都变得值得记住。',
+  '我喜欢现在的你。',
+  '往后的日子，我们慢慢走。',
+  '辛苦了，我在。',
+  '祝你今天开心。',
+  '这段回忆，我想好好留给你。',
+  '谢谢你，让这些小事有了位置。',
+  '我喜欢现在的你，也喜欢记得这些事的自己。',
+  '祝你今天也开心。',
+]);
+
 export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close: () => void } {
   const s = ui.story, w = ui.world;
   const to = s.characters.find((c) => c.id === s.ending.letterTo)?.name ?? '';
-  const paras = fmt(s, s.ending.letter).split(/\n\s*\n/).map((p) => `<p>${esc(p).replace(/\n/g, '<br/>')}</p>`).join('');
+  const from = s.characters.find((c) => c.id === s.ending.letterFrom)?.name ?? '';
+  const rawBlocks = fmt(s, s.ending.letter).trim().split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const firstLine = rawBlocks[0]?.split('\n')[0]?.trim() ?? '';
+  const hasSalutation = Boolean(firstLine && ((to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
+  const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
+  const midText = rawBlocks.length >= 3 ? rawBlocks.slice(1, -1).join('\n').trim() : '';
+  const isSystemFrame = SYSTEM_ENDING_FRAMES.has(midText);
+  const paras = rawBlocks.map((p, idx) => {
+    const isSignOff = idx === rawBlocks.length - 1 && idx > 0 && from && p === from;
+    return `<p${isSignOff ? ' class="letter-signoff"' : ''}>${esc(p).replace(/\n/g, '<br/>')}</p>`;
+  }).join('');
+  const sysNote = isSystemFrame ? '<div class="letter-sys-note">（送礼人留下的回忆卡片）</div>' : '';
   if (import.meta.env.MODE === 'gift') {
     const el = ui.panel('ending', `<div class="end">
       <section class="end-letter" data-testid="end-letter"><div class="letter paper">
-        <div class="stamp" aria-hidden="true">♡</div><h2>给 ${esc(to)} 的信</h2>${paras}
-        <div class="row wrap">
-          <button class="btn" data-testid="end-album">再看看相册</button>
-          <button class="btn" data-testid="end-title">返回开头</button>
+        <div class="stamp" aria-hidden="true">♡</div>${headerHtml}<div class="letter-body">${paras}${sysNote}</div>
+        <div class="row wrap letter-actions">
+          <button class="btn primary" data-testid="end-restart">再走一遍</button>
+          <button class="btn" data-testid="end-album">看看相册</button>
+          <button class="btn" data-testid="end-title">回到开头</button>
         </div>
       </div></section></div>`);
     el.dataset.phase = 'letter';
     ui.audio.music('ending');
+    el.querySelectorAll('.letter-body p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.25 + i * 0.55}s`));
+    el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => onChoice('restart'));
     el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => onChoice('album'));
     el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => onChoice('title'));
     return { close: () => { ui.close(el, 'ending'); ui.audio.music('theme'); } };
   }
   const el = ui.panel('ending', `<div class="end">
-      <section class="end-letter" data-testid="end-letter"><div class="letter paper"><div class="stamp">♡</div><h2>给 ${esc(to)} 的信</h2>${paras}
+      <section class="end-letter" data-testid="end-letter"><div class="letter paper"><div class="stamp">♡</div>${headerHtml}<div class="letter-body">${paras}${sysNote}</div>
         <button class="btn primary" data-testid="end-next">继续 ▸</button></div></section>
       <section class="end-toon" data-testid="end-toon" hidden><div class="toon-stage"></div><div class="toon-cap"></div>
         <div class="toon-nav"><span class="toon-dots"></span><button class="btn" data-testid="toon-skip">跳过动画</button><button class="btn primary" data-testid="toon-next">下一幕 ▸</button></div></section>
       <section class="end-final" data-testid="end-final" hidden><div class="confetti"></div><div class="final paper">
         <h2 data-testid="end-finale">${esc(fmt(s, s.ending.finale))}</h2><div class="recap"></div><p class="muted">${esc(fmt(s, s.credits ?? ''))}</p>
-        <div class="row wrap"><button class="btn" data-testid="end-album">重新浏览相册</button><button class="btn" data-testid="end-title">返回标题</button><button class="btn primary" data-testid="end-restart">重新开始</button></div></div></section>
+        <div class="row wrap"><button class="btn primary" data-testid="end-restart">再走一遍</button><button class="btn" data-testid="end-album">看看相册</button><button class="btn" data-testid="end-title">回到开头</button></div></div></section>
       <div class="pixelate" hidden></div></div>`);
   ui.audio.music('ending');
   const letter = el.querySelector('.end-letter') as HTMLElement;
@@ -82,6 +108,10 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   function next() {
     ui.audio.sfx('select');
     if (phase === 'letter') {
+      if (!w.ending || !s.ending.scenes?.length) {
+        pixelTransition(() => { letter.hidden = true; showFinal(); });
+        return;
+      }
       phase = 'toon'; el.dataset.phase = phase;
       pixelTransition(() => { letter.hidden = true; toon.hidden = false; sceneIdx = 0; showScene(0); });
     } else if (phase === 'toon') {

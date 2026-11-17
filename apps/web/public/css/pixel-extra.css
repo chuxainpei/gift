@@ -158,6 +158,16 @@ html { background: var(--px-p); }
   text-shadow: .07em .07em 0 var(--px-hsh);
   margin-bottom: 16px;
 }
+.card h1,
+.card h2,
+.px-panel h1,
+.px-panel h2,
+.app .card h1,
+.app .card h2,
+.app .px-panel h2 {
+  color: var(--px-k);
+  text-shadow: none;
+}
 .app .sec-head h2 { color: var(--px-on-p); }
 .app .sec-head { display: grid; justify-items: start; gap: 18px; }
 
@@ -275,6 +285,21 @@ html { background: var(--px-p); }
   min-height: 44px;
   margin-bottom: 16px;
 }
+.savebar-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.unsaved-note {
+  display: inline-block;
+  padding: 3px 10px;
+  background: var(--px-g);
+  color: var(--px-line);
+  box-shadow: var(--px-edge-sm);
+  font-size: 13px;
+}
+.unsaved-note[hidden] { display: none; }
 .save-state {
   display: inline-flex;
   gap: 6px;
@@ -440,7 +465,17 @@ input[type="radio"] { accent-color: var(--px-a); }
 }
 .opt[aria-pressed="true"] { background: var(--px-a); color: var(--px-on-a); }
 
-.progress-note { color: var(--px-grass); font-size: 14px; line-height: 1.6; }
+.progress-note,
+.card > p.progress-note {
+  display: inline-block;
+  padding: 6px 12px;
+  margin-bottom: 16px;
+  background: var(--px-line);
+  color: var(--px-gt);
+  box-shadow: var(--px-edge-sm);
+  font: 700 13px/1.45 var(--font-mono);
+}
+.progress-note[hidden] { display: none; }
 
 /* 记忆卡 */
 .mem textarea { min-height: 96px; }
@@ -603,7 +638,19 @@ input[type="radio"] { accent-color: var(--px-a); }
   color: var(--px-on-p);
   border-bottom: 1px solid var(--px-line);
 }
-.player-bar .btn { height: 40px; min-height: 40px; }
+.player-bar .btn {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--px-on-p) 12%, var(--px-line));
+  color: var(--px-on-p);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--px-on-p) 35%, transparent);
+}
+.player-bar .btn:hover {
+  translate: none;
+  background: color-mix(in srgb, var(--px-on-p) 20%, var(--px-line));
+}
 .player iframe { flex: 1; border: 0; width: 100%; }
 
 /* 封面 / 弹窗 / 提示 */
@@ -682,11 +729,96 @@ input[type="radio"] { accent-color: var(--px-a); }
   background: var(--px-panel);
   color: var(--px-k);
   box-shadow: var(--px-edge), 8px 8px 0 4px color-mix(in srgb, var(--px-line) 40%, transparent);
-  background-image: linear-gradient(color-mix(in srgb, var(--px-k) 8%, transparent) 1px, transparent 1px);
-  background-size: 100% 34px;
 }
 .letter-paper h2 { font-size: 24px; color: var(--px-k); text-shadow: none; }
 .letter-paper p { font-size: 16px; line-height: 2; white-space: pre-wrap; }
+.letter-paper-body {
+  background-image: linear-gradient(color-mix(in srgb, var(--px-k) 10%, transparent) 1px, transparent 1px);
+  background-size: 100% 34px;
+  line-height: 34px;
+}
+.letter-paper-body p {
+  font-size: 16px;
+  line-height: 34px;
+  margin: 0 0 34px;
+  white-space: pre-wrap;
+}
+.letter-paper-body p:last-child { margin-bottom: 0; }
+
+/* 按钮层级：次操作默认面板色，主操作（.btn.primary）使用强调色，破坏性操作（.btn.danger）使用警示砖色 */
+.btn:not(.primary):not(.danger):not(.yellow) {
+  background: var(--px-panel);
+  color: var(--px-k);
+  box-shadow: var(--px-edge),
+    inset -4px -4px 0 color-mix(in srgb, var(--px-k) 12%, transparent),
+    8px 8px 0 4px color-mix(in srgb, var(--px-line) 40%, transparent);
+}
+.btn.small:not(.primary):not(.danger):not(.yellow) {
+  box-shadow: var(--px-edge-sm), 6px 6px 0 3px color-mix(in srgb, var(--px-line) 30%, transparent);
+}
+:is(.card, .dialog, .notice) .btn:not(.primary):not(.danger):not(.yellow) {
+  background: color-mix(in srgb, var(--px-on-p) 55%, var(--px-panel));
+}
+[data-palette="dark"] :is(.card, .dialog, .notice) .btn:not(.primary):not(.danger):not(.yellow) {
+  background: color-mix(in srgb, var(--px-on-p) 10%, var(--px-panel));
+}
+.player .player-bar .btn,
+.player .player-bar .btn.small {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  background: color-mix(in srgb, var(--px-on-p) 12%, var(--px-line));
+  color: var(--px-on-p);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--px-on-p) 35%, transparent);
+}
+.player .player-bar .btn:hover {
+  translate: none;
+  background: color-mix(in srgb, var(--px-on-p) 20%, var(--px-line));
+}
+.btn-row { margin-bottom: 18px; }
+:is(.card, .dialog, .notice) > .btn-row:last-child { margin-bottom: 4px; }
+
+/* 浅色档蓝底上的次级文字提亮，面板内恢复深灰 */
+[data-palette="light"] .app .muted,
+[data-palette="light"] .gift-cover .muted,
+[data-palette="light"] .app .check,
+[data-palette="light"] .app > p > a,
+[data-palette="light"] .save-state,
+[data-palette="light"] .loading-page,
+[data-palette="light"] .px-faq > .px-head .px-note-text {
+  color: var(--px-on-p);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--px-line) 55%, transparent);
+}
+[data-palette="light"] :is(.card, .px-panel, .notice, .dialog) .check {
+  color: var(--px-k);
+  text-shadow: none;
+}
+[data-palette="light"] .save-state.ok::before {
+  color: var(--px-g);
+}
+[data-palette="light"] .save-state.err,
+[data-palette="light"] .save-state.error {
+  background: var(--px-panel);
+  color: var(--px-at);
+  padding: 4px 10px;
+  box-shadow: var(--px-edge-sm);
+  text-shadow: none;
+}
+[data-palette="light"] .steps li a:not([aria-current="step"]),
+[data-palette="light"] .steps li span {
+  color: var(--px-on-p);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--px-line) 55%, transparent);
+}
+[data-palette="light"] .steps li a:not([aria-current="step"]) .n {
+  background: color-mix(in srgb, var(--px-line) 32%, transparent);
+  color: var(--px-on-p);
+}
+[data-palette="light"] :is(.card, .px-panel, .notice, .dialog, .pv-card, .para, .letter-paper) .muted:not(.progress-note) {
+  color: var(--px-k2);
+  text-shadow: none;
+}
+.card + p { margin-top: 16px; }
 
 /* 破坏性按钮（.btn.danger）/ 主按钮（.btn.primary）*/
 .btn.danger {

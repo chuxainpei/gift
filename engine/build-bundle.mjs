@@ -9,7 +9,7 @@ const ENGINE = path.join(HERE, 'pixel-letter-studio');
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, '../packages/gift-contract/catalog.json'), 'utf8'));
 const OUT = path.join(HERE, 'bundle', catalog.templateVersion);
 fs.rmSync(OUT, { recursive: true, force: true });
-const r = spawnSync(path.join(ENGINE, 'node_modules/.bin/vite'), ['build', '-c', 'game/vite.config.ts', '--logLevel', 'warn'], { cwd: ENGINE, env: { ...process.env, OUT_DIR: OUT }, encoding: 'utf8' });
+const r = spawnSync(path.join(ENGINE, 'node_modules/.bin/vite'), ['build', '-c', 'game/vite.config.ts', '--mode', 'gift', '--logLevel', 'warn'], { cwd: ENGINE, env: { ...process.env, OUT_DIR: OUT }, encoding: 'utf8' });
 process.stdout.write(r.stdout); process.stderr.write(r.stderr);
 if (r.status !== 0) process.exit(r.status);
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

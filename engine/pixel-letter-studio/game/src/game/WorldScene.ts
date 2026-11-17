@@ -3,6 +3,7 @@ import type { Dir, Exit, Interactable, LayoutData, SceneDef, Step, Story, World 
 
 export interface WorldHost {
   story: Story; world: World;
+  isTouch: boolean;
   blocked(): boolean;
   heldDir(): Dir | null;
   isExitLocked(exit: Exit): boolean;
@@ -12,6 +13,8 @@ export interface WorldHost {
   onExit(exit: Exit, locked: boolean): void;
   markerTarget(): { kind: 'it' | 'exit'; id: string } | null;
   onFocus(it: Interactable | null): void;
+  onTapInteract(): void;
+  onNearTapHint(): void;
   onMoved(): void;
   onReady(sc: WorldScene): void;
   font: string;
@@ -100,6 +103,25 @@ export class WorldScene extends Phaser.Scene {
     this.applyZoom();
     this.scale.on('resize', this.applyZoom, this);
     this.events.once('shutdown', () => this.scale.off('resize', this.applyZoom, this));
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (!this.ready || this.exiting || this.host.blocked()) return;
+      const wx = pointer.worldX, wy = pointer.worldY;
+      if (this.focus) {
+        const pw = Math.ceil(this.promptText.width) + 18, ph = 24;
+        const hitPrompt = this.prompt.visible && Math.abs(wx - this.prompt.x) <= pw / 2 + 8 && Math.abs(wy - this.prompt.y) <= ph / 2 + 8;
+        const r = this.focus.rect;
+        const hitObj = wx >= r.x - 10 && wx <= r.x + r.w + 10 && wy >= Math.min(r.y, this.focus.top) - 8 && wy <= r.y + r.h + 10;
+        if (hitPrompt || hitObj) { this.host.onTapInteract(); return; }
+      }
+      for (const it of this.its) {
+        const r = it.rect;
+        if (wx >= r.x - 6 && wx <= r.x + r.w + 6 && wy >= Math.min(r.y, it.top) - 4 && wy <= r.y + r.h + 6) {
+          if (this.distTo(r) <= 13) { this.focus = it; this.host.onFocus(it.def); this.host.onTapInteract(); }
+          else this.host.onNearTapHint();
+          return;
+        }
+      }
+    });
     cam.centerOn(this.player.x, this.player.y);
     cam.fadeIn(260, 250, 244, 232);
     this.updateDepth();
@@ -240,7 +262,16 @@ export class WorldScene extends Phaser.Scene {
   applyZoom(): void {
     const vw = this.scale.width, vh = this.scale.height;
     const z = Math.max(2, Math.min(5, Math.round(Math.min(vw / 420, vh / 250))));
-    this.cameras.main.setZoom(z);
+    const cam = this.cameras.main;
+    cam.setZoom(z);
+    if (!this.layout) return;
+    const W = this.layout.w * T, H = this.layout.h * T;
+    const dw = vw / z, dh = vh / z;
+    const bx = W < dw ? -Math.round((dw - W) / 2) : 0;
+    const bw = W < dw ? Math.ceil(dw) : W;
+    const by = H < dh ? -Math.round((dh - H) * (vh > vw ? 0.52 : 0.5)) : 0;
+    const bh = H < dh ? Math.ceil(dh) : H;
+    cam.setBounds(bx, by, bw, bh);
   }
 
   spawnPos(name?: string): { x: number; y: number; facing: Dir } {
@@ -380,15 +411,21 @@ export class WorldScene extends Phaser.Scene {
     }
     if (best !== this.focus) { this.focus = best; this.host.onFocus(best ? best.def : null); }
     if (best) {
-      const label = `E ${best.def.label ?? '查看'}`;
+      const actText = best.def.label ?? '查看';
+      const label = this.host.isTouch ? `点这里 · ${actText}` : `E ${actText}`;
       if (this.promptText.text !== label) {
         this.promptText.setText(label);
         const g = (this.prompt as any).bgGfx as Phaser.GameObjects.Graphics;
-        const w = Math.ceil(this.promptText.width) + 8, h = 15;
-        g.clear(); g.fillStyle(0x6e5450, 1); g.fillRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 3);
+        const w = Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8), h = this.host.isTouch ? 17 : 15;
+        g.clear(); g.fillStyle(0x6e5450, 1); g.fillRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 4);
         g.fillStyle(0xfdf6e6, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 3);
-        g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 2, -h / 2 + 2, 11, h - 4, 2);
-        this.promptText.setPosition(1, 0);
+        if (this.host.isTouch) {
+          g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 2, h / 2 - 2, w - 4, 1.5, 1);
+          this.promptText.setPosition(0, -0.5);
+        } else {
+          g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 2, -h / 2 + 2, 11, h - 4, 2);
+          this.promptText.setPosition(1, 0);
+        }
       }
       const top = best.top - 10;
       this.prompt.setPosition(Math.round(best.rect.x + best.rect.w / 2), Math.round(Math.min(top, this.player.y - 34))).setVisible(true);

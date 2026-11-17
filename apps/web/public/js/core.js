@@ -72,7 +72,7 @@ export async function render() {
     main.focus({ preventScroll: true });
     return;
   }
-  main.innerHTML = `<div class="wrap empty"><h1>没有找到这个页面</h1><p><a href="${href('/')}" data-link>回到首页</a></p></div>`;
+  main.innerHTML = `<div class="wrap app" style="max-width:520px"><div class="card empty"><h1 style="color:var(--px-k);text-shadow:none;font-size:28px">没有找到这个页面</h1><p class="muted" style="margin:12px 0 20px">链接可能不完整，或者页面已经移走。</p><a class="btn primary" href="${href('/')}" data-link>回到首页</a></div></div>`;
 }
 export function errorBlock(e) {
   return `<div class="wrap app"><div class="notice error" role="alert"><b>${esc(e.message || '出了点问题')}</b>${e.requestId ? `<div class="muted">编号 ${esc(e.requestId)}</div>` : ''}</div>
