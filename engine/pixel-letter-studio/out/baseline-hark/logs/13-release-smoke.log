@@ -1,0 +1,7 @@
+$ node tests/e2e/release-smoke.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/letter-for-xiaoman-game.zip
+
+unzipped letter-for-xiaoman-game.zip → /tmp/release-AQji1g/letter-for-xiaoman (README-RUN.txt, app, assets, assets-manifest.json, data, index.html, licenses)
+PASS  unzipped release served at "/": title → new journey → walked 38px; errors=0 bad=0 
+PASS  unzipped release served at "/static/releases/letter/": title → new journey → walked 38px; errors=0 bad=0 
+
+exit 0

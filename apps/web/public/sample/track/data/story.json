@@ -1,0 +1,238 @@
+{
+ "schemaVersion": 2,
+ "id": "gift-sampletrack",
+ "title": "给{recipient}的一段回忆",
+ "subtitle": "我记忆里的可爱的你",
+ "language": "zh-CN",
+ "player": "recipient",
+ "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板（操场 · 最后一小段）",
+ "start": {
+  "scene": "s03_track",
+  "spawn": "from_gate"
+ },
+ "characters": [
+  {
+   "id": "recipient",
+   "name": "小夏",
+   "role": "player",
+   "look": {
+    "skin": "#f6d7c3",
+    "hair": "#3e2f2f",
+    "hairStyle": "bob",
+    "top": "#f4d58d",
+    "bottom": "#7c8db0",
+    "glasses": true,
+    "shoes": "#6a5048"
+   }
+  },
+  {
+   "id": "sender",
+   "name": "林一",
+   "role": "companion",
+   "look": {
+    "skin": "#f3d2bc",
+    "hair": "#2f2b33",
+    "hairStyle": "short",
+    "top": "#5b6f94",
+    "bottom": "#d9c7a6",
+    "shoes": "#5a4a48",
+    "accent": "#f0c070"
+   }
+  }
+ ],
+ "chapters": [
+  {
+   "id": "c1",
+   "period": "去年秋天",
+   "title": "跑道边的灯",
+   "goal": "跑道边有人在等你，走过去说句话。"
+  },
+  {
+   "id": "c2",
+   "period": "操场",
+   "title": "慢一点的散步",
+   "goal": "走到东边的终点线，再读长椅上的信。"
+  }
+ ],
+ "items": [
+  {
+   "id": "note",
+   "name": "便条",
+   "icon": "note",
+   "desc": "{sender}在跑道边递过来的便条。"
+  }
+ ],
+ "album": {
+  "slots": 1,
+  "images": [
+   {
+    "id": "memory_01",
+    "theme": "track",
+    "title": "慢一点的散步（布景插图）",
+    "caption": "布景插图，不是真实照片。你每次都放慢脚步，陪我走完操场最后一圈。"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "s03_track",
+   "name": "操场 · 最后一圈",
+   "layout": "track",
+   "music": "theme",
+   "exits": [],
+   "interactables": [
+    {
+     "id": "sender_track",
+     "kind": "npc",
+     "character": "sender",
+     "anchor": "companion",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "sender",
+       "text": "灯还亮着，再走一小段吧。终点线那边有封信。"
+      }
+     ]
+    },
+    {
+     "id": "finish_line",
+     "kind": "object",
+     "anchor": "finish_line",
+     "sprite": "finish_tape",
+     "label": "走完",
+     "before": [
+      {
+       "speaker": "recipient",
+       "text": "先过去说句话，再一起走完这段。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "终点线就在脚边。"
+      }
+     ]
+    },
+    {
+     "id": "track_letter",
+     "kind": "object",
+     "anchor": "track_letter",
+     "sprite": "letter_table",
+     "label": "读信",
+     "before": [
+      {
+       "speaker": "recipient",
+       "text": "信要最后读——先走完这一小段。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "recipient",
+       "text": "信压在桌角，折得很整齐。"
+      }
+     ],
+     "action": "ending"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "s01",
+   "chapter": "c1",
+   "scene": "s03_track",
+   "title": "走过去，和{sender}说句话",
+   "hint": "沿着跑道往北走，{sender}靠在栏杆边。",
+   "trigger": {
+    "type": "interact",
+    "target": "sender_track"
+   },
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "跑道边的灯亮着，{sender}靠在栏杆上等你。"
+    },
+    {
+     "speaker": "sender",
+     "text": "你每次都放慢脚步，陪我走完操场最后一圈。"
+    }
+   ],
+   "reward": [
+    "note"
+   ]
+  },
+  {
+   "id": "s02",
+   "chapter": "c2",
+   "scene": "s03_track",
+   "title": "走完最后一小段",
+   "hint": "终点线在东边的直道上，那面小旗就是。",
+   "trigger": {
+    "type": "interact",
+    "target": "finish_line"
+   },
+   "requires": [
+    "s01"
+   ],
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "两个人沿着最外道，走完最后这一小段。"
+    },
+    {
+     "speaker": "recipient",
+     "text": "脚步声慢慢叠在了一起，谁也没有先停下来。"
+    },
+    {
+     "speaker": "recipient",
+     "text": "便条角落写着：去年秋天"
+    }
+   ],
+   "reward": [
+    "memory_01"
+   ]
+  },
+  {
+   "id": "s03",
+   "chapter": "c2",
+   "scene": "s03_track",
+   "title": "读完最后一封信",
+   "hint": "信在跑道外侧的长椅旁边。",
+   "trigger": {
+    "type": "interact",
+    "target": "track_letter"
+   },
+   "requires": [
+    "s02"
+   ],
+   "lines": [
+    {
+     "speaker": "recipient",
+     "text": "长椅旁的桌上放着一封信，信封上写着：给{recipient}。"
+    }
+   ]
+  }
+ ],
+ "minigames": {},
+ "ending": {
+  "letterTo": "recipient",
+  "letterFrom": "sender",
+  "letter": "{recipient}：\n\n谢谢你总愿意慢一点，等我一起。\n\n{sender}",
+  "scenes": [
+   {
+    "bg": "bg_dusk",
+    "layers": [
+     "a_stand",
+     "b_wave"
+    ],
+    "caption": "晚风、灯串，还有说不完的话。"
+   }
+  ],
+  "finale": "给{recipient}，来自{sender}。",
+  "afterEnding": [
+   "album",
+   "title",
+   "restart"
+  ]
+ }
+}

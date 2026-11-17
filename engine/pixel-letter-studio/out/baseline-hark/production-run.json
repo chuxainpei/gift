@@ -1,0 +1,116 @@
+{
+  "story": "stories/xiaoman.json",
+  "out": "out/baseline-hark",
+  "startedAt": "2026-11-04T17:03:55.332Z",
+  "node": "v22.23.3",
+  "stages": [
+    {
+      "name": "validate",
+      "command": "node tools/validate.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json",
+      "exitCode": 0,
+      "ms": 479,
+      "log": "logs/01-validate.log"
+    },
+    {
+      "name": "validator-selftest",
+      "command": "node tests/validator-selftest.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/selftest-fixtures",
+      "exitCode": 0,
+      "ms": 876,
+      "log": "logs/02-validator-selftest.log"
+    },
+    {
+      "name": "assets",
+      "command": "python3 tools/make_assets.py --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/stage",
+      "exitCode": 0,
+      "ms": 6795,
+      "log": "logs/03-assets.log"
+    },
+    {
+      "name": "font",
+      "command": "python3 tools/make_font.py --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/stage/assets/fonts/game.woff2",
+      "exitCode": 0,
+      "ms": 765,
+      "log": "logs/04-font.log"
+    },
+    {
+      "name": "assemble",
+      "command": "internal (tools/produce.mjs)",
+      "exitCode": 0,
+      "ms": 151,
+      "log": "logs/05-assemble.log"
+    },
+    {
+      "name": "typecheck",
+      "command": "/workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/node_modules/.bin/tsc --noEmit -p tsconfig.json",
+      "exitCode": 0,
+      "ms": 2901,
+      "log": "logs/06-typecheck.log"
+    },
+    {
+      "name": "build",
+      "command": "/workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/node_modules/.bin/vite build -c game/vite.config.ts --logLevel info",
+      "exitCode": 0,
+      "ms": 7996,
+      "log": "logs/07-build.log"
+    },
+    {
+      "name": "check-dist",
+      "command": "node tools/check-dist.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json",
+      "exitCode": 0,
+      "ms": 4066,
+      "log": "logs/08-check-dist.log"
+    },
+    {
+      "name": "e2e-desktop",
+      "command": "node tests/e2e/playthrough.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/evidence/desktop --mode desktop",
+      "exitCode": 0,
+      "ms": 127811,
+      "log": "logs/09-e2e-desktop.log"
+    },
+    {
+      "name": "e2e-mobile",
+      "command": "node tests/e2e/playthrough.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/evidence/mobile --mode mobile",
+      "exitCode": 0,
+      "ms": 110769,
+      "log": "logs/10-e2e-mobile.log"
+    },
+    {
+      "name": "e2e-resume",
+      "command": "node tests/e2e/playthrough.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/evidence/resume --mode resume",
+      "exitCode": 0,
+      "ms": 56986,
+      "log": "logs/11-e2e-resume.log"
+    },
+    {
+      "name": "zip",
+      "command": "python3 tools/zipdir.py /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/letter-for-xiaoman-game.zip letter-for-xiaoman",
+      "exitCode": 0,
+      "ms": 375,
+      "log": "logs/12-zip.log"
+    },
+    {
+      "name": "release-smoke",
+      "command": "node tests/e2e/release-smoke.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/letter-for-xiaoman-game.zip",
+      "exitCode": 0,
+      "ms": 7431,
+      "log": "logs/13-release-smoke.log"
+    }
+  ],
+  "meta": {
+    "storyId": "letter-for-xiaoman",
+    "title": "给小满的一封像素来信",
+    "inputHash": "af83d870ab51327c18663e11e3abe6e7909af5f2750a7a66cba34f7fe637f8a7",
+    "templateHash": "341c7ff6f8c6d72b13765d8b8084036aef844946ac2d2a7ded1a6712f4fd69d8",
+    "assetsHash": "a94dd0190da17e8adee897b53a224a5a440fe70472a93abc289d39b44ef1d373",
+    "artifactId": "d299dff230c8582c",
+    "builtAt": "2026-11-04T17:04:04.363Z"
+  },
+  "outputs": {
+    "dist": "out/baseline-hark/dist",
+    "zip": "out/baseline-hark/letter-for-xiaoman-game.zip",
+    "zipSha256": "fc1570c8d9c0877e1ced59aed2d322dbc66a52d13b6ed4b6b445ff640bd05906",
+    "evidence": "out/baseline-hark/evidence"
+  },
+  "finishedAt": "2026-11-04T17:09:22.761Z",
+  "exitCode": 0
+}

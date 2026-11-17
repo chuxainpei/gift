@@ -1,0 +1,376 @@
+openapi: 3.0.3
+info:
+  title: 我记忆里的可爱的你 · shared gift API
+  version: gift-contract/1.1.0
+  description: |
+    Implemented by Hark (web + API + worker). Consumed by the web app and, later, the WorkBuddy mini-program.
+    1.1.0 (2026-11-05, additive only): manual QR-transfer orders, paid-gift address slugs, new paymentStatus values and error codes.
+    Base URL: `https://pkusi.com/gift/api/v1` (production) · `http://127.0.0.1:8790/gift/api/v1` (dev).
+    Envelope: success `{data, requestId, contractVersion}`; error `{error:{code,message,retryable,fieldErrors?,details?}, requestId, contractVersion}`.
+    Auth (web): HttpOnly cookie `gs_sid` (author session, Path=/gift/, Secure in production) + header `X-CSRF-Token` on writes
+    (token from GET /session). Recipient access: HttpOnly cookie `gr_<giftId>` issued by POST /gifts/{id}/unlock.
+    WeChat sessions (`/sessions/wechat`) and cross-channel linking (`/sessions/link`) are defined but answer CAPABILITY_UNAVAILABLE until
+    an AppID/AppSecret is configured.
+    Payments (1.1.0): there is NO payment API. Buyer gets a server quote, creates an order with a 6-char reference code, transfers the exact
+    amount to a static WeChat Pay / Alipay collection QR with the reference in the note, then POST /orders/{id}/claim (PENDING_REVIEW).
+    Only an operator with ADMIN_TOKEN can confirm (POST /ops/orders/{id}/confirm → PAID). Clients must never treat their own "success" as paid;
+    poll GET /orders/{id}. capabilities.paymentEnabled is true only when a price, a QR image and an admin token exist on the server.
+    Paid-gift addresses: https://pkusi.com/gift/s/{slug}/ always; https://{slug}.gift.pkusi.com/ only when capabilities.subdomainsEnabled.
+    Writes on drafts need `If-Match: <revision>`; creating trials / retries / shares / revisions /
+    restores / deletes needs `Idempotency-Key` (8–128 chars).
+servers:
+  - url: http://127.0.0.1:8790/gift/api/v1
+  - url: https://pkusi.com/gift/api/v1
+components:
+  securitySchemes:
+    authorCookie: { type: apiKey, in: cookie, name: gs_sid }
+    csrf: { type: apiKey, in: header, name: X-CSRF-Token }
+    recipientCookie: { type: apiKey, in: cookie, name: gr_GIFTID }
+    admin: { type: http, scheme: bearer }
+  parameters:
+    IfMatch: { name: If-Match, in: header, required: true, schema: { type: string }, description: current draft revision }
+    IdemKey: { name: Idempotency-Key, in: header, required: true, schema: { type: string, minLength: 8, maxLength: 128 } }
+    id: { name: id, in: path, required: true, schema: { type: string } }
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message, retryable]
+          properties:
+            code: { type: string, enum: [AUTH_REQUIRED, FORBIDDEN, NOT_FOUND, REVISION_CONFLICT, IDEMPOTENCY_CONFLICT, VALIDATION_FAILED, UPLOAD_REJECTED, QUOTA_EXCEEDED, RATE_LIMITED, QUOTE_EXPIRED, PAYMENT_PENDING, CAPABILITY_UNAVAILABLE, JOB_FAILED, GIFT_NOT_OPEN, GIFT_EXPIRED, GIFT_DISABLED, INTERNAL_ERROR, CSRF_FAILED, PAYLOAD_TOO_LARGE, CONFIRMATION_REQUIRED, PASSWORD_INVALID, CODE_INVALID, ORDER_EXPIRED, ORDER_STATE_CONFLICT, SLUG_INVALID, SLUG_TAKEN] }
+            message: { type: string, description: user-facing Chinese message; never a stack trace }
+            retryable: { type: boolean }
+            fieldErrors: { type: array, items: { type: object, properties: { field: { type: string }, message: { type: string } } } }
+            details: { type: object }
+        requestId: { type: string }
+        contractVersion: { type: string, example: gift-contract/1.0.0 }
+    Names: { type: object, properties: { sender: { type: string, maxLength: 20 }, recipient: { type: string, maxLength: 20 } } }
+    Answer:
+      type: object
+      required: [questionId, value, state]
+      properties:
+        questionId: { type: string, pattern: '^Q\d\d$' }
+        state: { type: string, enum: [answered, skipped, default] }
+        value:
+          description: option id ("q01.birthday"), array of option ids (multi, ≤3 except Q29), {optionId:"write_own",text,sceneCategory}, or "not_sure"/"later" when skipped
+        sourceTextId: { type: string }
+    MemoryCard:
+      type: object
+      required: [id, originalText, source, sceneCategory, confirmed, order]
+      properties:
+        id: { type: string, pattern: '^mem_[a-z0-9]{4,32}$' }
+        title: { type: string, maxLength: 40 }
+        originalText: { type: string, maxLength: 500 }
+        source: { type: object, properties: { kind: { type: string, enum: [manual, question, text, photo_caption] }, referenceId: { type: string, nullable: true }, paragraphIndex: { type: integer, nullable: true } } }
+        sceneCategory: { type: string, enum: [library, campus, park, home, street, cafe, online, other] }
+        confirmed: { type: boolean }
+        order: { type: integer }
+        timeText: { type: string, maxLength: 40 }
+        placeLabel: { type: string, maxLength: 40 }
+        actorIds: { type: array, items: { type: string } }
+        photoAssetId: { type: string, nullable: true }
+        objectLabel: { type: string, maxLength: 12 }
+        interaction: { type: string, enum: [find_object, read] }
+    CharacterChoice:
+      type: object
+      properties:
+        id: { type: string }
+        role: { type: string, enum: [recipient, sender, npc] }
+        mode: { type: string, enum: [template, photo], description: photo is refused while photoCharactersEnabled=false }
+        templateId: { type: string, description: id from catalog.characterTemplates }
+        referenceAssetId: { type: string, nullable: true }
+    SourceText:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        text: { type: string, maxLength: 8000 }
+        uses: { type: array, items: { type: string, enum: [memory, opening, ending, unused] }, description: write-only; one entry per paragraph index }
+        paragraphs: { type: array, readOnly: true, items: { type: object, properties: { index: { type: integer }, text: { type: string }, dateText: { type: string, nullable: true }, use: { type: string } } } }
+    Draft:
+      type: object
+      required: [id, revision, ownerId, contractVersion, plan, names, captureMode, answers, memories, assetIds, route, letters, status]
+      properties:
+        id: { type: string }
+        revision: { type: integer }
+        ownerId: { type: string }
+        contractVersion: { type: string }
+        plan: { type: string, enum: [free, full] }
+        names: { $ref: '#/components/schemas/Names' }
+        captureMode: { type: string, enum: [questions, photo, text, mixed] }
+        answers: { type: array, items: { $ref: '#/components/schemas/Answer' } }
+        memories: { type: array, maxItems: 12, items: { $ref: '#/components/schemas/MemoryCard' } }
+        characters: { type: array, items: { $ref: '#/components/schemas/CharacterChoice' } }
+        assetIds: { type: array, items: { type: string } }
+        assets: { type: array, readOnly: true, items: { $ref: '#/components/schemas/Asset' } }
+        sourceTexts: { type: array, items: { $ref: '#/components/schemas/SourceText' } }
+        conflicts: { type: array, items: { type: object, properties: { field: { type: string }, options: { type: array, items: { type: object } }, resolved: { type: boolean }, chosen: { type: string, nullable: true } } } }
+        route: { type: object, properties: { routeId: { type: string, enum: [free_short, campus, daily] }, catalogVersion: { type: string }, reasonCodes: { type: array, items: { type: string } }, confirmed: { type: boolean } } }
+        letters: { type: object, properties: { opening: { type: string, maxLength: 3000 }, ending: { type: string, maxLength: 3000 } } }
+        endingFrame: { type: string, readOnly: true, description: labelled system ending used when letters.ending is empty }
+        status: { type: string, enum: [DRAFT] }
+        updatedAt: { type: string, format: date-time }
+    Asset:
+      type: object
+      required: [id, purpose, mime, bytes, state]
+      properties:
+        id: { type: string }
+        draftId: { type: string }
+        purpose: { type: string, enum: [character_reference, memory_photo, place_reference] }
+        mime: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        bytes: { type: integer, maximum: 10485760 }
+        state: { type: string, enum: [uploading, processing, ready, rejected] }
+        crop: { type: object, description: normalised 0–1 after EXIF orientation, properties: { x: { type: number }, y: { type: number }, w: { type: number }, h: { type: number } } }
+        caption: { type: string, maxLength: 200 }
+        width: { type: integer }
+        height: { type: integer }
+        previewUrl: { type: string, nullable: true, description: owner-only processed image }
+    Quote:
+      type: object
+      required: [id, giftId, productId, currency, amountMinor, lineItems, expiresAt]
+      properties:
+        id: { type: string }
+        giftId: { type: string }
+        draftId: { type: string }
+        versionId: { type: string }
+        productId: { type: string, enum: [paid_gift] }
+        productVersion: { type: string }
+        currency: { type: string, enum: [CNY] }
+        amountMinor: { type: integer, description: fen; computed by the server (PRICE_PAID_GIFT_FEN), never from the client }
+        amountText: { type: string, example: '¥39.00' }
+        lineItems: { type: array, items: { type: object, properties: { label: { type: string }, amountMinor: { type: integer } } } }
+        includes: { type: array, items: { type: string } }
+        excludes: { type: array, items: { type: string }, description: 'what is NOT built and not sold (four-scene route, photo characters, …)' }
+        expiresAt: { type: string, format: date-time, description: 'QUOTE_TTL_SEC (default 15 min)' }
+        expired: { type: boolean }
+        orderId: { type: string, nullable: true }
+        manualReview: { type: boolean, enum: [true] }
+    Order:
+      type: object
+      required: [id, reference, amountMinor, currency, paymentStatus, refundStatus, payExpiresAt]
+      properties:
+        id: { type: string }
+        quoteId: { type: string }
+        giftId: { type: string }
+        productId: { type: string }
+        reference: { type: string, pattern: '^[A-HJ-NP-Z2-9]{6}$', description: write this in the transfer note }
+        amountMinor: { type: integer }
+        amountText: { type: string }
+        currency: { type: string, enum: [CNY] }
+        channel: { type: string, enum: [manual_qr] }
+        paymentStatus: { type: string, enum: [UNPAID, PENDING_REVIEW, PAID, REJECTED, EXPIRED, CANCELED], description: 'UNPAID →claim→ PENDING_REVIEW →admin→ PAID|REJECTED; UNPAID →ORDER_UNPAID_TTL_SEC→ EXPIRED; PENDING_REVIEW →ORDER_REVIEW_TTL_SEC→ EXPIRED (admin can still confirm); UNPAID →cancel→ CANCELED' }
+        refundStatus: { type: string, enum: [NONE, REFUND_PENDING, REFUNDED, REFUND_REJECTED], description: REFUNDED is recorded by the operator after returning the money manually; the system moves no money }
+        claimedChannel: { type: string, nullable: true, enum: [wechat, alipay] }
+        claimedAt: { type: string, format: date-time, nullable: true }
+        paidAt: { type: string, format: date-time, nullable: true }
+        payExpiresAt: { type: string, format: date-time }
+        reviewExpiresAt: { type: string, format: date-time, nullable: true }
+        reviewNote: { type: string, nullable: true, description: shown to the buyer when REJECTED }
+        notice: { type: string, description: 'manual confirmation may take time (Chinese, user-facing)' }
+        channels: { type: array, description: only while UNPAID / PENDING_REVIEW, items: { type: object, properties: { channel: { type: string, enum: [wechat, alipay] }, label: { type: string }, qrUrl: { type: string } } } }
+        instructions: { type: array, items: { type: string } }
+        can: { type: object, properties: { claim: { type: boolean }, cancel: { type: boolean }, refundRequest: { type: boolean } } }
+    Job:
+      type: object
+      required: [id, giftId, snapshotId, state, stage, attempt, updatedAt]
+      properties:
+        id: { type: string }
+        giftId: { type: string }
+        snapshotId: { type: string }
+        versionId: { type: string }
+        kind: { type: string, enum: [trial, revision] }
+        state: { type: string, enum: [QUEUED, GENERATING, ASSEMBLING, NEEDS_INPUT, VERIFYING, READY, FAILED] }
+        stage: { type: string, enum: [compile, validate, assets, font, assemble, verify, done] }
+        attempt: { type: integer }
+        errorCode: { type: string, nullable: true }
+        errorMessage: { type: string, nullable: true }
+        retryable: { type: boolean, nullable: true }
+        needsInputFields: { type: array, items: { type: string } }
+        percent: { type: integer, nullable: true, description: always null (no fake progress) }
+        stages: { type: array, items: { type: object, properties: { name: { type: string }, state: { type: string, enum: [running, done] }, ms: { type: integer }, reused: { type: boolean } } } }
+        costs: { type: object, properties: { aiCalls: { type: integer }, amountMinor: { type: integer } } }
+    GiftVersion:
+      type: object
+      properties: { id: { type: string }, seq: { type: integer }, kind: { type: string, enum: [initial, text_revision] }, state: { type: string, enum: [building, verified, current, archived] }, templateVersion: { type: string }, storySchemaVersion: { type: integer }, artifactId: { type: string }, assetManifestHash: { type: string } }
+    Gift:
+      type: object
+      required: [id, plan, currentVersionId, accessState, shareState, expiresAt]
+      properties:
+        id: { type: string }
+        draftId: { type: string }
+        plan: { type: string, enum: [free, full] }
+        currentVersionId: { type: string, nullable: true }
+        accessState: { type: string, enum: [active, expired, disabled, deleted] }
+        shareState: { type: string, enum: [private, enabled] }
+        disabledReason: { type: string, nullable: true, enum: [owner, replaced, null] }
+        expiresAt: { type: string, format: date-time, nullable: true }
+        hasPassword: { type: boolean }
+        versions: { type: array, items: { $ref: '#/components/schemas/GiftVersion' } }
+        job: { $ref: '#/components/schemas/Job' }
+        playUrl: { type: string, description: 'author/recipient web player: /gift/g/{id}/play/' }
+        shareUrl: { type: string }
+        can: { type: object }
+    Catalog:
+      type: object
+      properties:
+        catalog: { type: object, description: 'routes[], characterTemplates[], products[] (catalog.json)' }
+        capabilities:
+          type: object
+          properties:
+            trialEnabled: { type: boolean }
+            photoCharactersEnabled: { type: boolean }
+            paymentEnabled: { type: boolean }
+            webViewEnabled: { type: boolean }
+            miniGameEnabled: { type: boolean }
+            sharingEnabled: { type: boolean }
+            accountBindingEnabled: { type: boolean }
+            accountBindingMode: { type: string, enum: [dev, smtp, disabled] }
+            downloadsEnabled: { type: boolean }
+            textFileImportEnabled: { type: boolean }
+            subdomainsEnabled: { type: boolean }
+            availableRouteIds: { type: array, items: { type: string } }
+            dataMode: { type: string, enum: [live, fixture] }
+        questionBank: { type: object, description: question-bank.json (30 questions, stable option ids) }
+        caps: { type: object }
+security: [{ authorCookie: [], csrf: [] }]
+paths:
+  /health:
+    get: { security: [], summary: liveness + worker/python/db readiness, responses: { '200': { description: ok } } }
+  /catalog:
+    get: { security: [], summary: products, routes, character templates, question bank, capabilities, responses: { '200': { description: ok, content: { application/json: { schema: { $ref: '#/components/schemas/Catalog' } } } } } }
+  /session:
+    get: { security: [], summary: current author session (+ csrfToken), responses: { '200': { description: ok } } }
+  /sessions/anonymous:
+    post: { security: [], summary: create an anonymous author session (cookie), responses: { '201': { description: created }, '200': { description: existing session reused } } }
+  /sessions/wechat:
+    post: { security: [], summary: 'code2Session (NOT CONFIGURED → 403 CAPABILITY_UNAVAILABLE)', responses: { '403': { description: unavailable } } }
+  /sessions/link:
+    post: { summary: 'merge a WeChat session into a web account (NOT CONFIGURED)', responses: { '403': { description: unavailable } } }
+  /auth/email/start:
+    post:
+      summary: send a 6-digit one-time code (dev mode returns devCode on the page; production needs MAILER=smtp)
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }
+      responses: { '202': { description: sent }, '403': { description: CAPABILITY_UNAVAILABLE (no mail provider) }, '429': { description: 1/min per email, 10/h per IP } }
+  /auth/email/verify:
+    post: { summary: verify code → bind the anonymous actor to the email account (merges if the account exists), responses: { '200': { description: bound }, '422': { description: CODE_INVALID } } }
+  /auth/logout:
+    post: { summary: end the author session, responses: { '200': { description: ok } } }
+  /drafts:
+    post: { summary: create a draft (revision 1), requestBody: { content: { application/json: { schema: { type: object, properties: { plan: { type: string, enum: [free, full] }, captureMode: { type: string } } } } } }, responses: { '201': { description: Draft } } }
+    get: { summary: my drafts, responses: { '200': { description: list } } }
+  /drafts/{id}:
+    parameters: [{ $ref: '#/components/parameters/id' }]
+    get: { summary: my draft, responses: { '200': { description: Draft, content: { application/json: { schema: { $ref: '#/components/schemas/Draft' } } } }, '404': { description: not mine / missing } } }
+    patch:
+      summary: edit allowed fields (names, captureMode, answers, memories, characters, route, letters, sourceTexts, conflicts, title)
+      parameters: [{ $ref: '#/components/parameters/IfMatch' }]
+      responses: { '200': { description: new revision }, '409': { description: 'REVISION_CONFLICT with details.current (compare, never overwritten)' }, '422': { description: VALIDATION_FAILED with fieldErrors } }
+    delete: { summary: delete draft, responses: { '200': { description: deleted } } }
+  /drafts/{id}/validate:
+    post: { summary: 'readiness: missingFields, conflicts, warnings, routeSuggestions (never edits text)', responses: { '200': { description: ok } } }
+  /drafts/{id}/confirm:
+    post: { summary: immutable snapshot bound to the current revision, requestBody: { content: { application/json: { schema: { type: object, required: [revision, confirmedMemoryIds, exclusionAcknowledged], properties: { revision: { type: integer }, confirmedMemoryIds: { type: array, items: { type: string } }, confirmedCharacterIds: { type: array, items: { type: string } }, exclusionAcknowledged: { type: boolean } } } } } }, responses: { '201': { description: '{snapshotId}' }, '409': { description: stale revision }, '422': { description: not ready } } }
+  /drafts/{id}/upgrade:
+    post: { summary: copy into a full-gift draft (original free gift unchanged); no quote/payment, responses: { '201': { description: Draft } } }
+  /assets/uploads:
+    post: { summary: start upload (purpose first; jpeg/png/webp ≤10 MB; HEIC refused), responses: { '201': { description: '{assetId, uploadTarget:{method:PUT,url,headers}, expiresAt}' }, '422': { description: UPLOAD_REJECTED } } }
+  /assets/{id}/content:
+    put: { summary: raw image bytes (same session), responses: { '200': { description: '{received, sha256}' } } }
+  /assets/{id}/complete:
+    post: { summary: 'verify checksum + magic bytes + pixels, EXIF orientation applied, metadata stripped, long edge ≤1600', responses: { '200': { description: Asset }, '422': { description: rejected } } }
+  /assets/{id}:
+    patch: { summary: change crop / caption (purpose is immutable), responses: { '200': { description: Asset } } }
+    delete: { summary: delete unused asset (refused while referenced by a card), responses: { '200': { description: deleted } } }
+  /assets/{id}/preview:
+    get: { summary: owner-only processed image, responses: { '200': { description: image } } }
+  /trials:
+    post:
+      summary: create the free production job (no photo AI). 2/day per owner (Asia/Shanghai), one job at a time, one active free gift (replacement needs confirmReplace=true; the old gift is disabled only when the new one is READY)
+      parameters: [{ $ref: '#/components/parameters/IdemKey' }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [snapshotId], properties: { snapshotId: { type: string }, confirmReplace: { type: boolean } } } } } }
+      responses: { '202': { description: '{jobId, giftId, versionId, state, replacesGiftId, quota}' }, '409': { description: 'CONFIRMATION_REQUIRED (active job / needsReplaceConfirmation) · REVISION_CONFLICT · IDEMPOTENCY_CONFLICT' }, '429': { description: QUOTA_EXCEEDED + Retry-After } }
+  /quota:
+    get: { summary: today's free usage, responses: { '200': { description: ok } } }
+  /jobs/{id}:
+    get: { summary: job state (poll every 3 s in foreground; stop in background; backoff on errors), responses: { '200': { description: Job, content: { application/json: { schema: { $ref: '#/components/schemas/Job' } } } } } }
+  /jobs/{id}/retry:
+    post: { summary: retry a FAILED retryable job (same job, attempt+1, quota not consumed again), parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '202': { description: Job }, '409': { description: not retryable } } }
+  /jobs/{id}/inputs:
+    post: { summary: 'NEEDS_INPUT → new confirmed snapshot of the same draft, continue the same job', responses: { '202': { description: Job } } }
+  /gifts:
+    get: { summary: my gifts (≤30), responses: { '200': { description: '{items, nextCursor}' } } }
+  /gifts/{id}:
+    get: { summary: author view, responses: { '200': { description: Gift, content: { application/json: { schema: { $ref: '#/components/schemas/Gift' } } } } } }
+    delete: { summary: 'delete (body {confirm:"DELETE"}) — files + access removed immediately', parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '200': { description: deleted } } }
+  /gifts/{id}/versions:
+    get: { summary: versions, responses: { '200': { description: 'GiftVersion[]' } } }
+  /gifts/{id}/share:
+    post: { summary: enable/disable protected sharing (account required; password 4–32 chars, never in URLs), parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '200': { description: Gift }, '401': { description: 'AUTH_REQUIRED (details.needsAccount)' } } }
+  /gifts/{id}/password:
+    post: { summary: change password → accessRevision+1, all recipient sessions revoked, responses: { '200': { description: Gift } } }
+  /gifts/{id}/disable:
+    post: { summary: 'disable {disabled:true} / re-enable {disabled:false}', responses: { '200': { description: Gift } } }
+  /gifts/{id}/revisions:
+    post: { summary: 'text revision (kind=text) → new version; old current until the new one is verified; kind=character → CAPABILITY_UNAVAILABLE', parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '202': { description: '{jobId, versionId}' } } }
+  /gifts/{id}/restore:
+    post: { summary: atomically make a verified version current, parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '200': { description: Gift } } }
+  /gifts/{id}/download:
+    get: { summary: author-only ZIP of a version (static site; needs a local HTTP server), parameters: [{ name: versionId, in: query, schema: { type: string } }], responses: { '200': { description: application/zip } } }
+  /gifts/{id}/cover:
+    get: { security: [], summary: 'neutral cover; state ∈ locked|unlocked|not_open|disabled|expired|not_found; no names, prices or photos', responses: { '200': { description: ok } } }
+  /gifts/{id}/unlock:
+    post: { security: [], summary: 'password → recipient session cookie gr_{id} (8 tries / 10 min / IP, 60 / h / gift)', responses: { '200': { description: '{unlocked, playUrl}' }, '403': { description: 'PASSWORD_INVALID · GIFT_NOT_OPEN · GIFT_DISABLED' }, '410': { description: GIFT_EXPIRED }, '429': { description: RATE_LIMITED } } }
+  /gifts/{id}/manifest:
+    get: { security: [{ recipientCookie: [] }, { authorCookie: [] }], summary: 'story, world and resource list of the authorised version (for native players)', responses: { '200': { description: ok }, '404': { description: no access (not disclosed) } } }
+  /gifts/{id}/resources/{rid}:
+    get: { security: [{ recipientCookie: [] }, { authorCookie: [] }], summary: 'one private resource; access checked on every request; Cache-Control private, no-store', responses: { '200': { description: file } } }
+  /quotes:
+    post: { summary: 'body {giftId, productId:"paid_gift"}; bound account required; gift must be READY, active, not yet paid. 403 CAPABILITY_UNAVAILABLE while capabilities.paymentEnabled=false or for full_gift', responses: { '201': { description: Quote, content: { application/json: { schema: { $ref: '#/components/schemas/Quote' } } } }, '401': { description: 'AUTH_REQUIRED (details.needsAccount)' }, '403': { description: CAPABILITY_UNAVAILABLE }, '409': { description: ORDER_STATE_CONFLICT (already paid) } } }
+  /quotes/{id}:
+    get: { summary: own quote (+paymentEnabled), responses: { '200': { description: Quote } } }
+  /orders:
+    post: { summary: 'body {quoteId}; one order per quote; one open order per gift', parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '201': { description: Order (UNPAID) }, '200': { description: existing order for this quote }, '409': { description: 'QUOTE_EXPIRED · PAYMENT_PENDING (details.orderId) · ORDER_STATE_CONFLICT' } } }
+    get: { summary: my orders, responses: { '200': { description: '{items: Order[]}' } } }
+  /orders/{id}:
+    get: { summary: 'own order; poll this — never trust a client-side "success"', responses: { '200': { description: Order, content: { application/json: { schema: { $ref: '#/components/schemas/Order' } } } } } }
+  /orders/{id}/qr/{channel}:
+    get: { summary: 'collection QR image (owner only, while UNPAID / PENDING_REVIEW); Cache-Control private, no-store', responses: { '200': { description: image/png or image/jpeg }, '404': { description: not available } } }
+  /orders/{id}/claim:
+    post: { summary: '「我已付款」 body {channel: wechat|alipay} → PENDING_REVIEW (idempotent). Does NOT mark paid.', responses: { '200': { description: Order }, '409': { description: 'ORDER_EXPIRED · ORDER_STATE_CONFLICT' } } }
+  /orders/{id}/cancel:
+    post: { summary: buyer cancels an UNPAID order, responses: { '200': { description: Order }, '409': { description: ORDER_STATE_CONFLICT (already claimed) } } }
+  /orders/{id}/refund-request:
+    post: { summary: 'PAID → refundStatus REFUND_PENDING; an operator returns the money manually and records it', parameters: [{ $ref: '#/components/parameters/IdemKey' }], responses: { '200': { description: Order } } }
+  /payments/{channel}/notify:
+    post: { security: [], summary: 'NOT ENABLED: no merchant API / signed callback exists; always 403 and never changes an order', responses: { '403': { description: CAPABILITY_UNAVAILABLE } } }
+  /slugs/check:
+    get: { summary: 'live availability hint', parameters: [{ name: slug, in: query, required: true, schema: { type: string } }, { name: giftId, in: query, schema: { type: string } }], responses: { '200': { description: '{slug, valid, available, reason, message}' } } }
+  /gifts/{id}/slug:
+    put: { summary: 'paid gifts only; body {slug}; 3–30 [a-z0-9-], no leading/trailing/double hyphen, reserved words + minimal blocklist; one slug per gift (replacing releases the old one)', responses: { '200': { description: 'Gift (slug, addresses.alias, addresses.subdomain|null)' }, '403': { description: CAPABILITY_UNAVAILABLE (not paid) }, '409': { description: SLUG_TAKEN }, '422': { description: SLUG_INVALID } } }
+    delete: { summary: release the slug (also released on gift delete and on refund), responses: { '200': { description: Gift } } }
+  /events/batch:
+    post: { security: [], summary: 'allowed events/fields only; no original text, names, URLs, passwords; server-only events dropped', responses: { '202': { description: '{accepted, dropped}' } } }
+  /ops/jobs:
+    get: { security: [{ admin: [] }], summary: jobs with failed stage / attempts / costs (no private text), responses: { '200': { description: ok } } }
+  /ops/jobs/{id}/retry:
+    post: { security: [{ admin: [] }], summary: retry a FAILED retryable job, responses: { '202': { description: Job } } }
+  /ops/metrics:
+    get: { security: [{ admin: [] }], summary: effective plays (shared/05 §3) excluding internal test traffic, responses: { '200': { description: ok } } }
+  /ops/orders:
+    get: { security: [{ admin: [] }], summary: 'orders for manual review (status=PENDING_REVIEW[,…] or reference=ABC123); reference, amount, times, masked buyer email, audit log', responses: { '200': { description: '{items: Order[], payment, price}' } } }
+  /ops/orders/{id}/confirm:
+    post: { security: [{ admin: [] }], summary: 'the ONLY way to PAID ({id} = order id or reference); allowed from UNPAID/PENDING_REVIEW/EXPIRED/REJECTED/CANCELED; idempotent (alreadyConfirmed=true on repeat)', responses: { '200': { description: Order + alreadyConfirmed }, '409': { description: 'ORDER_STATE_CONFLICT (gift deleted / gift already paid by another order)' } } }
+  /ops/orders/{id}/reject:
+    post: { security: [{ admin: [] }], summary: 'body {note} (shown to buyer) → REJECTED', responses: { '200': { description: Order } } }
+  /ops/orders/{id}/cancel:
+    post: { security: [{ admin: [] }], summary: cancel a non-paid order, responses: { '200': { description: Order } } }
+  /ops/orders/{id}/refund:
+    post: { security: [{ admin: [] }], summary: 'body {decision: refunded|reject, note}; refunded = money was returned outside the system → slug released, retention back to the free period; idempotent', responses: { '200': { description: Order } } }
+  /ops/payqr:
+    get: { security: [{ admin: [] }], summary: 'which collection QR images exist (DATA_DIR/payqr/{wechat,alipay}.{png,jpg})', responses: { '200': { description: ok } } }
+  /ops/payqr/{channel}:
+    get: { security: [{ admin: [] }], summary: preview, responses: { '200': { description: image } } }
+    put: { security: [{ admin: [] }], summary: 'upload raw PNG/JPEG body (≤ 2 MB); channel wechat|alipay', responses: { '200': { description: ok }, '422': { description: UPLOAD_REJECTED } } }
+    delete: { security: [{ admin: [] }], summary: remove, responses: { '200': { description: ok } } }

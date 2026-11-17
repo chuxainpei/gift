@@ -1,0 +1,18 @@
+$ node tests/validator-selftest.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/selftest-fixtures
+
+fixtures → out/baseline-hark/selftest-fixtures
+PASS  valid story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json accepted
+PASS  bad-exit-scene rejected → scenes[0](town).exits[0](town_to_campus).to: unknown scene "campuss"
+PASS  bad-reward-item rejected → steps[1](s02).reward: unknown item/album id "memory_99"
+PASS  missing-anchor rejected → scenes[2](classroom).interactables[0](cake).anchor: anchor "cake_stand" not in layout "classroom" (anchors: cake, classmate_a, classmate_b, classmate_c, crowd_0, crowd_1, crowd_2, crowd_3, crowd_4)
+PASS  step-order-cycle rejected → steps[3](s04).requires: "s09" is not an earlier step (cycle / order error)
+PASS  bad-step-target rejected → steps[0](s01).trigger.target: unknown interactable "mailbox2"
+PASS  mainline-deadlock rejected → steps(s03): main line blocked: cannot get from "town" to "campus" with the exits unlocked so far
+PASS  schema-missing-field rejected → schema /steps/4: must have required property 'title'
+PASS  duplicate-id rejected → scenes[3](library).interactables[4](mailbox): duplicate interactable id "mailbox" (also in scene town)
+PASS  unknown-speaker rejected → steps[0](s01).lines[0].speaker: unknown character "nobody"
+PASS  bad-name-token rejected → steps[1](s02).title: text token {achee} is not a character id
+
+ALL PASSED
+
+exit 0

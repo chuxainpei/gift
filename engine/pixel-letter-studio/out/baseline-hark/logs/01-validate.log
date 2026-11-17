@@ -1,0 +1,5 @@
+$ node tools/validate.mjs /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json
+
+✓ /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json  {"characters":12,"chapters":4,"scenes":6,"steps":18,"interactables":28,"album":6,"minigames":2}
+
+exit 0

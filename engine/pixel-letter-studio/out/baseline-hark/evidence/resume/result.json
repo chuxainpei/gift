@@ -1,0 +1,158 @@
+{
+  "mode": "resume",
+  "prefix": "/",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "touch": false,
+  "browser": "chromium 153.0.8010.0",
+  "renderer": "Phaser CANVAS (default build setting)",
+  "result": "completed",
+  "ok": true,
+  "seconds": 56,
+  "scenesVisited": [
+    "town",
+    "campus",
+    "classroom"
+  ],
+  "checks": [
+    {
+      "name": "title shows story title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel CJK font loaded (no tofu fallback needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio not started before first interaction",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio unlocked by the first click and music playing",
+      "ok": true,
+      "detail": "{\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}"
+    },
+    {
+      "name": "after reload: 继续 enabled and shows chapter",
+      "ok": true,
+      "detail": "继续02 / 04 · 十六岁 · 十六岁的相遇"
+    },
+    {
+      "name": "resume restores scene",
+      "ok": true,
+      "detail": "classroom → classroom"
+    },
+    {
+      "name": "resume restores position (±2px)",
+      "ok": true,
+      "detail": "143.2,172.6 → 143,173"
+    },
+    {
+      "name": "resume restores completed steps, items and partial progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "progress continues after resume",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "music toggle stops and restarts the music",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "restart needs confirmation (cancel keeps progress)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "confirmed restart resets progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after restart + reload the fresh save is what continues",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors / page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed or 4xx/5xx requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all 540 requests same-origin under /",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedByNavigation": [],
+  "requestCount": 540,
+  "screenshots": [
+    "01-title.png",
+    "02-chapter-card.png",
+    "03-scene-town.png",
+    "04-scene-campus.png",
+    "05-scene-classroom.png",
+    "06-dialogue.png",
+    "07-resume-before-reload.png",
+    "08-resume-title.png",
+    "09-resume-after-continue.png",
+    "10-dialogue.png",
+    "11-menu-music-off.png",
+    "12-restart-confirm.png"
+  ],
+  "video": null,
+  "log": [
+    "[   2.1s] screenshot 01-title.png",
+    "[   2.2s] PASS title shows story title",
+    "[   2.2s] PASS pixel CJK font loaded (no tofu fallback needed)",
+    "[   2.2s] PASS audio not started before first interaction",
+    "[   2.5s] PASS audio unlocked by the first click and music playing — {\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}",
+    "[   3.8s] screenshot 02-chapter-card.png",
+    "[   4.5s] screenshot 03-scene-town.png",
+    "[   6.4s] ✓ s01 看看家门口的信箱  (scene=town, album 0/6, items 1)",
+    "[  14.2s] ✓ s02 去木桥边找阿澈  (scene=town, album 1/6, items 2)",
+    "[  14.2s] → exit town_to_campus (town → campus)",
+    "[  18.5s] screenshot 04-scene-campus.png",
+    "[  18.6s] ✓ s03 沿着东边小路去学校  (scene=campus, album 1/6, items 2)",
+    "[  24.1s] ✓ s04 在球场边找到阿澈  (scene=campus, album 1/6, items 2)",
+    "[  25.7s] ✓ s05 坐上球场边的长椅  (scene=campus, album 2/6, items 3)",
+    "[  25.7s] → exit campus_to_classroom (campus → classroom)",
+    "[  29.5s] screenshot 05-scene-classroom.png",
+    "[  29.6s] ✓ s06 走进教学楼的教室  (scene=classroom, album 2/6, items 3)",
+    "[  33.0s] screenshot 06-dialogue.png",
+    "[  36.8s] screenshot 07-resume-before-reload.png",
+    "[  36.8s] before reload: scene=classroom pos=143.2,172.6 done=6 partial={\"s07\":[\"classmate_a\"]} items=note,memory_01,memory_02",
+    "[  37.7s] PASS after reload: 继续 enabled and shows chapter — 继续02 / 04 · 十六岁 · 十六岁的相遇",
+    "[  37.9s] screenshot 08-resume-title.png",
+    "[  38.9s] screenshot 09-resume-after-continue.png",
+    "[  38.9s] PASS resume restores scene — classroom → classroom",
+    "[  38.9s] PASS resume restores position (±2px) — 143.2,172.6 → 143,173",
+    "[  38.9s] PASS resume restores completed steps, items and partial progress",
+    "[  42.4s] screenshot 10-dialogue.png",
+    "[  46.1s] ✓ s07 听完同学们的祝福  (scene=classroom, album 2/6, items 3)",
+    "[  49.4s] ✓ s08 和讲台上的蛋糕合影  (scene=classroom, album 3/6, items 4)",
+    "[  49.4s] PASS progress continues after resume",
+    "[  50.3s] screenshot 11-menu-music-off.png",
+    "[  51.0s] PASS music toggle stops and restarts the music",
+    "[  52.1s] screenshot 12-restart-confirm.png",
+    "[  52.4s] PASS restart needs confirmation (cancel keeps progress)",
+    "[  54.2s] PASS confirmed restart resets progress",
+    "[  55.7s] PASS after restart + reload the fresh save is what continues"
+  ]
+}

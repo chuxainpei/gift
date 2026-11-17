@@ -1,0 +1,4 @@
+$ python3 tools/zipdir.py /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/letter-for-xiaoman-game.zip letter-for-xiaoman
+
+
+exit 0

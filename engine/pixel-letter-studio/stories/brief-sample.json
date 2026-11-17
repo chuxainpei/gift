@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "kind": "authoring-brief-not-runtime-schema",
+  "status": "原创示例输入；尚未制作成游戏，资产由 Hark 在实施时生成或选用",
+  "projectId": "letter-for-xiaoman",
+  "title": "给小满的一封像素来信",
+  "language": "zh-CN",
+  "targetPlayMinutes": [
+    5,
+    10
+  ],
+  "characters": [
+    {
+      "id": "xiaoman",
+      "name": "小满",
+      "role": "player",
+      "description": "喜欢收集小物件与旧照片的虚构角色，造型由本作原创设计。"
+    },
+    {
+      "id": "ache",
+      "name": "阿澈",
+      "role": "companion",
+      "description": "为小满准备一条回忆路线的虚构同伴。"
+    },
+    {
+      "id": "librarian",
+      "name": "林老师",
+      "role": "npc",
+      "description": "保管旧借书卡的图书馆老师。"
+    },
+    {
+      "id": "classmates",
+      "name": "同学们",
+      "role": "npc_group",
+      "description": "在教室准备庆祝的原创配角。"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "风从小镇来",
+      "scenes": [
+        "town"
+      ],
+      "goal": "跟随信箱中的便条，找到第一枚回忆碎片。"
+    },
+    {
+      "id": "c2",
+      "title": "十六岁的相遇",
+      "scenes": [
+        "campus",
+        "classroom"
+      ],
+      "goal": "在球场重逢，再去教室收集大家的祝福。"
+    },
+    {
+      "id": "c3",
+      "title": "藏在书页里的话",
+      "scenes": [
+        "library"
+      ],
+      "goal": "找到旧借书卡，完成记忆拼图。"
+    },
+    {
+      "id": "c4",
+      "title": "把明天留给我们",
+      "scenes": [
+        "memory_home",
+        "celebration"
+      ],
+      "goal": "整理回忆相册、转动祝福转盘，并读完最后一封信。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "town",
+      "visual": "柔和绿草地、奶油色小路、粉棕屋顶、河流木桥、花田与信箱",
+      "interactables": [
+        "mailbox",
+        "bench",
+        "bridge_sign"
+      ],
+      "exitTo": [
+        "campus"
+      ]
+    },
+    {
+      "id": "campus",
+      "visual": "红棕色篮球场、白色球场线、灰米色砖路、树与长椅",
+      "interactables": [
+        "ache",
+        "memory_bench"
+      ],
+      "exitTo": [
+        "classroom"
+      ]
+    },
+    {
+      "id": "classroom",
+      "visual": "木色课桌、手绘黑板、蛋糕、原创同学角色与小纸条",
+      "interactables": [
+        "classmates",
+        "birthday_cake"
+      ],
+      "exitTo": [
+        "library"
+      ]
+    },
+    {
+      "id": "library",
+      "visual": "低饱和绿灰书架、长桌、暖光台灯、卡片与笔记本电脑",
+      "interactables": [
+        "librarian",
+        "old_book",
+        "memory_puzzle"
+      ],
+      "exitTo": [
+        "memory_home"
+      ]
+    },
+    {
+      "id": "memory_home",
+      "visual": "温暖双人小屋、相框、书架、床、灯与纪念盒",
+      "interactables": [
+        "album",
+        "keepsake_box"
+      ],
+      "exitTo": [
+        "celebration"
+      ]
+    },
+    {
+      "id": "celebration",
+      "visual": "奶油白庆祝空间、鲜花、双层蛋糕和祝福转盘",
+      "interactables": [
+        "fortune_wheel",
+        "final_letter"
+      ],
+      "exitTo": []
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "chapter": "c1",
+      "scene": "town",
+      "requires": [],
+      "action": "阅读信箱便条，与阿澈对话",
+      "reward": "memory_01",
+      "next": "t2"
+    },
+    {
+      "id": "t2",
+      "chapter": "c2",
+      "scene": "campus",
+      "requires": [
+        "t1"
+      ],
+      "action": "找到球场长椅并回想初次相遇",
+      "reward": "memory_02",
+      "next": "t3"
+    },
+    {
+      "id": "t3",
+      "chapter": "c2",
+      "scene": "classroom",
+      "requires": [
+        "t2"
+      ],
+      "action": "听完同学祝福并与蛋糕互动",
+      "reward": "memory_03",
+      "next": "t4"
+    },
+    {
+      "id": "t4",
+      "chapter": "c3",
+      "scene": "library",
+      "requires": [
+        "t3"
+      ],
+      "action": "借书卡线索与记忆拼图",
+      "minigame": "memory_puzzle",
+      "reward": "memory_04",
+      "next": "t5"
+    },
+    {
+      "id": "t5",
+      "chapter": "c4",
+      "scene": "memory_home",
+      "requires": [
+        "t4"
+      ],
+      "action": "打开纪念盒并浏览六格相册",
+      "reward": [
+        "memory_05",
+        "memory_06"
+      ],
+      "next": "t6"
+    },
+    {
+      "id": "t6",
+      "chapter": "c4",
+      "scene": "celebration",
+      "requires": [
+        "t5"
+      ],
+      "action": "完成祝福转盘并读最后一封信",
+      "minigame": "fortune_wheel",
+      "reward": "ending",
+      "next": null
+    }
+  ],
+  "album": {
+    "slots": 6,
+    "images": [
+      {
+        "id": "memory_01",
+        "kind": "original_illustration_to_create",
+        "theme": "小镇木桥",
+        "caption": "风把我们的故事吹到了这里。",
+        "replaceable": true
+      },
+      {
+        "id": "memory_02",
+        "kind": "original_illustration_to_create",
+        "theme": "校园长椅",
+        "caption": "第一次并肩坐下的时候，话总说不完。",
+        "replaceable": true
+      },
+      {
+        "id": "memory_03",
+        "kind": "original_illustration_to_create",
+        "theme": "教室蛋糕",
+        "caption": "那天所有人的笑声，都留在了这张画里。",
+        "replaceable": true
+      },
+      {
+        "id": "memory_04",
+        "kind": "original_illustration_to_create",
+        "theme": "图书馆窗边",
+        "caption": "有些话，写在书页的边角。",
+        "replaceable": true
+      },
+      {
+        "id": "memory_05",
+        "kind": "original_illustration_to_create",
+        "theme": "雨后归途",
+        "caption": "撑一把伞，也能装下两个人的明天。",
+        "replaceable": true
+      },
+      {
+        "id": "memory_06",
+        "kind": "original_illustration_to_create",
+        "theme": "一起做早餐",
+        "caption": "未来可以很大，也可以只是每天一起吃早餐。",
+        "replaceable": true
+      }
+    ]
+  },
+  "minigames": [
+    {
+      "id": "memory_puzzle",
+      "type": "picture_swap",
+      "description": "3×2 原创回忆插画拼图，点击两块交换；完成后得到书页中的留言。",
+      "failureBehavior": "无不可逆失败；可重置并显示简明提示。"
+    },
+    {
+      "id": "fortune_wheel",
+      "type": "fortune_spin",
+      "description": "点击转盘得到一条祝福，动画停止后由真实结果显示文案，首次完成推进剧情。",
+      "prizes": [
+        "愿每次出发都有回应",
+        "愿普通的一天也值得纪念",
+        "愿我们总能找到回家的路",
+        "愿早餐和晚风都有人分享"
+      ],
+      "failureBehavior": "不能卡在旋转状态；再次进入可以继续。"
+    }
+  ],
+  "ending": {
+    "letter": "小满：\n\n我把那些看起来平常的时刻，藏进了这座小小的世界。桥边的风，球场旁的长椅，书页里的字，还有那块来不及拍照的蛋糕。\n\n谢谢你，让它们都成为了值得记住的日子。往后的故事不用提前写好，我们一起慢慢走。\n\n阿澈",
+    "visualBeat": "从像素场景过渡到原创双角色在温暖厨房准备早餐的卡通生活片段。实现方式需在交付中说明。",
+    "afterEnding": [
+      "重新浏览相册",
+      "返回标题",
+      "确认后重新开始"
+    ]
+  },
+  "productionRequirements": {
+    "contentConfigurable": true,
+    "assetManifestRequired": true,
+    "normalPlaythroughRequired": true,
+    "mobileTouchRequired": true,
+    "saveAndResumeRequired": true,
+    "noRealPersonPhotosRequired": true
+  }
+}

@@ -1,0 +1,1710 @@
+{
+  "generatedBy": "tools/make_assets.py (PIL procedural)",
+  "story": "stories/xiaoman.json",
+  "assets": [
+    {
+      "file": "assets/chars/xiaoman.png",
+      "kind": "character-sheet",
+      "bytes": 1280,
+      "sha256": "90216597ff8fa5eb780ee56aecc107649fd4ed814dfd14a95d27d6371c2001de",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[xiaoman].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/xiaoman.png",
+      "kind": "portrait",
+      "bytes": 498,
+      "sha256": "ccbd4d1cb46c861fb735e9c23092887b54765f34486561013bf9bb3528a6714d",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/ache.png",
+      "kind": "character-sheet",
+      "bytes": 1113,
+      "sha256": "759972efbb1568711fb4d4a153b244971dc3064cd5efe93203f0cf3105704970",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[ache].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/ache.png",
+      "kind": "portrait",
+      "bytes": 459,
+      "sha256": "c5397567d8c1cb7df4ed7d612e700e5d0f740573632f347b558c56454d1b6e7e",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/librarian.png",
+      "kind": "character-sheet",
+      "bytes": 1290,
+      "sha256": "92f9898eeb424e395191fdd57acc2ff9858d6a22992b398df0e19b3f3f831ad5",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[librarian].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/librarian.png",
+      "kind": "portrait",
+      "bytes": 492,
+      "sha256": "96562c246d9b7980897ec2640d725ddf05946c9f18f623c2de91a79a7f84903e",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/grandma.png",
+      "kind": "character-sheet",
+      "bytes": 1170,
+      "sha256": "908b6c38d42a50038adf3718bd440f405e8af953757efdc1f4e815bb4e8ca1e4",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[grandma].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/grandma.png",
+      "kind": "portrait",
+      "bytes": 464,
+      "sha256": "64007d597f67349a8b77ab1d2050fc608d36c3a411e30bf92431f6efc0ab32c2",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/hehe.png",
+      "kind": "character-sheet",
+      "bytes": 1223,
+      "sha256": "6f19b0f73ee17afbfab3301acd4d0f8ebaea7ce6cc126dcbf42b9bb5a95f3132",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[hehe].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/hehe.png",
+      "kind": "portrait",
+      "bytes": 454,
+      "sha256": "6beb0b4d679796cf3f7c64c4b42746f8d1329eb562db681256d07e691a6487cb",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/ajie.png",
+      "kind": "character-sheet",
+      "bytes": 1204,
+      "sha256": "5fb515a2e0d3441f14afc4104af17de1bef4cd6827429c7c2186d242850a49e8",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[ajie].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/ajie.png",
+      "kind": "portrait",
+      "bytes": 449,
+      "sha256": "b9a9240a04b84367a7c29c0357984f11cdd0024a408686d302bf418ecb938fd6",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/anan.png",
+      "kind": "character-sheet",
+      "bytes": 1211,
+      "sha256": "c50aac5882316ba0539b68add349c2cb5bf5c0cdc2969d284603d2ea6b7b1849",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[anan].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/anan.png",
+      "kind": "portrait",
+      "bytes": 467,
+      "sha256": "7dcf6e5f5016eb8f30b6f2aa981efd1c380c05d7ee35d136b7a81a74a85df475",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/classmate_d.png",
+      "kind": "character-sheet",
+      "bytes": 1166,
+      "sha256": "78ea7bd027d3a98b68d51fca63258135409483e466b6ade59b479ebca119daa5",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[classmate_d].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/classmate_d.png",
+      "kind": "portrait",
+      "bytes": 463,
+      "sha256": "7b7fd678b2425125f0caf422894d34ec724590f36720bee5b90b1495b03e9fde",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/classmate_e.png",
+      "kind": "character-sheet",
+      "bytes": 1138,
+      "sha256": "01b354f148e20013f1e53f4e6b11b67ef9b4b8a5255a61c4bd3955d8c4ece3cb",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[classmate_e].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/classmate_e.png",
+      "kind": "portrait",
+      "bytes": 456,
+      "sha256": "740c5651b53be2d4735289843186e17653ab1a96e86be46bcf8053172c5fe773",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/classmate_f.png",
+      "kind": "character-sheet",
+      "bytes": 1114,
+      "sha256": "e4087d0d0e365535a9edf9e59906be4fb5a47104eba5033aebc680a501b2d64c",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[classmate_f].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/classmate_f.png",
+      "kind": "portrait",
+      "bytes": 440,
+      "sha256": "8c5d7833e1fc69d121cda6036e9778461a19e697131747de309fd1903596f4ae",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/senior.png",
+      "kind": "character-sheet",
+      "bytes": 1237,
+      "sha256": "766db0f9f0f7951c5274311d5cfbfd9e9d21b81a5b73547056e4c879755afd02",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[senior].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/senior.png",
+      "kind": "portrait",
+      "bytes": 471,
+      "sha256": "e426b7465c8b23ab22a1f72d726a609a2d2786ede27437ecf94865141bb3728a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/chars/athlete.png",
+      "kind": "character-sheet",
+      "bytes": 1118,
+      "sha256": "701498b627cea6b2be526d6294b8e185a0d057831073290fcc55217516f11c15",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.sheet(look): 3 frames x 4 directions, 16x24 px",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit characters[athlete].look in the story (colours, hairStyle, skirt, bow, glasses, cap) or drop a same-layout 48x96 PNG here",
+      "size": [
+        48,
+        96
+      ]
+    },
+    {
+      "file": "assets/portraits/athlete.png",
+      "kind": "portrait",
+      "bytes": 454,
+      "sha256": "2f629b7fc4cf95b0486d1c88000e1c37a706d05639375426a2407abf48424d92",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "chars.portrait(look): front frame head crop x4",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "derived from the sheet; replace with any 64x72 PNG",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/maps/campus.png",
+      "kind": "map-background",
+      "bytes": 15993,
+      "sha256": "fed9a2e77b4cc7f7a9b10d83e8a8df4e0eb5a684d5ba2b4e48d6c8543bfe1a36",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.campus() ground autotiles + decor painted per tile",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::campus (ground codes, props, anchors) and rebuild",
+      "size": [
+        640,
+        416
+      ]
+    },
+    {
+      "file": "assets/maps/celebration.png",
+      "kind": "map-background",
+      "bytes": 2399,
+      "sha256": "3972dea1dd4601ca3de9086e64fe2ecceceb8396e86762c0fffa45e8b69c793a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.celebration() ground autotiles + decor painted per tile",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::celebration (ground codes, props, anchors) and rebuild",
+      "size": [
+        480,
+        320
+      ]
+    },
+    {
+      "file": "assets/maps/classroom.png",
+      "kind": "map-background",
+      "bytes": 2839,
+      "sha256": "b400d670b7047b153f13051ed26b05ade2f8e3469d2dba97b09b35d41df6201a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.classroom() ground autotiles + decor painted per tile",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::classroom (ground codes, props, anchors) and rebuild",
+      "size": [
+        448,
+        288
+      ]
+    },
+    {
+      "file": "assets/maps/library.png",
+      "kind": "map-background",
+      "bytes": 6970,
+      "sha256": "18dfc6392e0ae4c0cecef817fc613da6220b9ea0130fa7868f55bd0bbd907f42",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.library() ground autotiles + decor painted per tile",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::library (ground codes, props, anchors) and rebuild",
+      "size": [
+        512,
+        352
+      ]
+    },
+    {
+      "file": "assets/maps/memory_home.png",
+      "kind": "map-background",
+      "bytes": 2064,
+      "sha256": "106b95e2f176fc10d49fce09f3449b8d73890a1e26faa8e90b06e46e021156d1",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.memory_home() ground autotiles + decor painted per tile",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::memory_home (ground codes, props, anchors) and rebuild",
+      "size": [
+        416,
+        288
+      ]
+    },
+    {
+      "file": "assets/maps/town.png",
+      "kind": "map-background",
+      "bytes": 20386,
+      "sha256": "e408111f1fd088316e7b30e5745036f12b5b57751f7c5b745d4d25403e864def",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "layouts.town() ground autotiles + decor painted per tile",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "edit tools/art/layouts.py::town (ground codes, props, anchors) and rebuild",
+      "size": [
+        640,
+        416
+      ]
+    },
+    {
+      "file": "assets/ui/keyart.png",
+      "kind": "key-art",
+      "bytes": 33946,
+      "sha256": "8d63c82e59930387c9bd9bc9c56e6d95169ea949a753a89307f8f3346ca31856",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "first scene (town) composed with all props and the player sprite",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (any size, shown blurred behind the title card)",
+      "size": [
+        640,
+        416
+      ]
+    },
+    {
+      "file": "assets/props/album_table.png",
+      "kind": "prop",
+      "bytes": 363,
+      "sha256": "4c247e36e20c1237cea2486ce77bd03799a5dcd65cd4cc8a786b158b5ebf0479",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"album_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::album_table",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/balloon_a.png",
+      "kind": "prop",
+      "bytes": 189,
+      "sha256": "c05866677e95579eb321161a77647382a38bd7c805d8e69a4c1e34a8898c3d6a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"balloon_a\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::balloon_a",
+      "size": [
+        16,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/balloon_b.png",
+      "kind": "prop",
+      "bytes": 189,
+      "sha256": "b601d69f0888f3377b54ba51c161ade15754958b27efb24d16ec9558f361ae28",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"balloon_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::balloon_b",
+      "size": [
+        16,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/balloon_c.png",
+      "kind": "prop",
+      "bytes": 189,
+      "sha256": "a4b3d3162e69c046a85d653a02042f772e7d99b3e9e9d160b807d024dd1a1687",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"balloon_c\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::balloon_c",
+      "size": [
+        16,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/bed.png",
+      "kind": "prop",
+      "bytes": 246,
+      "sha256": "b83226c5740d6acd0840bb8b2726e8aeecc7018834444a9d8d0b5c47e5b08304",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"bed\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::bed",
+      "size": [
+        32,
+        50
+      ]
+    },
+    {
+      "file": "assets/props/bench.png",
+      "kind": "prop",
+      "bytes": 236,
+      "sha256": "5a3629bac7f394bf2926aed80f00020bcf9671aa5fb95046199c713ac1dc126a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"bench\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::bench",
+      "size": [
+        32,
+        22
+      ]
+    },
+    {
+      "file": "assets/props/bookcase_home.png",
+      "kind": "prop",
+      "bytes": 701,
+      "sha256": "e583433241bb43ad18dc9724539b9dcd81d68343f513d82f8e9695d3190d9323",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"bookcase_home\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::bookcase_home",
+      "size": [
+        64,
+        48
+      ]
+    },
+    {
+      "file": "assets/props/bush.png",
+      "kind": "prop",
+      "bytes": 223,
+      "sha256": "3c8b25a36e9568e5410a6c551fedc667615d0e6772215cfbf1a1261737570bbc",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"bush\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::bush",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/bush_f.png",
+      "kind": "prop",
+      "bytes": 245,
+      "sha256": "1089c24f2ad7935cb33ace56c5f65417f788befca61581b0ed6ff97e95e3a2b0",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"bush_f\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::bush_f",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/cake_big.png",
+      "kind": "prop",
+      "bytes": 645,
+      "sha256": "27f587fecbeeaad65ab166421d1c18ede040a1ccd37eae936c4f29b627e19872",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"cake_big\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::cake_big",
+      "size": [
+        64,
+        72
+      ]
+    },
+    {
+      "file": "assets/props/cake_table.png",
+      "kind": "prop",
+      "bytes": 520,
+      "sha256": "dd5a78e712aeae4dfae86d5b82ca7ea234fadea6d43e94f65232476d352c5e81",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"cake_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::cake_table",
+      "size": [
+        64,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/cat.png",
+      "kind": "prop",
+      "bytes": 250,
+      "sha256": "a9162ef62fb66e20a0799d445e64407aab77a2473bb9fb8f4ec577dae23a9127",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"cat\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::cat",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/desk.png",
+      "kind": "prop",
+      "bytes": 314,
+      "sha256": "602af35f1d39d52ccf3cad86dc40066a5cb0fe631500947e31031618ae765139",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"desk\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::desk",
+      "size": [
+        32,
+        34
+      ]
+    },
+    {
+      "file": "assets/props/fence_h.png",
+      "kind": "prop",
+      "bytes": 132,
+      "sha256": "d38427c577dc3131893a58b0c04907469deeb8302c5738513b5500652beb5ca1",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"fence_h\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::fence_h",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/fence_v.png",
+      "kind": "prop",
+      "bytes": 124,
+      "sha256": "4703678bdcbe434ab7f67fc56e13110dae9d6cb5823ee0265740a4ebe9bc244f",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"fence_v\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::fence_v",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/floor_lamp.png",
+      "kind": "prop",
+      "bytes": 185,
+      "sha256": "a8e4aaf5a48a7ca7e45bb9d0137bc694c68a23c9545e9ae638e7249996f8aa46",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"floor_lamp\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::floor_lamp",
+      "size": [
+        16,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/gift_a.png",
+      "kind": "prop",
+      "bytes": 175,
+      "sha256": "1d4da02260f23e0da19bc6d0a95aa1ae5982c671c48b64439124268a6dedecaf",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"gift_a\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::gift_a",
+      "size": [
+        16,
+        18
+      ]
+    },
+    {
+      "file": "assets/props/gift_b.png",
+      "kind": "prop",
+      "bytes": 175,
+      "sha256": "0a6520dd18d4c4964d22c838d85f2fdba7c9c11440f1ea626c73d856fbdcbb4b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"gift_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::gift_b",
+      "size": [
+        16,
+        18
+      ]
+    },
+    {
+      "file": "assets/props/gift_c.png",
+      "kind": "prop",
+      "bytes": 175,
+      "sha256": "b60a9ee7b9a6e6f9d8f5d8e79e536159ad9e4bf3654cd262b2b52a771f7eab92",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"gift_c\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::gift_c",
+      "size": [
+        16,
+        18
+      ]
+    },
+    {
+      "file": "assets/props/hoop.png",
+      "kind": "prop",
+      "bytes": 270,
+      "sha256": "9b17023ac87a01a2f2719a21d5fe3bc499b35bbef5d4e05f5e927b0de1b6bb91",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"hoop\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::hoop",
+      "size": [
+        32,
+        56
+      ]
+    },
+    {
+      "file": "assets/props/house_cream.png",
+      "kind": "prop",
+      "bytes": 873,
+      "sha256": "ad1a30f86556ebc420e55d8ffbcee2eb93d1b5d336b28b808980d9a11aa7be1b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"house_cream\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::house_cream",
+      "size": [
+        96,
+        84
+      ]
+    },
+    {
+      "file": "assets/props/house_pink.png",
+      "kind": "prop",
+      "bytes": 893,
+      "sha256": "5923b70f72088fd0d1d01969d9bdfa870eb026b38f40acd71ea047b95f134157",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"house_pink\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::house_pink",
+      "size": [
+        96,
+        84
+      ]
+    },
+    {
+      "file": "assets/props/keepsake_table.png",
+      "kind": "prop",
+      "bytes": 352,
+      "sha256": "ff5d1ff2a8a72b90b848e1e10ff128bf22712a33f969d9a5e485e59ab1760b3b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"keepsake_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::keepsake_table",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/kitchen.png",
+      "kind": "prop",
+      "bytes": 379,
+      "sha256": "bc79864863aed839304fbc4029a1c67210a92c91db0ed2ea6de429ad55415ba6",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"kitchen\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::kitchen",
+      "size": [
+        64,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/lamp.png",
+      "kind": "prop",
+      "bytes": 220,
+      "sha256": "23eae58aa674989d865a8d4ed2479542cc520629f8da8d1613bbb4824d90ba78",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"lamp\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::lamp",
+      "size": [
+        16,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/laptop_table.png",
+      "kind": "prop",
+      "bytes": 574,
+      "sha256": "2f28a015d1226f397a5c5458fa1905ce79a9a1da8fa82e2bc90daf7d6b5db32b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"laptop_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::laptop_table",
+      "size": [
+        96,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/letter_table.png",
+      "kind": "prop",
+      "bytes": 422,
+      "sha256": "e2aa11fb53adf7543036cf93ef8f279e42c96f9122ddc96f88b66164e8ea68ce",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"letter_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::letter_table",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/librarian_desk.png",
+      "kind": "prop",
+      "bytes": 362,
+      "sha256": "f6e02db695cbfd513ae5b1da6da7863e61b9bfea73a3c3b8e7df04f0170c450d",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"librarian_desk\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::librarian_desk",
+      "size": [
+        48,
+        36
+      ]
+    },
+    {
+      "file": "assets/props/long_table.png",
+      "kind": "prop",
+      "bytes": 409,
+      "sha256": "ed86d1af588d66f8fcd995f317c23ab49dcb79f58c5c5bc24bccca1352a88219",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"long_table\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::long_table",
+      "size": [
+        96,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/long_table_b.png",
+      "kind": "prop",
+      "bytes": 432,
+      "sha256": "81a1872505d79d56a897f6d65aeae1d7efc755a91a48122c1f0d2878e648415f",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"long_table_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::long_table_b",
+      "size": [
+        96,
+        40
+      ]
+    },
+    {
+      "file": "assets/props/mailbox.png",
+      "kind": "prop",
+      "bytes": 217,
+      "sha256": "69255ff1c84a8e4efb252d57334f2b2ee62bf0c684453147968edbfc688f59fb",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"mailbox\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::mailbox",
+      "size": [
+        16,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/pillar.png",
+      "kind": "prop",
+      "bytes": 230,
+      "sha256": "c3b78f03188530e06fbd8b65c2c7d14ff27b193f669cc6c8da9f669a73873c7b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"pillar\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::pillar",
+      "size": [
+        16,
+        64
+      ]
+    },
+    {
+      "file": "assets/props/plant.png",
+      "kind": "prop",
+      "bytes": 286,
+      "sha256": "7ff14b9841334e9303475d54bd3246c7aac556b75ab3a8b260db7eef9decf75a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"plant\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::plant",
+      "size": [
+        16,
+        30
+      ]
+    },
+    {
+      "file": "assets/props/plant_b.png",
+      "kind": "prop",
+      "bytes": 309,
+      "sha256": "0060dd89d192f21134f5b3795ab50aa51c195e83db13c785ba210c36e3d82419",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"plant_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::plant_b",
+      "size": [
+        16,
+        30
+      ]
+    },
+    {
+      "file": "assets/props/planter.png",
+      "kind": "prop",
+      "bytes": 448,
+      "sha256": "6844848a8f522cadea6a4323a182c7f84956b3d40d1b239757b5ce3ae6f831b3",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"planter\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::planter",
+      "size": [
+        32,
+        28
+      ]
+    },
+    {
+      "file": "assets/props/planter_b.png",
+      "kind": "prop",
+      "bytes": 418,
+      "sha256": "1e60be68af56249552dd9d96345b4dac8a62d8fba4019b0628be983f8a2f93c5",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"planter_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::planter_b",
+      "size": [
+        32,
+        28
+      ]
+    },
+    {
+      "file": "assets/props/rock.png",
+      "kind": "prop",
+      "bytes": 201,
+      "sha256": "14f8a00fbe5ea3dee0b566d11cf4267a7ff50e5d6c10ec4e275faaff859d088a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"rock\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::rock",
+      "size": [
+        16,
+        16
+      ]
+    },
+    {
+      "file": "assets/props/school.png",
+      "kind": "prop",
+      "bytes": 1330,
+      "sha256": "6a66c363a41d16e1c33a9cb066744d0f9cb5b3929e35dce23dea27364a3d8cf3",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"school\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::school",
+      "size": [
+        256,
+        120
+      ]
+    },
+    {
+      "file": "assets/props/shelf.png",
+      "kind": "prop",
+      "bytes": 763,
+      "sha256": "b03412f9b1aacbffb2d1a4e9ede5ed43ef6056e1e58f412c12689f4b481d5a5f",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"shelf\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::shelf",
+      "size": [
+        64,
+        48
+      ]
+    },
+    {
+      "file": "assets/props/shelf_b.png",
+      "kind": "prop",
+      "bytes": 732,
+      "sha256": "9427d0a9433be478095599eb9f4dbdf867fab1d92e210fd4165bdff953994112",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"shelf_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::shelf_b",
+      "size": [
+        64,
+        48
+      ]
+    },
+    {
+      "file": "assets/props/shelf_c.png",
+      "kind": "prop",
+      "bytes": 635,
+      "sha256": "aeac019bf88a7455c0872b96e3a7765689764df6746d314e09ded50790e8a7f0",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"shelf_c\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::shelf_c",
+      "size": [
+        64,
+        48
+      ]
+    },
+    {
+      "file": "assets/props/sign_r.png",
+      "kind": "prop",
+      "bytes": 199,
+      "sha256": "618be6b5ccd7a0f4f8fa488acea07e8049638452ddeb412a5a61a9ecf058c104",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"sign_r\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::sign_r",
+      "size": [
+        16,
+        30
+      ]
+    },
+    {
+      "file": "assets/props/sofa.png",
+      "kind": "prop",
+      "bytes": 305,
+      "sha256": "26ed2422f484cf562c7dec1c2169de4f6d3660d6aeb163915336c57bd114c29e",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"sofa\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::sofa",
+      "size": [
+        48,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/tree_a.png",
+      "kind": "prop",
+      "bytes": 960,
+      "sha256": "62fe7007603938e4a83b7ca476a556fd2a33df5b30aec2ff9c84753d4aaef1e3",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"tree_a\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::tree_a",
+      "size": [
+        48,
+        64
+      ]
+    },
+    {
+      "file": "assets/props/tree_b.png",
+      "kind": "prop",
+      "bytes": 864,
+      "sha256": "0a9678a47f4e74cef5ec59c4c03694dfa396e49c149620e34c8b0d77cfe17813",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"tree_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::tree_b",
+      "size": [
+        48,
+        64
+      ]
+    },
+    {
+      "file": "assets/props/tree_c.png",
+      "kind": "prop",
+      "bytes": 971,
+      "sha256": "43b46ff4fba224d620657634e1aadebe53b0bc5bb2aed158b6fabe6bd0f034e7",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"tree_c\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::tree_c",
+      "size": [
+        48,
+        64
+      ]
+    },
+    {
+      "file": "assets/props/vase.png",
+      "kind": "prop",
+      "bytes": 320,
+      "sha256": "a549f564f70b8fda51c1fdd326d089843ca909835ddbbd1164bc1f28b72b68eb",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"vase\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::vase",
+      "size": [
+        16,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/vase_b.png",
+      "kind": "prop",
+      "bytes": 312,
+      "sha256": "412a0d33dde84820b9259bc6e84e2931cef613c00cfea9f7f36b8fdc7a9c3086",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"vase_b\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::vase_b",
+      "size": [
+        16,
+        32
+      ]
+    },
+    {
+      "file": "assets/props/wheel_stand.png",
+      "kind": "prop",
+      "bytes": 837,
+      "sha256": "769bea1dfd90ec60d75d36847968c44c43149e0cf499c8a08bc4090c0f031b10",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "props.PROPS[\"wheel_stand\"] procedural pixel drawing",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG keeping the bottom edge as the ground line, or edit tools/art/props.py::wheel_stand",
+      "size": [
+        48,
+        72
+      ]
+    },
+    {
+      "file": "assets/album/memory_01.png",
+      "kind": "album-illustration",
+      "bytes": 1649,
+      "sha256": "1f75c37a064c96ed9fc67fc9da549dabce5ca3d41746cc87bab817250ae2a823",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_bridge(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/memory_02.png",
+      "kind": "album-illustration",
+      "bytes": 1978,
+      "sha256": "83109599e10bcde1e705454932139fef84e7952700dfc87a5f14e1fe13c329c2",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_bench(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/memory_03.png",
+      "kind": "album-illustration",
+      "bytes": 2709,
+      "sha256": "dde5edbbeca5aff9e2b9cf37f31a5bfc578db6cf9e505b2b1bf74d45d275fdd2",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_cake(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/memory_04.png",
+      "kind": "album-illustration",
+      "bytes": 2038,
+      "sha256": "2c7db84214e365bdab1b631aacd37296ba56c0c9bc9e85624114596ec996a7fc",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_library(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/memory_05.png",
+      "kind": "album-illustration",
+      "bytes": 2042,
+      "sha256": "ded166c97f0c4781f036c860535913fb5da87f743a6aec47b1dc0b84e3fba48c",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_umbrella(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/memory_06.png",
+      "kind": "album-illustration",
+      "bytes": 1423,
+      "sha256": "9cc673aca8b124e7ab1366775c511bc5a97d788db32f365255fc936dad419b56",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.ill_breakfast(): original 160x120 pixel illustration using the story character looks",
+      "inputs": [
+        "stories/xiaoman.json"
+      ],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "set album.images[].src to a photo/illustration file (any size; centre-cropped to 4:3)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/album/locked.png",
+      "kind": "ui",
+      "bytes": 520,
+      "sha256": "44e36eb7808a9cd110f90f1b4a26ae990a072e540a88e3c05a66984e95402726",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.locked_card()",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (160x120)",
+      "size": [
+        160,
+        120
+      ]
+    },
+    {
+      "file": "assets/items/note.png",
+      "kind": "item-icon",
+      "bytes": 177,
+      "sha256": "9fc5fd1cdce75303412fa6494a05f3b50c6b65463833c6164bc3943e94773214",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.item_icon(\"note\") x2",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (32x32)",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/items/card.png",
+      "kind": "item-icon",
+      "bytes": 164,
+      "sha256": "dff2a5f63c74d66640994b10262fea7c8dadf24e71d5f4ec3ce1a3eba9556d1e",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.item_icon(\"card\") x2",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (32x32)",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/items/wish.png",
+      "kind": "item-icon",
+      "bytes": 186,
+      "sha256": "38904d417fa5b36c72400ff5eaa5dce766b34cabac954670486434de211586e3",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.item_icon(\"wish\") x2",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (32x32)",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/items/key.png",
+      "kind": "item-icon",
+      "bytes": 204,
+      "sha256": "a3ab24e3a97defad2fc929644aa2915b49551b380aa5c21be8528ad329ceaae4",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.item_icon(\"key\") x2",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (32x32)",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/items/photo.png",
+      "kind": "item-icon",
+      "bytes": 161,
+      "sha256": "cefbdd83ac66873cc8c1d1bf9819690422289cacb688639afe34962a42ef7a7b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "illus.item_icon(\"photo\") x2",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG (32x32)",
+      "size": [
+        32,
+        32
+      ]
+    },
+    {
+      "file": "assets/ui/marker.png",
+      "kind": "ui",
+      "bytes": 126,
+      "sha256": "a0cd08c2cd52011358af744bdbc7f62582c644d433a1e17f42974b0287522b2a",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "quest marker \"!\" 9x11",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG",
+      "size": [
+        9,
+        11
+      ]
+    },
+    {
+      "file": "assets/ui/shadow.png",
+      "kind": "ui",
+      "bytes": 105,
+      "sha256": "2456701256d07a5da18c9d201f325a094ec77ac977317b264e65465dd3465572",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "character drop shadow",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG",
+      "size": [
+        14,
+        6
+      ]
+    },
+    {
+      "file": "assets/ui/arrow.png",
+      "kind": "ui",
+      "bytes": 119,
+      "sha256": "8be3ee94dd1d9ff5f9c9a1073fc1cd9945b9a2235c2ef89dba3da149eab4f3e2",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "exit arrow (points right; rotated in engine)",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace PNG",
+      "size": [
+        9,
+        9
+      ]
+    },
+    {
+      "file": "assets/audio/theme.wav",
+      "kind": "music",
+      "bytes": 1849558,
+      "sha256": "d0748452b057f132139ee089cbfa493b25d8aaa86f48ddc9ce8efd7cfc61b848",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.music(): 16-bar arpeggio + pulse melody, 92 bpm, 22.05 kHz mono",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV/OGG/MP3 with the same name (any loopable track)"
+    },
+    {
+      "file": "assets/audio/ending.wav",
+      "kind": "music",
+      "bytes": 2237074,
+      "sha256": "0dd8f8a14b09faee799fa6dcd609a31276b170a3f2a71aa8c860ebd725c83e00",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.music(): ending theme, 76 bpm",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace with any loopable track"
+    },
+    {
+      "file": "assets/audio/sfx_blip.wav",
+      "kind": "sfx",
+      "bytes": 2690,
+      "sha256": "e979a98fc64cbd19db173e26ad6062a0c099318ba0ef9e7699aeca034672662d",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"blip\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_select.wav",
+      "kind": "sfx",
+      "bytes": 6218,
+      "sha256": "17969bf0449c5ea7937007a7669d341fba79d301c25f59ec9db94a5c1880b2d1",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"select\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_item.wav",
+      "kind": "sfx",
+      "bytes": 26504,
+      "sha256": "2688ffa7aecc2b4be2e71b58435161e53f7c322119fc36da4112b96e619d0554",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"item\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_door.wav",
+      "kind": "sfx",
+      "bytes": 13274,
+      "sha256": "d5985ea53910918c752182f2e0f52df9cbe310fd989662ddb2d280c5e85befdf",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"door\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_swap.wav",
+      "kind": "sfx",
+      "bytes": 4454,
+      "sha256": "fe1ec7bedc050b0259e1e50173264cf39e60f251f156bca593bc54b7e2cdc62b",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"swap\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_tick.wav",
+      "kind": "sfx",
+      "bytes": 1366,
+      "sha256": "5a85d35f482fa9645bf946c1b5e25321d7ad11ec9eff837e7e668d778e4759d7",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"tick\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_success.wav",
+      "kind": "sfx",
+      "bytes": 44144,
+      "sha256": "88008a3fdded7e0c07dd7612828b1751e820ce6bb63400deb0f9c7ab9c9016cf",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"success\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    },
+    {
+      "file": "assets/audio/sfx_locked.wav",
+      "kind": "sfx",
+      "bytes": 11068,
+      "sha256": "1204474e0b3d668706426493db0c4c1a4205518cf2501518129b8a110a238732",
+      "tool": "tools/make_assets.py (PIL procedural)",
+      "generation": "audio.sfx(\"locked\")",
+      "inputs": [],
+      "source": "procedural",
+      "license": "Original work generated for this project (CC0-style, no third-party content)",
+      "replace": "replace WAV with the same name"
+    }
+  ]
+}

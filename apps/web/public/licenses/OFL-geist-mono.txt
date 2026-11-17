@@ -1,0 +1,11 @@
+Geist Mono
+https://github.com/vercel/geist-font
+Copyright (c) 2023 Vercel
+
+本目录的 geist-mono-latin.woff2 取自 Geist Mono（SIL Open Font License 1.1）。
+仅覆盖拉丁字符；中文回退到系统字体。
+
+———
+Fusion Pixel Font (OFL-1.1)
+https://github.com/TakWolf/fusion-pixel-font
+见同目录 OFL-fusion-pixel.txt

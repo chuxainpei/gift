@@ -1,0 +1,14 @@
+$ /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/node_modules/.bin/vite build -c game/vite.config.ts --logLevel info
+env: {"STAGE_DIR":"/workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/stage","OUT_DIR":"/workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist"}
+
+vite v6.3.5 building for production...
+transforming...
+✓ 15 modules transformed.
+rendering chunks...
+computing gzip size...
+../out/baseline-hark/dist/index.html                  0.61 kB │ gzip:   0.40 kB
+../out/baseline-hark/dist/app/index-BPYnZYkr.css     17.47 kB │ gzip:   4.78 kB
+../out/baseline-hark/dist/app/index-B1njk201.js   1,532.59 kB │ gzip: 356.70 kB
+✓ built in 7.42s
+
+exit 0

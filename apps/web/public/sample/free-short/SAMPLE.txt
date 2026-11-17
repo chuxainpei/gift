@@ -1,0 +1,1 @@
+虚构样例：数据来自 fixtures/free-draft-a.json（fictional=true），与用户作品走同一条生产线。布景：图书馆 · 书边的饼干。artifact d22781d5b023d93b

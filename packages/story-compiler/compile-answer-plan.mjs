@@ -1,0 +1,276 @@
+// ResolvedPlan → engine story (schemaVersion 2, additive visualAction).
+// One confirmed plan becomes one scene and two steps. The three action recipes are rendered by the engine,
+// not inferred from the author's words. User text is kept verbatim; braces are escaped for the engine.
+import crypto from 'node:crypto';
+import { escUser, paginate } from './index.mjs';import { ANSWER_COMPILER_VERSION, ANSWER_TEMPLATE_VERSION } from './resolve-plan.mjs';
+
+export const ANSWER_STORY_COMPILER_VERSION = 'answer-story-compiler/1.0.0';
+
+const ENDING_TEXT = {
+  frame_thanks: '谢谢你，让这些小事有了位置。',
+  frame_like_now: '我喜欢现在的你，也喜欢记得这些事的自己。',
+  frame_future: '往后的日子，我们慢慢走。',
+  frame_here: '辛苦了，我在。',
+  frame_happy: '祝你今天也开心。',
+};
+const FINALES = {
+  frame_birthday: '生日快乐，{recipient}。',
+  frame_anniversary: '纪念日快乐，{recipient}。',
+  frame_confession: '{recipient}，这些我都想告诉你。',
+  frame_reunion: '{recipient}，谢谢你出现在这些日子里。',
+  frame_everyday: '给{recipient}，来自{sender}。',
+};
+// Opening system frame (Q01): the occasion wrapper shown at the start of the story.
+const OPENING_PERIODS = {
+  frame_birthday: '生日的那天',
+  frame_anniversary: '纪念日的那天',
+  frame_confession: '想说出口的那天',
+  frame_reunion: '重逢的日子',
+  frame_everyday: '平常的那天',
+};
+// Atmosphere (Q10) drives the final picture caption and the world generation input (lighting/overlay/palette).
+const ATMOSPHERE = {
+  'q10.sunny': { source: 'q10.sunny', caption: '白天的光落在两个人身上。', world: { lighting: 'day', overlay: 'sun_wash', palette: 'daylight', mood: 'bright' } },
+  'q10.dusk': { source: 'q10.dusk', caption: '傍晚的光是暖的，影子拉得很长。', world: { lighting: 'dusk', overlay: 'dusk_glow', palette: 'dusk_warm', mood: 'warm' } },
+  'q10.night_lights': { source: 'q10.night_lights', caption: '灯一盏一盏亮起来，天已经黑透了。', world: { lighting: 'night', overlay: 'night_lights', palette: 'night_deep', mood: 'dim' } },
+  'q10.any_pretty': { source: 'q10.any_pretty', caption: '光线刚刚好，风也刚刚好。', world: { lighting: 'dusk', overlay: 'dusk_glow', palette: 'dusk_warm', mood: 'warm' } },
+};
+const ATMOSPHERE_DEFAULT = { source: 'default', caption: '晚风把两个人的影子拉得很长。', world: { lighting: 'default', overlay: 'default_glow', palette: 'default_dusk', mood: 'warm' } };
+// Resolved lighting (beats[*].lightingId) → final-picture world input (lighting/overlay/palette/mood).
+const LIGHTING_WORLD = {
+  day: { lighting: 'day', overlay: 'sun_wash', palette: 'daylight', mood: 'bright' },
+  dusk: { lighting: 'dusk', overlay: 'dusk_glow', palette: 'dusk_warm', mood: 'warm' },
+  night: { lighting: 'night', overlay: 'night_lights', palette: 'night_deep', mood: 'dim' },
+};
+// Ending interlude art per lighting. The engine endingLayers kit only ships the dusk two-person pair
+// (bg_dusk + a_stand/b_wave); dedicated day/night ending art is pending (asset gap, reported as
+// unsupported upstream), so those lightings reuse the dusk pair while caption + world carry the real
+// lighting/overlay/palette difference.
+const ENDING_ART = {
+  day: { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], artPending: true },
+  dusk: { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], artPending: false },
+  night: { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], artPending: true },
+  default: { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], artPending: false },
+};
+const REVEAL_MODES = ['after_action', 'on_enter', 'on_read'];
+const ROLE_SPEAKER = { sender: 'sender', recipient: 'recipient' };
+
+function lookFor(catalog, templateId) {
+  return catalog.characterTemplates.find((t) => t.id === templateId)?.look ?? catalog.characterTemplates[0]?.look;
+}
+
+/**
+ * @param plan ResolvedPlan.plan (READY_TO_CONFIRM)
+ * @param opts {catalog, storyId, albumPhoto?:{src,caption}, characters?:{recipient:string,sender:string}}
+ */
+export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, albumPhotos = {}, characters = {} } = {}) {
+  if (!plan || plan.flowVersion !== 'answer_to_game_v1' || ![1, 2].includes(plan.planSchema)) throw Object.assign(new Error('not an answer-to-game plan'), { code: 'PLAN_INVALID' });
+  const beat = plan.beats?.[0];
+  if (!beat || !beat.recipeId || !beat.sceneId || !beat.actionId) throw Object.assign(new Error('plan has no executable beat'), { code: 'NEEDS_INPUT', fields: ['plan.beats'] });
+  const sender = plan.names?.sender?.trim();
+  const recipient = plan.names?.recipient?.trim();
+  if (!sender || !recipient) throw Object.assign(new Error('plan names are incomplete'), { code: 'NEEDS_INPUT', fields: ['names'] });
+  const rcTpl = characters.recipient ?? 't_long_bow';
+  const scTpl = characters.sender ?? 't_short_navy';
+  const openingFrameId = plan.presentation?.openingFrameId ?? 'frame_everyday';
+  const chapterOne = { id: 'c1', period: OPENING_PERIODS[openingFrameId] ?? '那件事', title: beat.propLabel || '那天的动作', goal: '' };
+  const chapterTwo = { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完作者留下的信。' };
+  const diagnostics = { compiler: ANSWER_STORY_COMPILER_VERSION, planCompiler: ANSWER_COMPILER_VERSION, templateVersion: plan.templateVersion ?? ANSWER_TEMPLATE_VERSION,
+    planSchema: plan.planSchema, planHash: null, mapping: [], systemText: [], visualAction: beat.recipeId, album: { kind: 'generic-illustration-labelled', count: 0 } };
+  const sys = (where, text) => { diagnostics.systemText.push({ where, text }); return text; };
+  const user = (where, field, text) => { diagnostics.mapping.push({ where, field }); return escUser(text); };
+  const closing = plan.ending?.closingText?.trim();
+  const endingFrame = plan.ending?.frameId ?? 'frame_everyday';
+  const letterStepId = plan.beats.length > 1 ? 's_final' : 's02';
+  // revealAt moves where the player first sees the author's original words (after the action / on entering / when reading the letter).
+  const revealAt = REVEAL_MODES.includes(beat.revealAt) ? beat.revealAt : 'after_action';
+  const quoteLanding = revealAt === 'on_read' ? letterStepId : 's01';
+  const quote = user(`steps[${quoteLanding}].lines.quote`, 'beats[0].quote', beat.quote);
+  const quoteLines = paginate(beat.quote).map((p, i) => ({ speaker: ROLE_SPEAKER.sender, text: user(`steps[${quoteLanding}].lines.quote[${i}]`, 'beats[0].quote', p) }));
+  const preQuotes = revealAt === 'on_enter' ? quoteLines : [];
+  const postQuotes = revealAt === 'after_action' ? quoteLines : [];
+  const readQuotes = revealAt === 'on_read' ? quoteLines : [];
+  // Blank closing: the system ending must still identify who it is from/to (the engine replaces
+  // {sender}/{recipient}). With author closing text the author's words are shown verbatim, never rewritten.
+  const letterBody = closing
+    ? user('ending.letter', 'ending.closingText', closing)
+    : sys('ending.letter', `${ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。'}\n\n给{recipient}，来自{sender}。`);
+  const letter = `{recipient}：\n\n${letterBody}\n\n{sender}`;
+  // Q01 occasion frame drives the opening period and the closing system frame.
+  const finale = sys('ending.finale', FINALES[openingFrameId] ?? '给{recipient}，来自{sender}。');
+  // Q28 sign-off frame: used as the letter body when the author wrote none; with author text it becomes
+  // the neutral system ending after the letter step so the frame always reaches the final story.
+  const endingFrameText = ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。';
+  const letterDone = closing ? [{ speaker: 'sender', text: sys(`steps[${letterStepId}].done`, endingFrameText) }] : null;
+  // Q10 atmosphere: beats[*].lightingId (falling back to presentation) drives the final picture's
+  // lighting/overlay/palette and the world generation input; the author's option picks the caption.
+  const atmoId = plan.presentation?.atmosphereOptionId ?? null;
+  const lightingId = beat.lightingId ?? plan.presentation?.lightingId ?? null;
+  const rainFallback = atmoId === 'q10.rainy';
+  const worldBase = rainFallback || !lightingId ? ATMOSPHERE_DEFAULT.world : LIGHTING_WORLD[lightingId] ?? ATMOSPHERE_DEFAULT.world;
+  const world = { ...worldBase, source: rainFallback ? 'fallback:default_lighting' : atmoId ?? lightingId ?? 'default' };
+  const caption = !rainFallback && ATMOSPHERE[atmoId] ? ATMOSPHERE[atmoId].caption : ATMOSPHERE_DEFAULT.caption;
+  const endingArt = ENDING_ART[world.lighting] ?? ENDING_ART.default;
+  const chapterGoal = sys('chapters[c1].goal', beat.actionId === 'walk_together' ? '走到终点，和{sender}并肩走完这一小段。' : beat.actionId === 'keepsake' ? '打开信封，读一读那件只有你们记得的事。' : '接过那件东西，听{sender}把那句话说完。');
+  chapterOne.goal = chapterGoal;
+  const timeLine = beat.placeLabel ? [{ speaker: 'recipient', text: user('steps[s01].lines.place', 'beats[0].placeLabel', beat.placeLabel) }] : [];
+  const albumImages = plan.beats.map((b, i) => {
+    const photo = albumPhotos[b.memoryId] ?? (plan.beats.length === 1 ? albumPhoto : null);
+    return photo
+      ? { id: `memory_0${i + 1}`, theme: 'photo', title: user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`), caption: user(`album.images[${i}].caption`, `beats[${i}].photoCaption`, photo.caption || b.quote), src: photo.src }
+      : { id: `memory_0${i + 1}`, theme: b.actionId === 'walk_together' ? 'track' : 'bench', title: `${user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`)}（布景插图）`, caption: `${sys(`album.images[${i}].label`, '布景插图，不是真实照片。')}${user(`album.images[${i}].caption`, `beats[${i}].quote`, b.quote)}` };
+  });
+  if (albumPhoto || Object.keys(albumPhotos).length) diagnostics.album = { kind: 'user-photo', count: albumImages.filter((x) => x.theme === 'photo').length };
+
+  let scene;
+  let stepOne;
+  let chapterOneTitle;
+  let multiSteps = null;
+  let multiChapters = null;
+  let multiStart = null;
+  const multiReadQuotes = [];
+  if (plan.beats.length > 1) {
+    chapterOneTitle = '记忆路上的三件事';
+    scene = {
+      id: 'memory_path', name: '记忆路上的三件事', layout: 'memory_path', music: 'theme', exits: [],
+      interactables: [
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'walk_companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '我们一件一件把它们走回来。') }] },
+        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '杯子已经交到手里了。') }] },
+        { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] },
+        { id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] },
+        { id: 'photo_frame', kind: 'object', anchor: 'photo_frame', sprite: 'album_table', label: '看照片', idle: [{ speaker: 'recipient', text: sys('photo_frame.idle', '照片已经放进相册。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'final_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先把三件事都走完。' }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
+      ],
+    };
+    multiStart = { scene: 'memory_path', spawn: 'start' };
+    multiChapters = [
+      { id: 'c1', period: '三件事', title: '记忆路上的三件事', goal: sys('chapters[c1].goal', '沿着这条路，把三件确认过的事一件件走回来。') },
+      { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完作者留下的信。' },
+    ];
+    multiSteps = plan.beats.map((b, i) => {
+      const stepId = `s${i + 1}`;
+      const bReveal = REVEAL_MODES.includes(b.revealAt) ? b.revealAt : 'after_action';
+      const landing = bReveal === 'on_read' ? 's_final' : stepId;
+      const qLines = paginate(b.quote).map((p, j) => ({ speaker: ROLE_SPEAKER.sender, text: user(`steps[${landing}].lines.quote[${j}]`, `beats[${i}].quote`, p) }));
+      const pre = bReveal === 'on_enter' ? qLines : [];
+      const post = bReveal === 'after_action' ? qLines : [];
+      if (bReveal === 'on_read') multiReadQuotes.push(...qLines);
+      const target = b.actionId === 'handoff' ? 'drink_cup' : b.actionId === 'walk_together' ? 'finish_line' : 'envelope';
+      const title = b.actionId === 'handoff' ? `接过${b.propLabel || '东西'}` : b.actionId === 'walk_together' ? '并肩走完这一小段' : '打开长椅旁的信封';
+      const visualAction = b.actionId === 'handoff'
+        ? { type: 'handoff', actor: b.actorRole, target: b.targetRole, prop: 'drink_cup', durationMs: 1500 }
+        : b.actionId === 'walk_together'
+          ? { type: 'walk_together', actor: b.actorRole === 'recipient' ? 'sender' : b.actorRole, target: b.targetRole === 'sender' ? 'recipient' : b.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 }
+          : { type: 'keepsake', prop: 'envelope', durationMs: 800 };
+      return {
+        id: stepId, chapter: 'c1', scene: 'memory_path', title, hint: '走近高亮目标，按 E 或点操作键。',
+        trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
+        lines: [...pre, { speaker: 'recipient', text: sys(`steps[${stepId}].lines.open`, '这一幕按你确认的动作发生。') }, ...post],
+        reward: [`memory_0${i + 1}`],
+      };
+    });
+    multiSteps.push({ id: 's_final', chapter: 'c2', scene: 'memory_path', title: '读完最后一封信', hint: '信在路的尽头。',
+      trigger: { type: 'interact', target: 'final_letter' }, requires: [`s${plan.beats.length}`], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }, ...multiReadQuotes],
+      ...(letterDone ? { done: letterDone } : {}) });
+    stepOne = multiSteps[0];
+  } else if (beat.actionId === 'handoff') {
+    chapterOneTitle = '校园入口 · 宿舍门口';
+    scene = {
+      id: 'campus_entry', name: '校园入口 · 宿舍门口', layout: 'campus', music: 'theme', exits: [],
+      interactables: [
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'entry_giver', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '那杯还热着。') }] },
+        { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', '杯子已经交到手里了。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'entry_walk_end', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先把那杯豆浆接过来。' }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
+      ],
+    };
+    stepOne = {
+      id: 's01', chapter: 'c1', scene: 'campus_entry', title: `接过${beat.propLabel || '那杯饮料'}`, hint: '走近 {sender} 手边的杯子，按 E 或点操作键。',
+      trigger: { type: 'interact', target: 'drink_cup' },
+      visualAction: { type: 'handoff', actor: beat.actorRole, target: beat.targetRole, prop: 'drink_cup', durationMs: 1500 },
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '宿舍门口的风有点凉。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
+    };
+  } else if (beat.actionId === 'walk_together') {
+    chapterOneTitle = '操场 · 最后一小段';
+    scene = {
+      id: 'track', name: '操场 · 最后一小段', layout: 'track', music: 'theme', exits: [],
+      interactables: [
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'walk_companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '再走一小段吧。') }] },
+        { id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'track_letter', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先一起走完这一小段。' }], idle: [{ speaker: 'recipient', text: '信放在跑道外侧的小桌上。' }], action: 'ending' },
+      ],
+    };
+    stepOne = {
+      id: 's01', chapter: 'c1', scene: 'track', title: '并肩走完这一小段', hint: '走到终点线旁，按 E 或点操作键，两个人会先靠拢再一起走。',
+      trigger: { type: 'interact', target: 'finish_line' },
+      visualAction: { type: 'walk_together', actor: beat.actorRole === 'recipient' ? 'sender' : beat.actorRole, target: beat.targetRole === 'sender' ? 'recipient' : beat.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 },
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '两个人并肩走完了这一小段。') }, ...postQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.close', '谁也没有先停下来。') }], reward: ['memory_01'],
+    };
+  } else if (beat.actionId === 'keepsake') {
+    chapterOneTitle = '公园 · 长椅旁的信';
+    scene = {
+      id: 'park', name: '公园 · 长椅旁', layout: 'park', music: 'theme', exits: [],
+      interactables: [
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '长椅旁边有一样东西。') }] },
+        { id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] },
+        { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: '先看看长椅旁的信封。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
+      ],
+    };
+    stepOne = {
+      id: 's01', chapter: 'c1', scene: 'park', title: '打开长椅旁的信封', hint: '长椅右边有一个信封，走近按 E 或点操作键。',
+      trigger: { type: 'interact', target: 'envelope' },
+      visualAction: { type: 'keepsake', prop: 'envelope', durationMs: 800 },
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '信封没有封口。') }, ...postQuotes, ...timeLine], reward: ['memory_01'],
+    };
+  } else {
+    throw Object.assign(new Error(`unsupported action ${beat.actionId}`), { code: 'NEEDS_INPUT', fields: ['beat.actionId'] });
+  }
+
+  const story = {
+    schemaVersion: 2,
+    id: storyId,
+    title: '给{recipient}的一段回忆',
+    subtitle: '我记忆里的可爱的你',
+    language: 'zh-CN',
+    player: 'recipient',
+    credits: '「我记忆里的可爱的你」· 原话与事实由作者确认',
+    start: multiStart ?? { scene: scene.id, spawn: beat.actionId === 'handoff' ? 'entry_start' : beat.actionId === 'walk_together' ? 'walk_start' : 'from_town' },
+    characters: [
+      { id: 'recipient', name: escUser(recipient), role: 'player', look: lookFor(catalog, rcTpl) },
+      { id: 'sender', name: escUser(sender), role: 'companion', look: lookFor(catalog, scTpl) },
+    ],
+    chapters: multiChapters ?? [
+      { id: 'c1', period: chapterOne.period, title: chapterOneTitle, goal: chapterOne.goal },
+      chapterTwo,
+    ],
+    items: [{ id: 'note', name: '那天的便条', icon: 'note', desc: '{sender}留下的便条。' }],
+    album: { slots: albumImages.length, images: albumImages },
+    scenes: [scene],
+    steps: multiSteps ?? [
+      stepOne,
+      { id: 's02', chapter: 'c2', scene: scene.id, title: '读完最后一封信', hint: scene.id === 'campus_entry' ? '信在校园入口东边的小桌上。' : scene.id === 'track' ? '信放在跑道外侧的小桌上。' : '信在池塘边的小桌上。',
+        trigger: { type: 'interact', target: 'final_letter' }, requires: ['s01'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }, ...readQuotes],
+        ...(letterDone ? { done: letterDone } : {}) },
+    ],
+    minigames: {},
+    ending: {
+      letterTo: 'recipient', letterFrom: 'sender', letter,
+      scenes: [{ bg: endingArt.bg, layers: [...endingArt.layers], caption: sys('ending.scenes[0]', caption) }],
+      finale, afterEnding: ['album', 'title', 'restart'],
+    },
+  };
+  // Hash the exact plan that produced this story; the full story digest is returned separately.
+  diagnostics.planHash = hashPlan(plan);
+  diagnostics.world = world;
+  diagnostics.endingArt = { key: world.lighting, bg: endingArt.bg, layers: [...endingArt.layers], artPending: endingArt.artPending, source: world.source };
+  // Legacy reveal honesty: on_enter keeps compiling as before (old frozen snapshots must read the same),
+  // but the engine plays the visual action BEFORE any step lines, so the quote actually appears after
+  // the action animation — never "on entering the scene". New forms no longer offer this option.
+  if (plan.beats.some((b) => b.revealAt === 'on_enter')) diagnostics.revealNote = 'on_enter（一进入场景就显示原话）是旧选项：引擎先播动作再显示台词，原话实际在动作动画后出现，没有真正的进场揭示。新表单已移除该选项，旧草稿需改选并重新确认后才能生成新作品。';
+  const contentHash = crypto.createHash('sha256').update(JSON.stringify(story)).digest('hex');
+  return { story, diagnostics, contentHash, planHash: diagnostics.planHash, world };
+}
+
+function hashPlan(plan) {
+  const canon = (v) => v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(canon).join(',')}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`;
+  return crypto.createHash('sha256').update(canon(plan), 'utf8').digest('hex');
+}

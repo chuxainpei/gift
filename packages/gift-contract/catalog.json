@@ -1,0 +1,82 @@
+{
+  "catalogVersion": "catalog-2026.11.05-2",
+  "templateVersion": "pls-gift-1.2.0",
+  "storySchemaVersion": 2,
+  "routes": [
+    {
+      "routeId": "free_short",
+      "title": "小屋信箱 → 公园长椅",
+      "plans": ["free"],
+      "scenes": [
+        { "sceneId": "S01", "name": "家门口的小路与信箱", "layout": "town" },
+        { "sceneId": "S04", "name": "公园长椅", "layout": "park" }
+      ],
+      "status": "available",
+      "fitsCategories": ["park", "street", "home", "library", "campus", "cafe", "online", "other"],
+      "description": "两个场景：在家门口的信箱读开场便条，走到公园长椅旁找到那件纪念物，读到你写下的原话，最后打开结尾信。",
+      "targetMinutes": "2–3（体验目标，未实测前不作承诺）",
+      "thumbnail": "img/route-free-short.png"
+    },
+    {
+      "routeId": "campus",
+      "title": "校园路线：小屋 → 校园长廊 → 图书馆 → 庆祝房间",
+      "plans": ["full"],
+      "scenes": [
+        { "sceneId": "S01", "name": "小屋与信箱", "layout": "town" },
+        { "sceneId": "S02", "name": "校园长廊", "layout": "campus" },
+        { "sceneId": "S03", "name": "图书馆", "layout": "library" },
+        { "sceneId": "S06", "name": "庆祝房间", "layout": "celebration" }
+      ],
+      "status": "preparing",
+      "fitsCategories": ["campus", "library"],
+      "description": "完整礼物路线，准备中：路线编译与通关验证尚未完成，暂不提供生成。",
+      "thumbnail": null
+    },
+    {
+      "routeId": "daily",
+      "title": "日常路线：小屋 → 公园长椅 → 傍晚花园 → 庆祝房间",
+      "plans": ["full"],
+      "scenes": [
+        { "sceneId": "S01", "name": "小屋与信箱", "layout": "town" },
+        { "sceneId": "S04", "name": "公园长椅", "layout": "park" },
+        { "sceneId": "S05", "name": "傍晚花园", "layout": null },
+        { "sceneId": "S06", "name": "庆祝房间", "layout": "celebration" }
+      ],
+      "status": "preparing",
+      "fitsCategories": ["home", "park", "street", "cafe"],
+      "description": "完整礼物路线，准备中：S05 傍晚花园布景尚未制作。",
+      "thumbnail": null
+    }
+  ],
+  "characterTemplates": [
+    { "id": "t_bob_glasses", "label": "短发·圆眼镜", "look": { "skin": "#f6d7c3", "hair": "#3e2f2f", "hairStyle": "bob", "top": "#f4d58d", "bottom": "#7c8db0", "glasses": true, "shoes": "#6a5048" } },
+    { "id": "t_long_bow", "label": "长发·蝴蝶结", "look": { "skin": "#f6d7c3", "hair": "#4b3434", "hairStyle": "long", "top": "#f7efe0", "bottom": "#9cc09a", "skirt": true, "bow": true, "accent": "#e58c9a", "shoes": "#7a5a52" } },
+    { "id": "t_short_navy", "label": "短发·藏青外套", "look": { "skin": "#f3d2bc", "hair": "#2f2b33", "hairStyle": "short", "top": "#5b6f94", "bottom": "#d9c7a6", "shoes": "#5a4a48", "accent": "#f0c070" } },
+    { "id": "t_ponytail_pink", "label": "马尾·粉色毛衣", "look": { "skin": "#f2d0bd", "hair": "#6b4a3a", "hairStyle": "ponytail", "top": "#e9a6a6", "bottom": "#5b6f94", "shoes": "#5a4a48" } },
+    { "id": "t_short_cap", "label": "短发·鸭舌帽", "look": { "skin": "#eac4a8", "hair": "#3a3030", "hairStyle": "short", "top": "#9fc4a8", "bottom": "#6b7a90", "cap": "#e0a050", "shoes": "#4a4040" } },
+    { "id": "t_bun_green", "label": "丸子头·绿色上衣", "look": { "skin": "#f6d7c3", "hair": "#5a4040", "hairStyle": "bun", "top": "#7fa38a", "bottom": "#e8dcc4", "shoes": "#6a5048" } },
+    { "id": "t_long_purple", "label": "长发·淡紫裙子", "look": { "skin": "#f0d4c4", "hair": "#2a2a30", "hairStyle": "long", "top": "#c9b6e4", "bottom": "#6b6480", "skirt": true, "shoes": "#5a4a48" } },
+    { "id": "t_short_white_glasses", "label": "短发·白衬衫·眼镜", "look": { "skin": "#f3d2bc", "hair": "#3a3434", "hairStyle": "short", "top": "#f0f0e8", "bottom": "#4a5a7a", "glasses": true, "shoes": "#3a3434" } }
+  ],
+  "products": [
+    { "productId": "free_trial", "plan": "free", "enabled": true, "priceMinor": 0, "currency": "CNY", "retentionDays": 30 },
+    { "productId": "paid_gift", "plan": "paid", "enabled": false, "priceMinor": null, "currency": "CNY", "retentionDays": 365, "payment": "manual_qr", "appliesTo": "an existing READY free gift", "disabledReason": "static default; GET /catalog returns the live state (enabled only when PRICE_PAID_GIFT_FEN is set, a collection QR is uploaded and ADMIN_TOKEN exists)" },
+    { "productId": "full_gift", "plan": "full", "enabled": false, "priceMinor": null, "currency": "CNY", "retentionDays": 365, "disabledReason": "四场景路线与照片角色尚未完成验证，暂不出售；报告参考价 ¥139 仅为报价假设，不对外报价" }
+    ],
+  "pricing": {
+    "currency": "CNY",
+    "baseMinor": 13900,
+    "npcIncluded": 2,
+    "npcExtraMinor": 3900,
+    "regions": [
+      { "code": "CN", "label": "中国大陆", "labelEn": "China", "game": "¥139", "npc": "¥39" },
+      { "code": "US", "label": "美国", "labelEn": "United States", "game": "$29.90", "npc": "$5" },
+      { "code": "EU", "label": "欧元区", "labelEn": "Euro-using countries", "game": "€24.9", "npc": "€5" },
+      { "code": "JP", "label": "日本", "labelEn": "Japan", "game": "¥2,990", "npc": "¥790" },
+      { "code": "KR", "label": "韩国", "labelEn": "South Korea", "game": "₩29,990", "npc": "₩6,900" },
+      { "code": "BR", "label": "巴西", "labelEn": "Brazil", "game": "R$99.9", "npc": "R$29" },
+      { "code": "ID", "label": "印度尼西亚", "labelEn": "Indonesia", "game": "Rp344.990", "npc": "Rp89.990" },
+      { "code": "ZZ", "label": "其他地区", "labelEn": "Other countries", "game": "$24.9", "npc": "$5" }
+    ]
+  }
+}

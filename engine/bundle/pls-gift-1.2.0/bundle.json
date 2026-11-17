@@ -1,0 +1,19 @@
+{
+ "templateVersion": "pls-gift-1.2.0",
+ "engineSourceHash": "9a8243c17999a95dd5e392c7e4cdf1555675770f6f6f6ec0489e576a60282c48",
+ "files": [
+  {
+   "file": "app/index-2hNJNEIf.css",
+   "sha256": "ad16465bdcf1c36c114426e85d806d3ebe6282e3e13bab681aaee0d95cc4c682"
+  },
+  {
+   "file": "app/index-CcBUmehA.js",
+   "sha256": "e86f7dcfd8a6d1d74890812bae8d47399e2bc43adfa5d3c0f03f370a65e920ff"
+  },
+  {
+   "file": "index.html",
+   "sha256": "ffcadfd389686967bcf0b2dc66236d161f03a0fa0645678bf97947c042398781"
+  }
+ ],
+ "bundleHash": "d33b12164ab6ecbde6db0ff151f73838c9aff0380eddd5dc7eeb457ec9af29cf"
+}

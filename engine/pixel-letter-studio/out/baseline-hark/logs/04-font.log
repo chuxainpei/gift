@@ -1,0 +1,5 @@
+$ python3 tools/make_font.py --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/stage/assets/fonts/game.woff2
+
+{"font": "out/baseline-hark/stage/assets/fonts/game.woff2", "requested": 626, "covered": 626, "missing": "", "bytes": 22580}
+
+exit 0

@@ -1,0 +1,75 @@
+$ node tests/e2e/playthrough.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/evidence/desktop --mode desktop
+
+[   2.0s] screenshot 01-title.png
+[   2.1s] PASS title shows story title
+[   2.1s] PASS pixel CJK font loaded (no tofu fallback needed)
+[   2.1s] PASS audio not started before first interaction
+[   2.8s] screenshot 02-help.png
+[   3.3s] PASS audio unlocked by the first click and music playing — {"unlocked":true,"musicPlaying":true,"lastSfx":"select"}
+[   4.6s] screenshot 03-chapter-card.png
+[   5.3s] screenshot 04-scene-town.png
+[  13.1s] screenshot 05-prereq-blocked.png
+[  13.1s] PASS prerequisite enforced: "去木桥边找阿澈" not completable before "看看家门口的信箱" — dialog: 嘿，小满！先别急着找我——你家门口的信箱里，有东…
+[  16.2s] screenshot 06-locked-exit.png
+[  16.2s] PASS locked exit "town_to_campus" blocks until its step is done — 先去桥边找阿澈吧，他好像在等你。
+[  24.7s] ✓ s01 看看家门口的信箱  (scene=town, album 0/6, items 1)
+[  25.1s] screenshot 07-album-early.png
+[  33.1s] ✓ s02 去木桥边找阿澈  (scene=town, album 1/6, items 2)
+[  33.1s] → exit town_to_campus (town → campus)
+[  36.7s] screenshot 08-scene-campus.png
+[  36.7s] ✓ s03 沿着东边小路去学校  (scene=campus, album 1/6, items 2)
+[  42.1s] ✓ s04 在球场边找到阿澈  (scene=campus, album 1/6, items 2)
+[  43.8s] ✓ s05 坐上球场边的长椅  (scene=campus, album 2/6, items 3)
+[  43.8s] → exit campus_to_classroom (campus → classroom)
+[  47.7s] screenshot 09-scene-classroom.png
+[  47.7s] ✓ s06 走进教学楼的教室  (scene=classroom, album 2/6, items 3)
+[  51.0s] screenshot 10-dialogue.png
+[  57.7s] ✓ s07 听完同学们的祝福  (scene=classroom, album 2/6, items 3)
+[  60.7s] ✓ s08 和讲台上的蛋糕合影  (scene=classroom, album 3/6, items 4)
+[  60.7s] → exit classroom_to_library (classroom → library)
+[  65.3s] screenshot 11-scene-library.png
+[  65.4s] ✓ s09 去旧图书馆  (scene=library, album 3/6, items 4)
+[  71.2s] screenshot 12-prereq-blocked.png
+[  71.2s] PASS prerequisite enforced: "在靠窗的书架找到旧借书卡" not completable before "向林老师打听旧借书卡" — dialog: 书架上满满都是书，不知道从哪里找起……问问林老师…
+[  74.2s] ✓ s10 向林老师打听旧借书卡  (scene=library, album 3/6, items 4)
+[  77.4s] ✓ s11 在靠窗的书架找到旧借书卡  (scene=library, album 3/6, items 5)
+[  79.5s] screenshot 13-puzzle-start.png
+[  81.1s] screenshot 14-puzzle-midway.png
+[  82.5s] PASS puzzle solved via real taps
+[  82.5s] screenshot 15-puzzle-solved.png
+[  83.1s] ✓ s12 拼好书页里的旧照片  (scene=library, album 4/6, items 6)
+[  83.1s] → exit library_to_home (library → memory_home)
+[  88.4s] screenshot 16-scene-memory_home.png
+[  88.4s] ✓ s13 回到我们的小屋  (scene=memory_home, album 4/6, items 6)
+[  90.4s] ✓ s14 打开桌上的纪念盒  (scene=memory_home, album 6/6, items 8)
+[  92.5s] PASS album shows 6/6 filled slots — 6
+[  92.6s] screenshot 17-album.png
+[  93.0s] screenshot 18-album-photo.png
+[  93.2s] PASS photo viewer shows captions and next works — 风把我们的故事吹到了这里。 → 第一次并肩坐下的时候，话总说不完。
+[  93.8s] ✓ s15 翻看六格回忆相册  (scene=memory_home, album 6/6, items 8)
+[  93.8s] → exit home_to_celebration (memory_home → celebration)
+[  97.5s] screenshot 19-scene-celebration.png
+[  97.6s] ✓ s16 推开门，去庆祝空间  (scene=celebration, album 6/6, items 8)
+[ 102.8s] screenshot 20-wheel-spinning.png
+[ 102.8s] PASS wheel close disabled while spinning
+[ 104.9s] PASS wheel spin 1: shown result matches the segment under the pointer — #2 愿普通的一天也值得纪念
+[ 108.2s] PASS wheel spin 2: shown result matches the segment under the pointer — #4 愿早餐和晚风都有人分享
+[ 108.3s] screenshot 21-wheel-result.png
+[ 108.9s] ✓ s17 转动祝福转盘  (scene=celebration, album 6/6, items 9)
+[ 116.1s] screenshot 22-ending-letter.png
+[ 116.1s] PASS ending letter shows the story letter text
+[ 116.9s] screenshot 23-ending-pixel-transition.png
+[ 118.3s] screenshot 24-ending-toon-1.png
+[ 120.0s] screenshot 25-ending-toon-2.png
+[ 121.7s] screenshot 26-ending-toon-3.png
+[ 123.4s] screenshot 27-ending-final.png
+[ 123.4s] PASS ending reached with finale + after-ending buttons
+[ 123.4s] PASS state marked ended and every step done — 18/18
+[ 123.8s] screenshot 28-ending-album-revisit.png
+[ 124.5s] screenshot 29-ending-restart-confirm.png
+[ 124.7s] PASS restart cancelled keeps the finished save
+[ 125.3s] PASS confirmed restart resets progress, album and position
+[ 126.5s] screenshot 30-after-restart.png
+[ 126.5s] ALL PASSED — 21/21 checks, scenes town → campus → classroom → library → memory_home → celebration
+
+exit 0

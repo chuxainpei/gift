@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pixel-letter/story.schema.json",
+  "title": "Pixel letter story (runtime schema v2)",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "subtitle", "language", "player", "start", "characters", "chapters", "items", "album", "scenes", "steps", "minigames", "ending"],
+  "additionalProperties": false,
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$|^[a-z][a-z0-9_-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "hex": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+    "line": { "type": "object", "required": ["speaker", "text"], "additionalProperties": false, "properties": { "speaker": { "$ref": "#/definitions/id" }, "text": { "$ref": "#/definitions/text" } } },
+    "lines": { "type": "array", "items": { "$ref": "#/definitions/line" } }
+  },
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "title": { "$ref": "#/definitions/text" },
+    "subtitle": { "type": "string" },
+    "language": { "type": "string" },
+    "player": { "$ref": "#/definitions/id" },
+    "credits": { "type": "string" },
+    "start": { "type": "object", "required": ["scene", "spawn"], "additionalProperties": false, "properties": { "scene": { "$ref": "#/definitions/id" }, "spawn": { "$ref": "#/definitions/id" } } },
+    "characters": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["id", "name", "role"], "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/text" }, "role": { "enum": ["player", "companion", "npc"] },
+        "look": { "type": "object", "additionalProperties": false, "properties": {
+          "skin": { "$ref": "#/definitions/hex" }, "hair": { "$ref": "#/definitions/hex" }, "top": { "$ref": "#/definitions/hex" }, "bottom": { "$ref": "#/definitions/hex" },
+          "shoes": { "$ref": "#/definitions/hex" }, "accent": { "$ref": "#/definitions/hex" }, "cap": { "$ref": "#/definitions/hex" }, "apron": { "$ref": "#/definitions/hex" },
+          "hairStyle": { "enum": ["short", "long", "bob", "bun", "ponytail"] }, "skirt": { "type": "boolean" }, "bow": { "type": "boolean" }, "glasses": { "type": "boolean" } } } } } },
+    "chapters": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "period", "title", "goal"], "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" }, "period": { "$ref": "#/definitions/text" }, "title": { "$ref": "#/definitions/text" }, "goal": { "$ref": "#/definitions/text" } } } },
+    "items": { "type": "array", "items": { "type": "object", "required": ["id", "name", "icon", "desc"], "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/text" }, "icon": { "type": "string" }, "desc": { "$ref": "#/definitions/text" } } } },
+    "album": { "type": "object", "required": ["slots", "images"], "additionalProperties": false, "properties": {
+      "slots": { "type": "integer", "minimum": 1, "maximum": 12 },
+      "images": { "type": "array", "items": { "type": "object", "required": ["id", "theme", "title", "caption"], "additionalProperties": false,
+        "properties": { "id": { "$ref": "#/definitions/id" }, "theme": { "type": "string" }, "title": { "$ref": "#/definitions/text" }, "caption": { "$ref": "#/definitions/text" }, "src": { "type": "string" } } } } } },
+    "scenes": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "name", "layout", "exits", "interactables"], "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/text" }, "layout": { "type": "string" }, "music": { "enum": ["theme", "ending"] },
+        "exits": { "type": "array", "items": { "type": "object", "required": ["id", "zone", "to", "spawn"], "additionalProperties": false,
+          "properties": { "id": { "$ref": "#/definitions/id" }, "zone": { "type": "string" }, "to": { "$ref": "#/definitions/id" }, "spawn": { "type": "string" }, "label": { "type": "string" }, "requires": { "$ref": "#/definitions/id" }, "lockedText": { "type": "string" } } } },
+        "interactables": { "type": "array", "items": { "type": "object", "required": ["id", "kind", "anchor"], "additionalProperties": false,
+          "properties": { "id": { "$ref": "#/definitions/id" }, "kind": { "enum": ["npc", "object"] }, "anchor": { "type": "string" }, "character": { "$ref": "#/definitions/id" }, "sprite": { "type": "string" },
+            "label": { "type": "string", "maxLength": 4 }, "before": { "$ref": "#/definitions/lines" }, "idle": { "$ref": "#/definitions/lines" }, "trigger": { "$ref": "#/definitions/lines" },
+            "action": { "enum": ["album", "ending"] }, "replay": { "type": "string" } } } } } } },
+    "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "chapter", "scene", "title", "trigger"], "additionalProperties": false,
+      "properties": { "id": { "$ref": "#/definitions/id" }, "chapter": { "$ref": "#/definitions/id" }, "scene": { "$ref": "#/definitions/id" }, "title": { "$ref": "#/definitions/text" }, "hint": { "type": "string" },
+        "trigger": { "type": "object", "required": ["type"], "additionalProperties": false, "properties": {
+          "type": { "enum": ["interact", "interact_all", "enter", "minigame", "album"] }, "target": { "type": "string" }, "targets": { "type": "array", "minItems": 2, "items": { "type": "string" } }, "via": { "type": "string" } } },
+        "visualAction": { "type": "object", "required": ["type"], "additionalProperties": false, "properties": {
+          "type": { "enum": ["handoff", "walk_together", "keepsake"] },
+          "actor": { "$ref": "#/definitions/id" }, "target": { "$ref": "#/definitions/id" },
+          "prop": { "type": "string" }, "destinationAnchor": { "type": "string" }, "durationMs": { "type": "integer", "minimum": 200, "maximum": 6000 } } },
+        "requires": { "type": "array", "items": { "$ref": "#/definitions/id" } }, "lines": { "$ref": "#/definitions/lines" }, "done": { "$ref": "#/definitions/lines" },
+        "reward": { "type": "array", "items": { "$ref": "#/definitions/id" } } } } },
+    "minigames": { "type": "object", "additionalProperties": { "oneOf": [
+      { "type": "object", "required": ["type", "title", "image", "cols", "rows", "help", "success"], "additionalProperties": false,
+        "properties": { "type": { "const": "picture_swap" }, "title": { "type": "string" }, "image": { "type": "string" }, "cols": { "type": "integer", "minimum": 2, "maximum": 5 }, "rows": { "type": "integer", "minimum": 1, "maximum": 4 }, "help": { "type": "string" }, "success": { "type": "string" } } },
+      { "type": "object", "required": ["type", "title", "spins", "prizes", "help"], "additionalProperties": false,
+        "properties": { "type": { "const": "fortune_spin" }, "title": { "type": "string" }, "spins": { "type": "integer", "minimum": 1, "maximum": 9 }, "prizes": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "minLength": 1 } }, "help": { "type": "string" } } } ] } },
+    "ending": { "type": "object", "required": ["letterTo", "letterFrom", "letter", "scenes", "finale", "afterEnding"], "additionalProperties": false, "properties": {
+      "letterTo": { "$ref": "#/definitions/id" }, "letterFrom": { "$ref": "#/definitions/id" }, "letter": { "$ref": "#/definitions/text" }, "finale": { "type": "string" },
+      "scenes": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["bg", "layers", "caption"], "additionalProperties": false, "properties": { "bg": { "type": "string" }, "layers": { "type": "array", "items": { "type": "string" } }, "caption": { "type": "string" } } } },
+      "afterEnding": { "type": "array", "items": { "enum": ["album", "title", "restart"] } } } }
+  }
+}

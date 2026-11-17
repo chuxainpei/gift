@@ -1,0 +1,206 @@
+{
+  "mode": "mobile",
+  "prefix": "/deploy/sub/path/",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "touch": true,
+  "browser": "chromium 153.0.8010.0",
+  "renderer": "Phaser CANVAS (default build setting)",
+  "result": "completed",
+  "ok": true,
+  "seconds": 109,
+  "scenesVisited": [
+    "town",
+    "campus",
+    "classroom",
+    "library",
+    "memory_home",
+    "celebration"
+  ],
+  "checks": [
+    {
+      "name": "title shows story title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pixel CJK font loaded (no tofu fallback needed)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio not started before first interaction",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "audio unlocked by the first click and music playing",
+      "ok": true,
+      "detail": "{\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}"
+    },
+    {
+      "name": "puzzle solved via real taps",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "album shows 6/6 filled slots",
+      "ok": true,
+      "detail": "6"
+    },
+    {
+      "name": "photo viewer shows captions and next works",
+      "ok": true,
+      "detail": "风把我们的故事吹到了这里。 → 第一次并肩坐下的时候，话总说不完。"
+    },
+    {
+      "name": "wheel close disabled while spinning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wheel spin 1: shown result matches the segment under the pointer",
+      "ok": true,
+      "detail": "#2 愿普通的一天也值得纪念"
+    },
+    {
+      "name": "ending letter shows the story letter text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ending reached with finale + after-ending buttons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "state marked ended and every step done",
+      "ok": true,
+      "detail": "18/18"
+    },
+    {
+      "name": "restart cancelled keeps the finished save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "title offers 继续 for the finished journey",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no console errors / page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no failed or 4xx/5xx requests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "all 227 requests same-origin under /deploy/sub/path/",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "abortedByNavigation": [],
+  "requestCount": 227,
+  "screenshots": [
+    "01-title.png",
+    "02-help.png",
+    "03-chapter-card.png",
+    "04-scene-town.png",
+    "05-scene-campus.png",
+    "06-scene-classroom.png",
+    "07-dialogue.png",
+    "08-scene-library.png",
+    "09-puzzle-start.png",
+    "10-puzzle-midway.png",
+    "11-puzzle-solved.png",
+    "12-scene-memory_home.png",
+    "13-album.png",
+    "14-album-photo.png",
+    "15-scene-celebration.png",
+    "16-wheel-spinning.png",
+    "17-wheel-result.png",
+    "18-ending-letter.png",
+    "19-ending-pixel-transition.png",
+    "20-ending-toon-1.png",
+    "21-ending-toon-2.png",
+    "22-ending-toon-3.png",
+    "23-ending-final.png",
+    "24-ending-album-revisit.png",
+    "25-ending-restart-confirm.png",
+    "26-title-after-ending.png"
+  ],
+  "video": null,
+  "log": [
+    "[   1.8s] screenshot 01-title.png",
+    "[   1.8s] PASS title shows story title",
+    "[   1.8s] PASS pixel CJK font loaded (no tofu fallback needed)",
+    "[   1.8s] PASS audio not started before first interaction",
+    "[   2.6s] screenshot 02-help.png",
+    "[   3.3s] PASS audio unlocked by the first click and music playing — {\"unlocked\":true,\"musicPlaying\":true,\"lastSfx\":\"select\"}",
+    "[   4.5s] screenshot 03-chapter-card.png",
+    "[   5.4s] screenshot 04-scene-town.png",
+    "[   7.9s] ✓ s01 看看家门口的信箱  (scene=town, album 0/6, items 1)",
+    "[  16.6s] ✓ s02 去木桥边找阿澈  (scene=town, album 1/6, items 2)",
+    "[  16.6s] → exit town_to_campus (town → campus)",
+    "[  21.1s] screenshot 05-scene-campus.png",
+    "[  21.2s] ✓ s03 沿着东边小路去学校  (scene=campus, album 1/6, items 2)",
+    "[  26.8s] ✓ s04 在球场边找到阿澈  (scene=campus, album 1/6, items 2)",
+    "[  29.0s] ✓ s05 坐上球场边的长椅  (scene=campus, album 2/6, items 3)",
+    "[  29.0s] → exit campus_to_classroom (campus → classroom)",
+    "[  33.1s] screenshot 06-scene-classroom.png",
+    "[  33.1s] ✓ s06 走进教学楼的教室  (scene=classroom, album 2/6, items 3)",
+    "[  36.6s] screenshot 07-dialogue.png",
+    "[  44.3s] ✓ s07 听完同学们的祝福  (scene=classroom, album 2/6, items 3)",
+    "[  47.7s] ✓ s08 和讲台上的蛋糕合影  (scene=classroom, album 3/6, items 4)",
+    "[  47.7s] → exit classroom_to_library (classroom → library)",
+    "[  52.4s] screenshot 08-scene-library.png",
+    "[  52.4s] ✓ s09 去旧图书馆  (scene=library, album 3/6, items 4)",
+    "[  55.9s] ✓ s10 向林老师打听旧借书卡  (scene=library, album 3/6, items 4)",
+    "[  60.0s] ✓ s11 在靠窗的书架找到旧借书卡  (scene=library, album 3/6, items 5)",
+    "[  62.4s] screenshot 09-puzzle-start.png",
+    "[  64.2s] screenshot 10-puzzle-midway.png",
+    "[  65.8s] PASS puzzle solved via real taps",
+    "[  65.9s] screenshot 11-puzzle-solved.png",
+    "[  66.8s] ✓ s12 拼好书页里的旧照片  (scene=library, album 4/6, items 6)",
+    "[  66.8s] → exit library_to_home (library → memory_home)",
+    "[  72.3s] screenshot 12-scene-memory_home.png",
+    "[  72.4s] ✓ s13 回到我们的小屋  (scene=memory_home, album 4/6, items 6)",
+    "[  74.9s] ✓ s14 打开桌上的纪念盒  (scene=memory_home, album 6/6, items 8)",
+    "[  77.4s] PASS album shows 6/6 filled slots — 6",
+    "[  77.6s] screenshot 13-album.png",
+    "[  78.0s] screenshot 14-album-photo.png",
+    "[  78.3s] PASS photo viewer shows captions and next works — 风把我们的故事吹到了这里。 → 第一次并肩坐下的时候，话总说不完。",
+    "[  79.0s] ✓ s15 翻看六格回忆相册  (scene=memory_home, album 6/6, items 8)",
+    "[  79.0s] → exit home_to_celebration (memory_home → celebration)",
+    "[  83.0s] screenshot 15-scene-celebration.png",
+    "[  83.0s] ✓ s16 推开门，去庆祝空间  (scene=celebration, album 6/6, items 8)",
+    "[  88.7s] screenshot 16-wheel-spinning.png",
+    "[  88.7s] PASS wheel close disabled while spinning",
+    "[  90.7s] PASS wheel spin 1: shown result matches the segment under the pointer — #2 愿普通的一天也值得纪念",
+    "[  90.9s] screenshot 17-wheel-result.png",
+    "[  91.8s] ✓ s17 转动祝福转盘  (scene=celebration, album 6/6, items 9)",
+    "[  99.5s] screenshot 18-ending-letter.png",
+    "[  99.5s] PASS ending letter shows the story letter text",
+    "[ 100.4s] screenshot 19-ending-pixel-transition.png",
+    "[ 101.8s] screenshot 20-ending-toon-1.png",
+    "[ 103.6s] screenshot 21-ending-toon-2.png",
+    "[ 105.4s] screenshot 22-ending-toon-3.png",
+    "[ 107.1s] screenshot 23-ending-final.png",
+    "[ 107.1s] PASS ending reached with finale + after-ending buttons",
+    "[ 107.2s] PASS state marked ended and every step done — 18/18",
+    "[ 107.7s] screenshot 24-ending-album-revisit.png",
+    "[ 108.5s] screenshot 25-ending-restart-confirm.png",
+    "[ 108.8s] PASS restart cancelled keeps the finished save",
+    "[ 109.2s] PASS title offers 继续 for the finished journey",
+    "[ 109.4s] screenshot 26-title-after-ending.png"
+  ]
+}

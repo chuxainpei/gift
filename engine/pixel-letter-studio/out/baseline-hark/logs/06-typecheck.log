@@ -1,0 +1,4 @@
+$ /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/node_modules/.bin/tsc --noEmit -p tsconfig.json
+
+
+exit 0

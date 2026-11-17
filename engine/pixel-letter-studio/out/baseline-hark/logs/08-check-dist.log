@@ -1,0 +1,22 @@
+$ node tools/check-dist.mjs --dist /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/dist --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json
+
+PASS  index.html references are relative: ./app/index-B1njk201.js, ./app/index-BPYnZYkr.css
+PASS  index.html references exist
+PASS  all 114 assets referenced by world.json (+font) exist
+PASS  every shipped asset (113) is in assets-manifest.json
+PASS  manifest sha256 matches every file
+PASS  every manifest entry records tool, generation, licence and replace method
+PASS  no orphan assets
+PASS  no private paths / localhost / credentials in shipped text
+PASS  no root-absolute /assets /app /data URLs in JS/CSS
+PASS  no external URLs in index.html / CSS
+INFO  10 URL strings inside bundled library code (Phaser licence/credit strings, never requested); runtime requests are checked by the e2e network log
+PASS  data/story.json equals the input story (minus local album src paths)
+PASS  story text is not compiled into the JS bundle (content loaded from data/story.json)
+PASS  subset CJK pixel font present
+PASS  served at "/": 125 URLs → 200
+PASS  served at "/deploy/sub/path/letter/": 125 URLs → 200
+
+ALL PASSED (0 failures, 124 files)
+
+exit 0

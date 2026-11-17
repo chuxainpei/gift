@@ -1,0 +1,5 @@
+$ python3 tools/make_assets.py --story /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/stories/xiaoman.json --out /workspace/projects/01b7f731-e2fb-4a86-b98d-b57876b42c29/web-product/engine/pixel-letter-studio/out/baseline-hark/stage
+
+assets: 113 files, layouts=['campus', 'celebration', 'classroom', 'library', 'memory_home', 'town'], props=49
+
+exit 0
