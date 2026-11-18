@@ -54,6 +54,41 @@ const ENDING_ART = {
 };
 const REVEAL_MODES = ['after_action', 'on_enter', 'on_read'];
 const ROLE_SPEAKER = { sender: 'sender', recipient: 'recipient' };
+// Every beat of a multi-beat gift plays inside the same `memory_path` scene, so the narration and the
+// step hint have to name the beat's own prop: otherwise two handoff beats read back the same sentence
+// twice and the player cannot tell which thing they just picked up.
+const BEAT_PROP_FALLBACK = { handoff: '那份心意', walk_together: '终点线', keepsake: '信封' };
+function beatProp(beat) {
+  const raw = String(beat.propLabel ?? '').trim();
+  return raw ? escUser(raw) : (BEAT_PROP_FALLBACK[beat.actionId] || '那份心意');
+}
+// ord = 1-based position among beats that share this actionId; it only kicks in to keep repeats apart.
+function beatOpenLine(beat, ord, prop) {
+  const warm = /[热暖温烫]/.test(`${beat.propLabel || ''} ${beat.quote || ''}`);
+  if (beat.actionId === 'handoff') {
+    if (beat.actorRole === 'recipient') {
+      if (ord === 1) return warm ? `我像那天一样把${prop}递过去，{sender}接住的时候还热着。` : `我像那天一样把${prop}递过去，{sender}稳稳接住了。`;
+      if (ord === 2) return `接着我把${prop}又递过去，{sender}还是那样笑着接住了。`;
+      return `再到${prop}的时候，我递过去，{sender}伸手就接住了。`;
+    }
+    if (ord === 1) return warm ? `我像那天一样从{sender}手里接过${prop}，掌心还是暖的。` : `我像那天一样从{sender}手里接过${prop}，这件小事我一直记得。`;
+    if (ord === 2) return `接着是${prop}：{sender}把它递过来，我伸手接住，顺手得像做过很多次。`;
+    return `再到${prop}的时候，还是{sender}递过来、我接住。`;
+  }
+  if (beat.actionId === 'walk_together') {
+    if (ord === 1) return `${prop}就在前面，我们像那天一样并肩走了过去，步子谁也没加快。`;
+    if (ord === 2) return `接着又走了一段，${prop}还在前面，我们照旧并肩走了过去。`;
+    return `再到${prop}的时候，还是并肩走过去。`;
+  }
+  if (ord === 1) return `长椅旁放着${prop}，边角还是那天的样子。`;
+  if (ord === 2) return `接着是${prop}，还放在长椅的同一个位置。`;
+  return `再到${prop}的时候，长椅上还是那天留下的顺序。`;
+}
+function beatHint(beat, ord, prop) {
+  if (beat.actionId === 'walk_together') return ord === 1 ? `顺着小路往东走，${prop}就在前面。` : `顺着小路往东走，${prop}还在前面。`;
+  if (beat.actionId === 'handoff') return ord === 1 ? `顺着小路往前走，${prop}就在前方的长椅旁。` : `顺着小路往前走，${prop}还在前方的长椅旁。`;
+  return ord === 1 ? `顺着小路往东走，${prop}就在前方的长椅旁。` : `顺着小路往东走，${prop}还在前方的长椅旁。`;
+}
 
 function lookFor(catalog, templateId) {
   return catalog.characterTemplates.find((t) => t.id === templateId)?.look ?? catalog.characterTemplates[0]?.look;
@@ -166,10 +201,17 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       { id: 'c1', period: `${cnCount}件事`, title: chapterOneTitle, goal: sys('chapters[c1].goal', `沿着这条路，把我们记得的${cnCount}件小事一件件走回来。`) },
       { id: 'c2', period: '写给你', title: '结尾信', goal: '读完{sender}写给你的结尾信。' },
     ];
+    const seenActions = new Map();
+    const beatOrdinals = plan.beats.map((b) => {
+      const n = (seenActions.get(b.actionId) || 0) + 1;
+      seenActions.set(b.actionId, n);
+      return n;
+    });
     multiSteps = plan.beats.map((b, i) => {
       const stepId = `s${i + 1}`;
+      const ord = beatOrdinals[i];
+      const prop = beatProp(b);
       const bFromRecipient = b.actorRole === 'recipient';
-      const bWarm = /[热暖温烫]/.test(`${b.propLabel || ''} ${b.quote || ''}`);
       const bReveal = REVEAL_MODES.includes(b.revealAt) ? b.revealAt : 'after_action';
       const landing = bReveal === 'on_read' ? 's_final' : stepId;
       const qLines = paginate(b.quote).map((p, j) => ({ speaker: ROLE_SPEAKER.sender, text: user(`steps[${landing}].lines.quote[${j}]`, `beats[${i}].quote`, p) }));
@@ -178,25 +220,17 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       if (bReveal === 'on_read') multiReadQuotes.push(...qLines);
       const target = b.actionId === 'handoff' ? 'drink_cup' : b.actionId === 'walk_together' ? 'finish_line' : 'envelope';
       const title = b.actionId === 'handoff'
-        ? (bFromRecipient ? (b.propLabel ? `把${escUser(b.propLabel)}递给{sender}` : '把那份心意递给{sender}') : (b.propLabel ? `接过${escUser(b.propLabel)}` : '接过那份心意'))
+        ? (bFromRecipient ? `把${prop}递给{sender}` : `接过${prop}`)
         : b.actionId === 'walk_together'
-          ? '并肩走完这一小段'
-          : '打开长椅旁的信封';
-      const openLine = b.actionId === 'handoff'
-        ? (bFromRecipient ? '我像那天一样把它递过去，{sender}稳稳接住了。' : (bWarm ? '我像那天一样从{sender}手里接过来，掌心还是暖的。' : '我像那天一样从{sender}手里稳稳接了过来。'))
-        : b.actionId === 'walk_together'
-          ? '我们像那天一样，不紧不慢地并肩走了一小段。'
-          : '信封折得很整齐，里面留着那天的字迹。';
+          ? `并肩走过${prop}`
+          : `打开长椅旁的${prop}`;
+      const openLine = beatOpenLine(b, ord, prop);
       const visualAction = b.actionId === 'handoff'
         ? { type: 'handoff', actor: b.actorRole, target: b.targetRole, prop: 'drink_cup', durationMs: 1500 }
         : b.actionId === 'walk_together'
           ? { type: 'walk_together', actor: b.actorRole === 'recipient' ? 'sender' : b.actorRole, target: b.targetRole === 'sender' ? 'recipient' : b.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 }
           : { type: 'keepsake', prop: 'envelope', durationMs: 800 };
-      const hint = b.actionId === 'handoff'
-        ? '顺着小路往前走，就在前方的长椅旁。'
-        : b.actionId === 'walk_together'
-          ? '顺着小路往东走，终点线就在前面。'
-          : '顺着小路往东走，信封就在前方的长椅旁。';
+      const hint = beatHint(b, ord, prop);
       return {
         id: stepId, chapter: 'c1', scene: 'memory_path', title, hint,
         trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
@@ -222,14 +256,15 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     };
     stepOne = {
       id: 's01', chapter: 'c1', scene: 'campus_entry',
-      title: fromRecipient ? (beat.propLabel ? `把${escUser(beat.propLabel)}递给{sender}` : '把那份心意递给{sender}') : (beat.propLabel ? `接过${escUser(beat.propLabel)}` : '接过那份心意'),
-      hint: '就在{sender}身旁，走过去看看。',
+      title: fromRecipient ? `把${propName}递给{sender}` : `接过${propName}`,
+      hint: fromRecipient ? `就在{sender}身旁，把${propName}递过去就行。` : `就在{sender}身旁，走过去接过${propName}。`,
       trigger: { type: 'interact', target: 'drink_cup' },
       visualAction: { type: 'handoff', actor: beat.actorRole, target: beat.targetRole, prop: 'drink_cup', durationMs: 1500 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', fromRecipient ? '我像那天一样把它递过去，{sender}接住的时候笑了笑。' : (isWarmProp ? '我像那天一样从{sender}手里接过来，掌心还是暖的。' : '我像那天一样从{sender}手里接过来，这件小事我一直记得。')) }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', fromRecipient ? `我像那天一样把${propName}递过去，{sender}接住的时候笑了笑。` : (isWarmProp ? `我像那天一样从{sender}手里接过${propName}，掌心还是暖的。` : `我像那天一样从{sender}手里接过${propName}，这件小事我一直记得。`)) }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
     };
   } else if (beat.actionId === 'walk_together') {
     chapterOneTitle = '操场 · 最后一小段';
+    const trackProp = beatProp(beat);
     scene = {
       id: 'track', name: '操场 · 最后一小段', layout: 'track', music: 'theme', exits: [],
       interactables: [
@@ -239,13 +274,14 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       ],
     };
     stepOne = {
-      id: 's01', chapter: 'c1', scene: 'track', title: '并肩走完这一小段', hint: '走到终点线旁，两个人会先靠拢再一起走完这一段。',
+      id: 's01', chapter: 'c1', scene: 'track', title: `并肩走过${trackProp}`, hint: `走到${trackProp}旁，两个人会先靠拢再一起走完这一段。`,
       trigger: { type: 'interact', target: 'finish_line' },
       visualAction: { type: 'walk_together', actor: beat.actorRole === 'recipient' ? 'sender' : beat.actorRole, target: beat.targetRole === 'sender' ? 'recipient' : beat.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '我们沿着跑道，慢慢并肩走完了这一小段。') }, ...postQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.close', '脚步声叠在一起的时候，谁也没有先停下来。') }], reward: ['note', 'memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', `像那天一样，我们沿着跑道慢慢并肩走到了${trackProp}。`) }, ...postQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.close', '脚步声叠在一起的时候，谁也没有先停下来。') }], reward: ['note', 'memory_01'],
     };
   } else if (beat.actionId === 'keepsake') {
     chapterOneTitle = '公园 · 长椅旁的信';
+    const keepProp = beatProp(beat);
     scene = {
       id: 'park', name: '公园 · 长椅旁', layout: 'park', music: 'theme', exits: [],
       interactables: [
@@ -255,10 +291,10 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       ],
     };
     stepOne = {
-      id: 's01', chapter: 'c1', scene: 'park', title: '打开长椅旁的信封', hint: '长椅右边放着一个信封，走过去看看。',
+      id: 's01', chapter: 'c1', scene: 'park', title: `打开长椅旁的${keepProp}`, hint: `长椅右边就是${keepProp}，走过去看看。`,
       trigger: { type: 'interact', target: 'envelope' },
       visualAction: { type: 'keepsake', prop: 'envelope', durationMs: 800 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', '信封没有封口，里面夹着一张写着字的便条。') }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', `长椅旁放着${keepProp}，上面留着那天的字迹。`) }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
     };
   } else {
     throw Object.assign(new Error(`unsupported action ${beat.actionId}`), { code: 'NEEDS_INPUT', fields: ['beat.actionId'] });
