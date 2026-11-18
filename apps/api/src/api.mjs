@@ -25,6 +25,8 @@ export function createApi({ repo, config, mailer, workerInfo }) {
     const pay = paymentState(config);
     return {
       trialEnabled: true,
+      // read-only display value: the landing page and the review page must never hardcode "2 次"
+      freeTrialsPerDay: config.freeTrialsPerDay,
       photoCharactersEnabled: photoCharacters.enabled,
       paymentEnabled: pay.enabled,
       paymentMode: pay.enabled ? 'manual_qr' : 'none', // manual_qr = static collection QR + reference code + human confirmation

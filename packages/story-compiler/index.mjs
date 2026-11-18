@@ -32,7 +32,7 @@ const ENDING_FRAMES = {
   'q28.im_here': '辛苦了，我在。',
   'q28.happy_today': '祝你今天开心。',
 };
-const DEFAULT_ENDING_FRAME = '这段回忆，我想好好留给你。';
+const DEFAULT_ENDING_FRAME = '你说的这件小事，我一直记着。';
 const FINALES = {
   'q01.birthday': '生日快乐，{recipient}。',
   'q01.anniversary': '纪念日快乐，{recipient}。',
@@ -142,7 +142,8 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     ? [{ speaker: 'recipient', text: `${sys('steps[time].prefix', '便条角落写着：')}${user('steps[time].text', 'memories[0].timeText', rawTime)}${/[。！？!?…~～.]$/.test(rawTime) ? '' : sys('steps[time].suffix', '。')}` }]
     : [];
   const periodText = (fallback) => (memory.timeText?.trim() ? user('chapters.period', 'memories[0].timeText', cps(memory.timeText.trim()).slice(0, 12).join('')) : fallback);
-  const placePeriod = (fallback) => (memory.placeLabel?.trim() ? user('chapters.place', 'memories[0].placeLabel', cps(memory.placeLabel.trim()).slice(0, 12).join('')) : fallback);
+  // 第二张章节卡仍标时间：同一段回忆的两幕发生在同一天，不把「地点」塞进时间字段（那样会和 c1 标题重复）
+  const sameDayPeriod = () => (memory.timeText?.trim() ? '同一天' : '那天');
   // the author's original words, kept verbatim, spoken where the memory lives
   const memoryLines = (wherePrefix, speaker) => memoryPages.map((p, i) => ({ speaker, text: user(`${wherePrefix}[${i}]`, 'memories[0].originalText', p) }));
   const openingLines = (wherePrefix, speaker) => openingPages.map((p, i) => ({ speaker, text: user(`${wherePrefix}[${i}]`, 'letters.opening', p) }));
@@ -173,22 +174,22 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     const lines2 = isCookie
       ? [
           { speaker: 'recipient', text: sys('steps[s02].lines[0]', '书边还放着一块饼干，用纸巾包得好好的。') },
-          { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+          { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把饼干放进外套口袋，纸巾还包着。') },
         ]
       : objectLabel
         ? [
             { speaker: 'recipient', text: `${sys('steps[s02].lines[0]', '{sender}把')}${user('steps[s02].lines[0].obj', 'memories[0].objectLabel', objectLabel)}${sys('steps[s02].lines[0].end', '留在了桌角，像那天一样。')}` },
-            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它收进包里，拉链拉好。') },
           ]
         : [
             { speaker: 'recipient', text: sys('steps[s02].lines[0]', '{sender}把这件小东西留在了桌角，像那天一样。') },
-            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
+            { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它夹回书页里，位置和刚才一样。') },
           ];
     return {
       start: { scene: S, spawn: 'from_classroom' },
       chapters: [
         { id: 'c1', period: periodText('闭馆前'), title: '图书馆靠窗的长桌', goal: sys('chapters[c1].goal', '书页里夹着留给你的便条，走过去看看那本摊开的书。') },
-        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: c2Goal },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: c2Goal },
       ],
       scenes: [{
         id: S, name: '图书馆 · 靠窗的长桌', layout: 'library', music: 'theme', exits: [],
@@ -219,13 +220,13 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     ];
     const lines2 = [
       { speaker: 'recipient', text: sys('steps[s02].lines[0]', '我们沿着最外道，慢慢走完了最后这一小段。') },
-      { speaker: 'recipient', text: sys('steps[s02].lines[1]', '脚步声叠在一起的时候，忽然希望这条路再长一点。') },
+      { speaker: 'recipient', text: sys('steps[s02].lines[1]', '两个人的脚步慢慢对上了，谁也没有说话。') },
     ];
     return {
       start: { scene: S, spawn: 'from_gate' },
       chapters: [
         { id: 'c1', period: periodText('最后一圈'), title: '操场边的跑道', goal: sys('chapters[c1].goal', '跑道边有人在等你，走过去说句话。') },
-        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '走到东边的终点线，再读长椅上的信。') },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '走到东边的终点线，再读长椅上的信。') },
       ],
       scenes: [{
         id: S, name: '操场 · 最后一圈', layout: 'track', music: 'theme', exits: [],
@@ -263,7 +264,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       start: { scene: S1, spawn: 'start' },
       chapters: [
         { id: 'c1', period: periodText('那天之前'), title: '家门口的信箱', goal: sys('chapters[c1].goal', '打开信箱，读一读{sender}留下的便条。') },
-        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '找到长椅旁的那件纪念物，再读完最后的信。') },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '找到长椅旁的那件纪念物，再读完最后的信。') },
       ],
       scenes: [
         {
@@ -306,9 +307,9 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   const rainy = answerValue(snap, 'Q10') === 'q10.rainy';
   const cooks = [].concat(answerValue(snap, 'Q17') ?? []).includes('q17.cook_home');
   const endingScenes = [
-    rainy ? { bg: 'bg_rain', layers: ['umbrella', 'a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '哪怕遇上下雨，只要并肩走着就不觉得远。') }
-      : { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '天快黑下来的时候，身边有你就觉得很安心。') },
-    ...(cooks ? [{ bg: 'bg_kitchen', layers: ['a_plate', 'b_pan'], caption: sys('ending.scenes[1]', '厨房里热气腾腾的，是最踏实的日常。') }] : []),
+    rainy ? { bg: 'bg_rain', layers: ['umbrella', 'a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '伞不大，走过去的时候肩膀湿了一边。') }
+      : { bg: 'bg_dusk', layers: ['a_stand', 'b_wave'], caption: sys('ending.scenes[0]', '天暗下来的时候，路灯一盏一盏亮了。') },
+    ...(cooks ? [{ bg: 'bg_kitchen', layers: ['a_plate', 'b_pan'], caption: sys('ending.scenes[1]', '厨房里还热着，锅盖边上冒着白气。') }] : []),
   ];
 
   const albumImage = albumPhoto

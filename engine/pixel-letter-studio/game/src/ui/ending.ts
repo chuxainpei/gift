@@ -11,6 +11,7 @@ export type EndingChoice = 'album' | 'title' | 'restart';
  *  4) finale: album recap + confetti + after-ending choices.
  */
 const SYSTEM_ENDING_FRAMES = new Set([
+  '你说的这件小事，我一直记着。',
   '谢谢你，让这些小事都变得值得记住。',
   '我喜欢现在的你。',
   '往后的日子，我们慢慢走。',
@@ -149,8 +150,8 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
         <div class="row wrap letter-actions">
           <button class="btn primary" data-testid="end-restart">再走一遍</button>
           <button class="btn" data-testid="end-album">看看相册</button>
-          <button class="btn" data-testid="end-title">回到开头</button>
         </div>
+        <div class="end-back"><button class="end-link" type="button" data-testid="end-title">回到标题卡 · 信还能重读</button></div>
       </div></section>
       <div class="letter-scroll-hint" hidden aria-hidden="true">↓ 向下滑动读完信件</div></div>`);
     el.dataset.phase = 'letter';

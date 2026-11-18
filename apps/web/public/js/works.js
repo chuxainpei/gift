@@ -11,11 +11,8 @@ const STAGE_LABELS = {
   assemble: '组装作品与画面',
   verify: '生成后最终检查',
 };
-const DEFAULT_STAGES = [
-  { name: 'compile', label: '整理回忆内容' },
-  { name: 'assets', label: '生成像素场景' },
-  { name: 'font', label: '准备文字与检查' },
-];
+// 首屏还没拿到服务端 stages 时，按同一张标签表展开 6 步，避免「先 3 行后 6 行、同一行改名」
+const DEFAULT_STAGES = Object.entries(STAGE_LABELS).map(([name, label]) => ({ name, label }));
 
 // ============================================================ /jobs/:id
 export async function jobView(main, { jobId }) {
@@ -114,10 +111,11 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
   if (!caps.accountBindingEnabled) { container.innerHTML = `<div class="notice">${esc(caps.unavailableReasons.accountBinding || '账户绑定暂不可用')}。作品仍然可以在这个浏览器里试玩，但暂时不能分享或跨设备找回。</div>`; return; }
   const uid = uuid().replace(/-/g, '').slice(0, 6);
   const innerHtml = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">绑定或找回邮箱</h3>${onCancel ? `<button class="btn small" type="button" id="bind-cancel-${uid}">收起</button>` : ''}</div>${embedded ? '<p class="muted">输入邮箱获取一次性验证码；如果之前绑过邮箱，验证同一邮箱就能一并找回旧作品。</p>' : '<p class="muted">输入邮箱获取一次性验证码，即可跨设备保存作品、开启口令分享；如果之前绑过邮箱，验证同一邮箱就能找回旧作品。</p>'}
+    <p class="muted" data-testid="bind-rules">验证码 10 分钟内有效；同一邮箱 1 分钟只能发一次。</p>
     <form id="bind-form-${uid}" novalidate style="margin-top:12px">
       <div class="field"><label for="em-${uid}">邮箱</label><input id="em-${uid}" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required data-testid="bind-email"></div>
       <div class="btn-row"><button class="btn" type="button" id="send-${uid}" data-testid="bind-send">发送验证码</button></div>
-      <div id="code-box-${uid}" hidden style="margin-top:12px"><div id="devcode-${uid}"></div><div class="field"><label for="code-${uid}">6 位验证码</label><input id="code-${uid}" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="bind-code"></div><div class="btn-row"><button class="btn primary" type="submit" id="verify-${uid}" data-testid="bind-verify">确认验证</button></div></div>
+      <div id="code-box-${uid}" hidden style="margin-top:12px"><div id="devcode-${uid}"></div><div class="field"><label for="code-${uid}">6 位验证码</label><input id="code-${uid}" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="bind-code"><p class="muted" style="margin:6px 0 0;font-size:var(--fs-s)">没收到？检查垃圾邮件，或 1 分钟后重发。</p></div><div class="btn-row"><button class="btn primary" type="submit" id="verify-${uid}" data-testid="bind-verify">确认验证</button></div></div>
     </form>
     <div id="bind-err-${uid}" role="alert"></div>`;
   container.innerHTML = embedded
@@ -133,6 +131,18 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
     onCancel?.();
   });
   emEl.addEventListener('input', () => { if (cdTimer && emEl.value.trim() !== sentEmail) clearCd('发送验证码'); });
+  // 倒计时独立成函数：发送成功与被限流（RATE_LIMITED）都走它，按钮不会在限流后立刻又能点
+  const startCd = (sec = 60) => {
+    let left = Math.max(1, Math.floor(sec));
+    if (cdTimer) clearInterval(cdTimer);
+    sendBtn.disabled = true;
+    sendBtn.textContent = `${left} 秒后可重发`;
+    cdTimer = setInterval(() => {
+      left -= 1;
+      if (left <= 0) clearCd('重新发送验证码');
+      else sendBtn.textContent = `${left} 秒后可重发`;
+    }, 1000);
+  };
   const doSend = async () => {
     const email = emEl.value.trim();
     errEl.innerHTML = '';
@@ -146,17 +156,16 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
         ? `<div class="notice dev" data-testid="dev-code">开发模式（未发真实邮件），本次验证码：<b style="font-family:var(--font-mono);font-size:20px">${esc(r.devCode)}</b></div>`
         : '<p class="muted">验证码已发送到邮箱，10 分钟内有效。</p>';
       codeEl.focus();
-      let left = 60;
-      sendBtn.textContent = `${left} 秒后可重发`;
-      if (cdTimer) clearInterval(cdTimer);
-      cdTimer = setInterval(() => {
-        left -= 1;
-        if (left <= 0) clearCd('重新发送验证码');
-        else sendBtn.textContent = `${left} 秒后可重发`;
-      }, 1000);
+      startCd(60);
     } catch (er) {
-      clearCd('发送验证码');
-      errEl.innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
+      if (er.code === 'RATE_LIMITED') {
+        // 一分钟只能发一次：按服务端给的重试间隔重建倒计时，只做一句轻提示，不刷红字
+        startCd(Math.min(60, Number(er.details?.retryAfterSec) || 60));
+        toast(er.message || '验证码一分钟只能发送一次，稍后再试就好。');
+      } else {
+        clearCd('发送验证码');
+        errEl.innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
+      }
     }
   };
   const doVerify = async () => {
@@ -522,6 +531,7 @@ async function learnVersion(giftId) {
 }
 
 const DEFAULT_FRAMES = new Set([
+  '你说的这件小事，我一直记着。',
   '这段回忆，我想好好留给你。',
   '谢谢你，让这些小事都变得值得记住。',
   '我喜欢现在的你。',
@@ -547,9 +557,13 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   }
   // previously opened here but the authorization changed (password updated / sharing stopped / disabled)
   const stale = !!(giftId && c.state !== 'unlocked' && openedBefore(giftId));
+  // the author opening their own not-yet-shared gift must not be told to "wait for the sender"
+  const ownerNotOpen = !!(c.isOwner && c.state === 'not_open' && !stale);
   const coverTitle = stale && c.state === 'not_open'
     ? '分享已收起'
-    : ({
+    : ownerNotOpen
+      ? '还没开启分享'
+      : ({
         not_found: '链接打不开',
         not_open: '礼物还在准备中',
         disabled: '礼物暂时收起了',
@@ -561,6 +575,8 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
     disabled: '送礼人暂时收起了这份礼物，目前无法打开。',
     expired: '这份礼物已经过了保存期，目前无法再打开。',
   };
+  // 作者自己打开「已做好但还没开启分享」的作品：换成第二人称「你」，并直接给出下一步
+  const ownerNotOpenText = '你还没有开启口令分享。到作品管理里设置口令并开启分享后，对方就能打开这份礼物。';
   // the session-bound version: read from this browser's own record, or discovered while the
   // session still resolves (it is pinned to the version that was current at unlock)
   const vid = c.state === 'unlocked' ? (verOf(giftId) || await learnVersion(giftId)) : verOf(giftId);
@@ -584,7 +600,9 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
     ${staleNote}
     ${c.state === 'locked' ? `<p class="muted">输入对方告诉你的口令。游戏里配有轻柔音乐，点「开始」后才会播放。</p>${unlockForm}`
       : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
-      : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || neutral[c.state] || '暂时打不开。')}</p>${c.state === 'not_open' ? '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>' : ''}</div>`}
+      : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || (ownerNotOpen ? ownerNotOpenText : neutral[c.state]) || '暂时打不开。')}</p>${c.state === 'not_open' ? (ownerNotOpen
+          ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn primary" href="${href(`/works/${giftId}`)}#work-share-sec" data-link data-testid="cover-go-share">去开启分享</a><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>`
+          : '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>') : ''}</div>`}
     ${c.isOwner ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
   $('#pw-toggle')?.addEventListener('click', (e) => {
     const pw = $('#pw');
@@ -762,7 +780,7 @@ async function paidSection(box, g, s, refresh) {
   } catch { /* ignore */ }
   if (!caps.paymentEnabled || !prod?.enabled || !g.can.buyPaid) {
     box.innerHTML = g.accessState === 'active' && g.currentVersionId
-      ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}<p class="muted" data-testid="paid-closed">付费保存版（独立地址 + 保存一年）暂未开放购买。</p>`
+      ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}<div class="card" data-testid="paid-closed"><p style="margin:0">付费保存版（独立地址 + 保存一年）还没开放购买：收款方式还在接入中，开放后这一页会直接显示价格和购买按钮。</p><p class="muted" style="margin:8px 0 0">我们不会给出报价，也不会收款。你的免费作品不受影响，30 天保存期照常，仍然可以口令分享。</p></div>`
       : lastOrderHtml ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}` : '';
     return;
   }

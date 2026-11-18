@@ -505,7 +505,7 @@ async function boot() {
 boot().catch((e) => {
   const el = document.getElementById('loading');
   if (el) {
-    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 14px">可能是网络刚刚抖了一下，点下方按钮再试一次就好。</p><button class="btn primary" type="button" id="boot-retry">重新打开</button></div>`;
+    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 8px">可能是网络刚刚抖了一下，点下面再试一次就好。</p><p class="muted" style="margin:0 0 14px">一直打不开的话，回到封面点「直接读信」，也能看到写在最后的那封信。</p><button class="btn primary" type="button" id="boot-retry">再试一次</button></div>`;
     document.getElementById('boot-retry')?.addEventListener('click', () => location.reload());
   }
   console.error(e);

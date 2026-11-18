@@ -81,7 +81,7 @@ const DICT = {
       chip: '一件只送一个人的 2D 像素游戏',
       title: '把记得的小事，<em>做成礼物。</em>',
       lead: '你写下的原话会被原样保留在游戏里：主角是谁、场景在哪里、那件东西是什么，都由你决定。对方打开一个链接就能玩——不用注册，不用安装。',
-      priceLine: '免费短篇 ¥0 当场生成 · 不用注册，对方打开链接就能玩',
+      priceLine: '免费短篇 ¥0 当场生成 · 每天 {n} 次免费额度 · 不用注册，对方打开链接就能玩',
       cta1: '开始做一份',
       cta2: '先玩一个样例',
       worksLink: '做过草稿或作品？去我的作品查看 →',
@@ -130,6 +130,7 @@ const DICT = {
       free: {
         badge: '现在可用',
         h: '免费完整短篇', amount: '¥0',
+        note: '每人每天 {n} 次免费生成，编辑草稿不消耗次数；生成失败不扣次数。',
         p: '两个称呼 + 一段你确认过的真实细节就能当场生成，完整走到结尾信。',
         list: ['按回忆地点匹配图书馆、操场或公园布景', '两位手选模板人物', '最多 1 张回忆照片（无照片时配像素插画）', '默认只有你能看到，支持口令分享', '生成后保存 30 天，可下载副本留存'],
         cta: '开始做一份',
@@ -191,7 +192,7 @@ const DICT = {
       items: [
         { q: '这是什么？', a: '把你们之间真实发生过的小事做成一款小小的 2D 像素游戏，用来当礼物送给对方。你写下的原话会原样出现在游戏里，走到最后可以读到你留下的信。' },
         { q: '游戏里包含哪些内容？', a: '目前开放的免费短篇包含：两位手选模板人物、按回忆地点匹配的像素场景、游戏内回忆相册、结尾信、口令保护的私人链接，以及一份可下载留存的游戏文件副本。四场景完整礼物仍在准备中。' },
-        { q: '一份定制游戏礼物多少钱？', a: '目前开放的「免费短篇」为 ¥0，确认内容后当场生成。规划中的四场景「完整礼物」计划定价为 ¥139（一次付清、无订阅），目前尚在制作中，暂不开放收款。' },
+        { q: '一份定制游戏礼物多少钱？', a: '目前开放的「免费短篇」为 ¥0，确认内容后当场生成。每人每天有 {n} 次免费生成机会（以页面显示的剩余次数为准），不是无限次；编辑草稿和生成失败都不消耗次数。规划中的四场景「完整礼物」计划定价为 ¥139（一次付清、无订阅），目前尚在制作中，暂不开放收款。' },
         { q: '制作需要多长时间？', a: '免费短篇在确认内容后当场生成，通常几十秒即可完成。如果想在某一天送出，可以提前做好试玩一遍，到那天再把链接和口令发给对方。' },
         { q: '怎么开始做一份？', a: '直接点页面上的「开始做一份」即可：可以通过几个引导问题、上传一张照片或直接写下细节来整理回忆。生成试玩不需要注册；想开启口令分享给对方时再验证邮箱即可。' },
         { q: '应该发什么样的照片？', a: '光线自然、画面清晰的照片效果最好。支持 JPEG、PNG 或 WebP 格式，单张小于 10 MB（暂不支持苹果 HEIC 原图，可先在相册选择兼容格式或截图后上传）。没有照片也能做，相册会使用对应的像素插画。' },
@@ -268,7 +269,7 @@ const DICT = {
       chip: 'A 2D pixel game made for one person',
       title: 'Turn a small memory <em>into a gift.</em>',
       lead: 'Your own words stay in the game exactly as written: who the hero is, where the scene is, what that one thing was. They open a link and play — no sign-up, no install.',
-      priceLine: 'Free short $0, generated right away · No sign-up needed to play',
+      priceLine: 'Free short $0, generated right away · {n} free builds per day · No sign-up needed to play',
       cta1: 'Make one',
       cta2: 'Play a sample',
       worksLink: 'Already started a draft or gift? Go to My gifts →',
@@ -317,6 +318,7 @@ const DICT = {
       free: {
         badge: 'Available now',
         h: 'Free complete short', amount: '$0',
+        note: '{n} free builds per person per day. Editing a draft costs nothing, and a failed build is not counted.',
         p: 'Two names plus one real detail you confirmed is enough to generate it right away, all the way to the ending letter.',
         list: ['Scene matched to library, track, or park', 'Two hand-picked template characters', 'Up to 1 memory photo (or pixel illustration)', 'Private by default, shared with a passphrase', 'Kept for 30 days, downloadable copy included'],
         cta: 'Make one',
@@ -378,7 +380,7 @@ const DICT = {
       items: [
         { q: 'What is this?', a: 'A real small memory between the two of you turned into a 2D pixel game gift. Your exact words stay in the scene, ending with your letter.' },
         { q: 'What is included in the game?', a: 'The free short includes two template characters, a pixel scene matched to your memory, an in-game album, an ending letter, a passphrase-protected private link, and a downloadable copy.' },
-        { q: 'How much does a custom game gift cost?', a: 'The free short is $0 and generated right away. The four-scene full gift (planned at ¥139 one-time) is still in progress and not open for payment.' },
+        { q: 'How much does a custom game gift cost?', a: 'The free short is $0 and generated right away — {n} free builds per person per day (the remaining count is shown on the page), not unlimited; editing a draft or a failed build does not use one up. The four-scene full gift (planned at ¥139 one-time) is still in progress and not open for payment.' },
         { q: 'How long does it take?', a: 'The free short is generated right after you confirm, usually within a minute. Make it ahead of time and send the link and passphrase when the day comes.' },
         { q: 'How do I make one?', a: 'Start right on the site: use guided questions, upload a photo, or write a detail directly. No sign-up is needed to preview; bind an email when you are ready to share with a passphrase.' },
         { q: 'What kind of photo should I send?', a: 'A clear photo in natural light works best. JPEG, PNG or WebP under 10 MB are supported (HEIC is not supported yet — export as JPEG/PNG or take a screenshot first). No photo is fine too; the album uses a matching pixel illustration.' },

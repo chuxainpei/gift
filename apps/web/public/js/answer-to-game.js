@@ -595,7 +595,7 @@ export async function answerPlanView(main, { draftId }) {
   const multiBeats = beats.length > 1;
   const combos = combosFromCatalog(cat);
   const showDebug = new URLSearchParams(location.search).get('debug') === '1';
-  const endingPreview = p.ending?.closingText?.trim() || p.ending?.systemText?.trim() || '这段回忆，我想好好留给你。（默认寄语，可返回填写你自己的话）';
+  const endingPreview = p.ending?.closingText?.trim() || p.ending?.systemText?.trim() || '你说的这件小事，我一直记着。（默认寄语，可返回填写你自己的话）';
   main.innerHTML = `<div class="wrap app" style="max-width:920px">
     <h1>游戏打算<em>这样呈现</em></h1>
     <div class="card" data-testid="answer-plan-summary"><b data-testid="answer-plan-status">${result.confirmed ? '内容已确认，可以制作' : initialPlanReady ? '请核对礼物里的内容' : '还有内容需要确认'}</b>

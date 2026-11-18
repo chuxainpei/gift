@@ -130,6 +130,12 @@ export class UI {
   }
 
   // ------------------------------------------------------------- dialogue
+  /** 小屏：对白框高度随行长变化，把提示条按实测高度抬到它上方（CSS 读 --toast-lift） */
+  private liftToasts(): void {
+    const open = !this.dialogEl.hidden;
+    const h = open ? Math.ceil(this.dialogEl.getBoundingClientRect().height) : 0;
+    document.body.style.setProperty('--toast-lift', open ? `${h + 24}px` : '0px');
+  }
   dialogue(lines: Line[]): Promise<void> {
     if (!lines?.length) return Promise.resolve();
     return new Promise((resolve) => {
@@ -143,6 +149,7 @@ export class UI {
     d.i++;
     if (d.i >= d.lines.length) {
       this.dialogEl.hidden = true; this.pop('dialog');
+      this.liftToasts();
       const r = d.resolve; this.dlg = null; r(); return;
     }
     const ln = d.lines[d.i];
@@ -155,6 +162,8 @@ export class UI {
     (this.dialogEl.querySelector('.dl-page') as HTMLElement).textContent = `${d.i + 1}/${d.lines.length}`;
     d.full = fmt(this.story, ln.text); d.shown = 0;
     const txt = this.dialogEl.querySelector('.dl-text') as HTMLElement;
+    txt.textContent = d.full;   // 先按最终长度量一次高度，再清空做逐字显示
+    this.liftToasts();
     txt.textContent = '';
     this.audio.sfx('blip');
     clearInterval(d.timer);

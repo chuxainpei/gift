@@ -26,6 +26,8 @@ export async function homeView(main) {
   let cat = null; try { cat = await catalog(); } catch { /* 落地页在 catalog 不可用时仍要渲染 */ }
   const caps = cat?.capabilities ?? {};
   const products = cat?.catalog?.products ?? [];
+  // 免费额度以服务端 capabilities 为准，前端只负责显示，避免和 FREE_TRIALS_PER_DAY 分叉
+  const freeN = Number(caps.freeTrialsPerDay) > 0 ? Number(caps.freeTrialsPerDay) : 2;
   const P = cat?.catalog?.pricing ?? { baseMinor: 13900, npcIncluded: 2, npcExtraMinor: 3900, regions: [] };
   track('landing_view', { contentKind: 'public_sample' });
 
@@ -49,7 +51,7 @@ export async function homeView(main) {
   const paidOpen = !!(caps.paymentEnabled && paid?.enabled && paid.priceMinor != null);
   const fullOpen = !!(caps.paymentEnabled && fullProd?.enabled && fullProd.priceMinor != null);
 
-  const faqItems = t('faq.items');
+  const faqItems = t('faq.items').map((x) => ({ q: fill(x.q, { n: freeN }), a: fill(x.a, { n: freeN }) }));
   const regionRows = regions.map((r) => `<tr><td>${esc(isEn() ? r.labelEn : r.label)}</td><td>${esc(r.game)}</td><td>${esc(r.npc)}</td></tr>`).join('');
 
   main.innerHTML = `
@@ -73,7 +75,7 @@ export async function homeView(main) {
       <h1 id="px-h1">${t('hero.title')}</h1>
       <div class="px-panel px-dialog">
         <p>${t('hero.lead')}</p>
-        <p class="px-price-line">${esc(fill(t('hero.priceLine'), { price: money.fmt(money.val) }))}</p>
+        <p class="px-price-line">${esc(fill(t('hero.priceLine'), { price: money.fmt(money.val), n: freeN }))}</p>
       </div>
       <div class="px-acts">
         <a class="px-btn" href="${href('/create')}" data-link data-testid="cta-create">${t('hero.cta1')}</a>
@@ -142,6 +144,7 @@ export async function homeView(main) {
         <p class="px-best">${esc(t('price.free').badge || '现在可用')}</p>
         <h3>${esc(t('price.free').h)}</h3>
         <p class="px-price"><b>${esc(t('price.free').amount)}</b></p>
+        <p style="font-size:13px;margin:6px 0 0" data-testid="free-quota-note">${esc(fill(t('price.free').note, { n: freeN }))}</p>
         <p>${esc(t('price.free').p)}</p>
         <ul>${t('price.free').list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
         <a class="px-btn" href="${href('/create')}" data-link>${esc(t('price.free').cta)}</a>

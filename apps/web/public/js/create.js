@@ -721,10 +721,21 @@ export async function styleView(main, { draftId }) {
 
 // ============================================================ review + generate
 export async function reviewView(main, { draftId }) {
-  const [draft, cat] = await Promise.all([loadDraft(draftId), catalog()]);
+  // 额度来自服务端（GET /quota），不在前端写死「每天 2 次」；取不到时退回中性说法
+  const [draft, cat, quota] = await Promise.all([
+    loadDraft(draftId),
+    catalog(),
+    api('GET', '/quota').catch(() => null),
+  ]);
   const store = shell(main, draft, 'review', `<h1>确认<em>并生成</em></h1><div id="rv"><p class="muted">正在检查…</p></div>`);
   await store.flush();
   const d = store.view;
+  const quotaLeft = quota ? Math.max(0, Number(quota.perDay) - Number(quota.usedToday)) : null;
+  const quotaLine = quota
+    ? (quotaLeft > 0
+        ? `今天还能生成 ${quotaLeft} 次（每人每天 ${quota.perDay} 次），编辑草稿不消耗次数，生成失败也不扣次数。`
+        : `今天的免费次数（${quota.perDay} 次）已经用完，明天 0 点（北京时间）恢复。编辑草稿不消耗次数。`)
+    : '每人每天有免费生成次数，编辑草稿不消耗次数。';
   let chk; try { chk = await api('POST', `/drafts/${draft.id}/validate`, { target: 'trial' }); } catch (e) { $('#rv').innerHTML = `<div class="notice error">${esc(e.message)}</div>`; return; }
   const tpl = (role) => cat.catalog.characterTemplates.find((t) => t.id === d.characters?.find((c) => c.role === role)?.templateId);
   const mems = (d.memories || []).filter((m) => m.confirmed).sort((a, b) => a.order - b.order);
@@ -734,7 +745,7 @@ export async function reviewView(main, { draftId }) {
   const formatEndingPreview = (rawText) => {
     const to = d.names?.recipient?.trim() || '对方';
     const from = d.names?.sender?.trim() || '你';
-    const body = (rawText || '').trim() || d.endingFrame || '这段回忆，我想好好留给你。';
+    const body = (rawText || '').trim() || d.endingFrame || '你说的这件小事，我一直记着。';
     const lines = body.split('\n').map((l) => l.trim()).filter(Boolean);
     const normH = (s) => s.replace(/[\s:：,，]+$/u, '').replace(/^亲爱的\s*/u, '').trim();
     const normT = (s) => s.replace(/^[\s—\-–]+/u, '').trim();
@@ -761,7 +772,7 @@ export async function reviewView(main, { draftId }) {
         <textarea id="rv-ending" maxlength="3000" data-testid="review-ending-letter" placeholder="留空也可以：信纸上会放一句温和的默认寄语。">${esc(d.letters?.ending ?? '')}</textarea>
       </div>
     </div>
-    <div class="card review-sec"><h3>访问与保存</h3><p>生成后只有你能看到；绑定邮箱后才能用口令分享给对方。保存 30 天。每天 2 次免费生成，编辑草稿不消耗次数。</p></div>
+    <div class="card review-sec"><h3>访问与保存</h3><p>生成后只有你能看到；绑定邮箱后才能用口令分享给对方。保存 30 天。${esc(quotaLine)}</p></div>
     <label class="check"><input type="checkbox" id="ack" data-testid="ack"> 我确认以上原话真实、可以放进作品，其中没有我不希望出现的内容（例如真实姓名、尴尬的照片或难过的往事）</label>
     <div id="gen-err" role="alert"></div>
     <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="gen" data-testid="generate" ${chk.ok ? '' : 'disabled'}>生成免费短篇</button><a class="btn" href="${href(`/create/${draft.id}/style`)}" data-link>返回修改</a></div>`;
@@ -781,6 +792,11 @@ export async function reviewView(main, { draftId }) {
     });
   }
   const btn = $('#gen');
+  // 额度用完时不要等用户点下去才报 429：先禁用并说明恢复时间
+  if (quotaLeft === 0) {
+    btn.disabled = true;
+    $('#gen-err').innerHTML = `<div class="notice error" data-testid="quota-exhausted">今天的免费次数（${quota.perDay} 次）已经用完，明天 0 点（北京时间）恢复；草稿和已经做好的作品都会留着。</div>`;
+  }
   btn.addEventListener('click', async () => {
     if (!$('#ack').checked) { $('#gen-err').innerHTML = '<div class="notice error">请先勾选上面的确认。</div>'; $('#ack').focus(); return; }
     btn.disabled = true; btn.textContent = '正在提交…';

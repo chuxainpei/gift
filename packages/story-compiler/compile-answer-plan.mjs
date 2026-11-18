@@ -95,7 +95,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   // {sender}/{recipient}). With author closing text the author's words are shown verbatim, never rewritten.
   const letterBody = closing
     ? user('ending.letter', 'ending.closingText', closing)
-    : sys('ending.letter', explicitFrameText ?? '这段回忆，我想好好留给你。');
+    : sys('ending.letter', explicitFrameText ?? '你说的这件小事，我一直记着。');
   const letter = `{recipient}：\n\n${letterBody}\n\n{sender}`;
   // Q01 occasion frame drives the opening period and the closing system frame.
   const finale = sys('ending.finale', FINALES[openingFrameId] ?? '给{recipient}，来自{sender}。');
