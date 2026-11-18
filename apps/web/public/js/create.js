@@ -37,7 +37,28 @@ function variantSceneDesc(variant) {
 function variantSceneCopy(variant) {
   return `布景：${variantSceneTitle(variant)}（${variantSceneDesc(variant).replace('——', '）——')}`;
 }
-const GENERIC = /^(生日快乐|纪念日快乐|我爱你|爱你|喜欢你|想你|谢谢你|新年快乐|情人节快乐|永远在一起|一直在一起|开心|快乐|幸福|[\s\p{P}\p{S}])+$/u;
+const GENERIC_WISHES = ['生日快乐', '纪念日快乐', '节日快乐', '我爱你', '爱你', '喜欢你', '想你', '永远在一起', '一直在一起', '谢谢你', '新年快乐', '开心', '快乐', '幸福', '情人节快乐', '520', '1314']
+  .sort((a, b) => b.length - a.length);
+function isGenericDetail(text, names = []) {
+  let t = String(text ?? '').trim();
+  if (!t) return true;
+  for (const n of names.filter(Boolean)) t = t.split(n).join('');
+  t = t.replace(/[\s\p{P}\p{S}]/gu, '');
+  for (const g of GENERIC_WISHES) t = t.split(g).join('');
+  t = t.replace(/[啊呀呢吧哦噢哈嘿的了我你]/g, '');
+  return cp(t) < 4;
+}
+const namesOf = (d) => [d?.names?.recipient?.trim(), d?.names?.sender?.trim()].filter(Boolean);
+function photoThumbHtml(a, alt = '回忆照片') {
+  if (!a?.previewUrl) return '<div class="thumb"></div>';
+  const c = a.crop;
+  if (c && (c.w < 0.999 || c.h < 0.999 || c.x > 0.001 || c.y > 0.001)) {
+    const w = Math.max(c.w || 1, 0.05), h = Math.max(c.h || 1, 0.05);
+    const x = Math.max(c.x || 0, 0), y = Math.max(c.y || 0, 0);
+    return `<div class="thumb-crop"><img src="${esc(a.previewUrl)}" alt="${esc(alt)}" style="width:${(100 / w).toFixed(2)}%;height:${(100 / h).toFixed(2)}%;left:${(-x / w * 100).toFixed(2)}%;top:${(-y / h * 100).toFixed(2)}%"></div>`;
+  }
+  return `<img class="thumb" src="${esc(a.previewUrl)}" alt="${esc(alt)}">`;
+}
 /** 答案变游戏草稿的编辑入口：多幕（facts.length>1）进多幕编辑器，其余进单幕编辑器；始终沿用同一草稿 ID */
 const answerEditPath = (id, factCount) => (factCount > 1 ? `/create/answer-to-game/multi/${id}` : `/create/answer-to-game/${id}`);
 
@@ -81,11 +102,13 @@ export async function createView(main) {
       </div>
     </section></div>`;
   main.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', async () => {
+    const modeKey = b.dataset.new;
     b.disabled = true; b.textContent = '正在新建…';
     try {
-      const d = await api('POST', '/drafts', { plan: 'free', captureMode: b.dataset.new });
-      track('capture_start', { contentKind: 'custom_free' }); track('capture_mode_selected', { contentKind: 'custom_free', source: b.dataset.new });
+      const d = await api('POST', '/drafts', { plan: 'free', captureMode: modeKey });
+      track('capture_start', { contentKind: 'custom_free' }); track('capture_mode_selected', { contentKind: 'custom_free', source: modeKey });
       sessionStorage.removeItem('gift:mode');
+      if (modeKey === 'photo' || modeKey === 'text') sessionStorage.setItem('gift:focus-tab', modeKey);
       go(`/create/${d.id}/capture`);
     } catch (e) { b.disabled = false; b.textContent = '从这里开始'; $('#create-err').innerHTML = `<div class="notice error" role="alert">${esc(e.message)}</div>`; }
   }));
@@ -109,14 +132,17 @@ function shell(main, draft, step, inner) {
     <div class="steps-col"><ol class="steps" aria-label="制作步骤">${STEPS.map(([k, t], i) => `<li><a href="${href(`/create/${draft.id}/${k}`)}" data-step-to="/create/${draft.id}/${k}" data-link ${k === step ? 'aria-current="step"' : ''}><span class="n">${i + 1}</span>${t}</a></li>`).join('')}</ol>
       <p class="muted desk-only" style="margin-top:16px;padding:0 12px">${draft.plan === 'full' ? '完整礼物草稿（准备中，暂不能生成）' : '免费短篇'}</p></div>
     <div class="editor"><div class="savebar"><div class="savebar-status"><span id="save-state" class="save-state" role="status" aria-live="polite"></span><span id="unsaved-detail-note" class="unsaved-note" hidden>还有一段刚写的话未放进记忆卡，点下一步会自动收好</span></div><button class="btn small mobile-only" type="button" id="pv-toggle" aria-expanded="false">预览</button></div>${inner}</div>
+    <div class="pv-backdrop" id="pv-backdrop" hidden></div>
     <aside class="preview drawer" id="preview" aria-label="结果预览"></aside>
   </div></div>`;
-  const pvEl = $('#preview'), pvBtn = $('#pv-toggle');
+  const pvEl = $('#preview'), pvBtn = $('#pv-toggle'), pvBack = $('#pv-backdrop');
   const setPvOpen = (open) => {
     pvEl.classList.toggle('open', open);
+    if (pvBack) pvBack.hidden = !open;
     if (pvBtn) { pvBtn.setAttribute('aria-expanded', String(open)); pvBtn.textContent = open ? '收起预览' : '预览'; }
   };
   pvBtn?.addEventListener('click', () => setPvOpen(!pvEl.classList.contains('open')));
+  pvBack?.addEventListener('click', () => setPvOpen(false));
   pvEl.addEventListener('click', (e) => { if (e.target.closest('[data-pv-close]')) setPvOpen(false); });
   const onEsc = (e) => { if (e.key === 'Escape' && pvEl.classList.contains('open')) setPvOpen(false); };
   document.addEventListener('keydown', onEsc);
@@ -126,15 +152,19 @@ function shell(main, draft, step, inner) {
   store.onChange(paint); paint();
   return store;
 }
-function readyCount(d) { return (d.memories || []).filter((m) => m.confirmed && m.originalText?.trim() && !GENERIC.test(m.originalText.trim())).length; }
+function readyCount(d) {
+  const ns = namesOf(d);
+  return (d.memories || []).filter((m) => m.confirmed && m.originalText?.trim() && !isGenericDetail(m.originalText, ns)).length;
+}
 function previewHtml(d) {
   const n = readyCount(d);
   const mem = (d.memories || []).filter((m) => m.originalText?.trim());
+  const hasConfirmedGeneric = !n && mem.some((m) => m.confirmed);
   const rawDetail = document.querySelector('#detail')?.value?.trim() || '';
   const unsaved = rawDetail && !mem.some((m) => m.originalText.trim() === rawDetail) ? rawDetail : '';
   const unsavedObj = document.querySelector('#obj')?.value?.trim() || '';
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0">预览 <span class="muted" style="font-weight:400">只显示你写下的内容</span></h3><button type="button" class="btn small mobile-only" data-pv-close>收起</button></div>
-    <p class="progress-note" data-testid="ready-note">${n ? `已收集 ${n} 段回忆，可以试玩` : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : unsaved ? '刚写下一段回忆，点下一步会自动收进记忆卡' : '再写一句你记得的小事，就能放进这张地图。'}</p>
+    <p class="progress-note" data-testid="ready-note">${n ? `已收集 ${n} 段回忆，可以试玩` : hasConfirmedGeneric ? '已勾选的记忆卡还缺一点具体细节（在“整理记忆卡”里补充）' : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : unsaved ? '刚写下一段回忆，点下一步会自动收进记忆卡' : '再写一句你记得的小事，就能放进这张地图。'}</p>
     <div class="pv-card"><div class="src">称呼</div>${d.names?.recipient ? `给 <b>${esc(d.names.recipient)}</b>` : '<span class="muted">对方的称呼还没填</span>'} · ${d.names?.sender ? `来自 <b>${esc(d.names.sender)}</b>` : '<span class="muted">你的称呼还没填</span>'}</div>
     ${mem.map((m) => `<div class="pv-card"><div class="src">${esc(srcLabel(m))} · ${m.confirmed ? '已确认' : '未确认'}</div>“${esc(m.originalText)}”${m.objectLabel ? `<div class="src">物件：${esc(m.objectLabel)}</div>` : ''}</div>`).join('')}
     ${unsaved ? `<div class="pv-card"><div class="src">刚写下（点下一步自动收进记忆卡）</div>“${esc(unsaved)}”${unsavedObj ? `<div class="src">物件：${esc(unsavedObj)}</div>` : ''}</div>` : ''}
@@ -199,7 +229,7 @@ export async function captureView(main, { draftId }) {
     const t = detailEl.value.trim(); const err = $('#detail-err');
     if (!t) { err.textContent = '再写一句你记得的小事，就能放进这张地图。'; return { ok: false, empty: true }; }
     if (cp(t) > 500) { err.textContent = '一张记忆卡最多 500 字；长一些的内容可以用“已有文字”入口作为信。'; return { ok: false }; }
-    if (GENERIC.test(t)) { err.textContent = '这句更像一句祝福。写一个只有你们知道的细节吧，比如一个地点、一件东西或一件小事。'; return { ok: false }; }
+    if (isGenericDetail(t, [nr.value.trim(), ns.value.trim()].filter(Boolean))) { err.textContent = '这句更像一句祝福，或细节还太短。写一个只有你们知道的细节吧，比如一个地点、一件东西或一件小事。'; return { ok: false }; }
     if (cp(objEl.value) > 12) { err.textContent = '物件名称最多 12 个字'; return { ok: false }; }
     err.textContent = '';
     const mems = [...(v().memories || [])];
@@ -239,7 +269,22 @@ export async function captureView(main, { draftId }) {
   };
   tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.tab)));
   const qTab = new URLSearchParams(location.search).get('tab');
-  show(['questions', 'photo', 'text'].includes(qTab) ? qTab : (['questions', 'photo', 'text'].includes(v().captureMode) ? v().captureMode : 'questions'));
+  const focusTab = sessionStorage.getItem('gift:focus-tab');
+  if (focusTab) sessionStorage.removeItem('gift:focus-tab');
+  const activeTab = ['questions', 'photo', 'text'].includes(qTab)
+    ? qTab
+    : ['questions', 'photo', 'text'].includes(focusTab)
+      ? focusTab
+      : ['questions', 'photo', 'text'].includes(v().captureMode)
+        ? v().captureMode
+        : 'questions';
+  show(activeTab);
+  if (['photo', 'text'].includes(qTab) || ['photo', 'text'].includes(focusTab)) {
+    setTimeout(() => {
+      const tabsEl = main.querySelector('.tabs');
+      if (tabsEl) tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  }
 }
 
 // ---- questions
@@ -254,11 +299,11 @@ function questionsPanel(p, store, qb) {
     return `<div class="q card" data-q="${q.id}"><div class="muted">${q.core ? '核心问题' : '可选问题'} · ${q.id}${q.multi ? (q.id === 'Q29' ? ' · 可多选' : ' · 最多选 3 项') : ''}</div>
       <h3>${esc(q.text)}</h3>
       <div class="opts" role="group" aria-label="${esc(q.text)}">${q.options.map((o) => `<button type="button" class="opt" data-opt="${o.id}" aria-pressed="${vals.includes(o.id)}">${esc(o.label)}</button>`).join('')}</div>
-      <div class="opts"><button type="button" class="opt sub" data-own aria-pressed="${vals.includes('write_own')}">自己写</button><button type="button" class="opt sub" data-skip="not_sure" aria-pressed="${a?.state === 'skipped' && a.value === 'not_sure'}">记不清/不适用</button><button type="button" class="opt sub" data-skip="later" aria-pressed="${a?.state === 'skipped' && a.value === 'later'}">稍后再填</button></div>
-      <div class="own" ${vals.includes('write_own') ? '' : 'hidden'}><div class="field"><label>你的说法 <span class="hint">保存为你的原话，不做 AI 理解</span></label><input type="text" maxlength="200" data-own-text value="${esc(a?.value?.text ?? '')}"></div>
-        <div class="field"><label>它更接近哪类场景</label><select data-own-cat>${CATS.map(([k, l]) => `<option value="${k}" ${a?.value?.sceneCategory === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div><button type="button" class="btn small" data-own-save>保存</button></div>
+      <div class="opts">${!q.multi ? `<button type="button" class="opt sub" data-own aria-pressed="${vals.includes('write_own')}">自己写</button>` : ''}<button type="button" class="opt sub" data-skip="not_sure" aria-pressed="${a?.state === 'skipped' && a.value === 'not_sure'}">记不清/不适用</button><button type="button" class="opt sub" data-skip="later" aria-pressed="${a?.state === 'skipped' && a.value === 'later'}">稍后再填</button></div>
+      ${!q.multi ? `<div class="own" ${vals.includes('write_own') ? '' : 'hidden'}><div class="field"><label>你的说法 <span class="hint">保存为你的原话，不做 AI 理解</span></label><input type="text" maxlength="200" data-own-text value="${esc(a?.value?.text ?? '')}"></div>
+        <div class="field"><label>它更接近哪类场景</label><select data-own-cat>${CATS.map(([k, l]) => `<option value="${k}" ${a?.value?.sceneCategory === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div><button type="button" class="btn small" data-own-save>保存</button></div>` : ''}
       ${q.id === 'Q23' && a?.state === 'answered' ? `<div class="notice">选择不等于已经写好一张记忆卡。如果这件事真的发生过，写一句当时的细节吧。<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-q23>把这件事写成记忆卡</button></div></div>` : ''}
-      ${q.id === 'Q28' ? `<div class="field" style="margin-top:10px"><label for="ending">写一句你自己的话 <span class="hint">会出现在结尾信里，原样保留</span> <span class="count" id="ending-count"></span></label><textarea id="ending" maxlength="3000" data-testid="ending-letter" placeholder="不写也可以：系统会用一句标注为“系统结尾框架”的中性句子。">${esc(store.view.letters?.ending ?? '')}</textarea></div>` : ''}
+      ${q.id === 'Q28' ? `<div class="field" style="margin-top:10px"><label for="ending">写一句你自己的话 <span class="hint">会出现在结尾信里，原样保留</span> <span class="count" id="ending-count"></span></label><textarea id="ending" maxlength="3000" data-testid="ending-letter" placeholder="留空也可以：信纸上会放一句温和的默认寄语。">${esc(store.view.letters?.ending ?? '')}</textarea></div>` : ''}
       ${q.id === 'Q05' && ['q05.about_8', 'q05.about_12'].includes(a?.value) ? '<p class="muted">免费短篇约 2–3 分钟；更长的时长需要完整礼物承载更多内容。这里只记下你的偏好，不会收费，也不会删掉你的选择。</p>' : ''}
     </div>`;
   };
@@ -329,13 +374,18 @@ function photoPanel(p, store, cat) {
     p.innerHTML = `<div class="card"><h3>先选这张照片的用途</h3>
       <div class="opts" role="radiogroup">${[['memory_photo', '回忆照片'], ['character_reference', '角色参考'], ['place_reference', '地点/物件参考']].map(([k, l], i) => `<label class="check" style="min-height:44px"><input type="radio" name="purpose" value="${k}" ${i === 0 ? 'checked' : ''}> ${l}</label>`).join('')}</div>
       <p class="muted" id="purpose-note"></p>
-      <div class="field"><label for="file">选择图片 <span class="hint">JPEG / PNG / WebP，小于 10 MB</span></label><input id="file" type="file" accept="image/jpeg,image/png,image/webp" data-testid="photo-input"></div>
+      <div class="field"><label>上传图片 <span class="hint">JPEG / PNG / WebP，小于 10 MB</span></label><div class="btn-row" style="margin:6px 0 0;gap:12px"><label class="btn small file-btn">选择图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp" data-testid="photo-input"></label><span class="muted" id="file-picked-note">可从手机相册或电脑选取</span></div></div>
       <div id="up-err" role="alert"></div>
       <p class="muted">没法打开相册或不想放照片？也完全可以只用文字：没有上传照片时，相册会使用一张对应的像素插画，并保留你的原话说明。</p></div>
       <div class="uploads${assets.length ? ' card' : ''}" id="uploads" style="margin-top:16px">${assets.map((a) => assetRow(a, memories)).join('') || '<p class="muted" style="padding:4px 0">还没有照片。</p>'}</div>`;
     const note = () => { const v = p.querySelector('[name=purpose]:checked').value; $('#purpose-note').textContent = v === 'memory_photo' ? '免费短篇最多 1 张回忆照片，会放进游戏相册；需要你补一句说明并调整裁切。' : v === 'character_reference' ? '角色参考会先保存在草稿里，完整礼物制作时才使用；免费短篇不会调用照片 AI，人物仍是你手选的模板人物。' : '地点/物件参考只帮你回忆和整理，首版不会照着照片还原地图。'; };
     p.querySelectorAll('[name=purpose]').forEach((r) => r.addEventListener('change', note)); note();
-    $('#file').addEventListener('change', (e) => upload(e.target.files[0], p.querySelector('[name=purpose]:checked').value));
+    $('#file').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      const picked = $('#file-picked-note');
+      if (picked && f) picked.textContent = `已选择：${f.name}`;
+      upload(f, p.querySelector('[name=purpose]:checked').value);
+    });
     for (const row of $$('[data-asset]', p)) bindAsset(row, assets.find((a) => a.id === row.dataset.asset));
   };
   const syncUseSelects = () => {
@@ -436,10 +486,22 @@ function bindAsset(row, a) {
   const rect = () => { const w = maxW / z, h = maxH / z; const x = Math.min(1 - w, Math.max(0, cx - w / 2)), y = Math.min(1 - h, Math.max(0, cy - h / 2)); return { x, y, w, h }; };
   const draw = () => { const r = rect(); const bw = box.clientWidth || 320; const scale = bw / (r.w * (a.width || 1)); img.style.width = `${(a.width || 1) * scale}px`; img.style.left = `${-r.x * (a.width || 1) * scale}px`; img.style.top = `${-r.y * (a.height || 1) * scale}px`; };
   img.complete ? draw() : img.addEventListener('load', draw);
+  const syncAssetPatch = async (patch) => {
+    try {
+      if (store) await store.flush();
+      const updated = await api('PATCH', `/assets/${a.id}`, patch);
+      Object.assign(a, updated);
+      if (store?.draft) {
+        const fresh = await api('GET', `/drafts/${store.draft.id}`);
+        store.draft.revision = fresh.revision;
+        store.draft.assets = fresh.assets;
+      }
+    } catch (e) { toast(e.message); }
+  };
   let t;
-  const saveCrop = () => { clearTimeout(t); t = setTimeout(() => api('PATCH', `/assets/${a.id}`, { crop: rect() }).catch((e) => toast(e.message)), 500); };
+  const saveCrop = () => { clearTimeout(t); t = setTimeout(() => syncAssetPatch({ crop: rect() }), 500); };
   for (const [el, fn] of [[zi, (v) => { z = v; }], [xi, (v) => { cx = v; }], [yi, (v) => { cy = v; }]]) el.addEventListener('input', () => { fn(+el.value); draw(); saveCrop(); });
-  let ct; row.querySelector('[data-caption]')?.addEventListener('input', (e) => { clearTimeout(ct); ct = setTimeout(() => api('PATCH', `/assets/${a.id}`, { caption: e.target.value }).catch((er) => toast(er.message)), 600); });
+  let ct; row.querySelector('[data-caption]')?.addEventListener('input', (e) => { clearTimeout(ct); ct = setTimeout(() => syncAssetPatch({ caption: e.target.value }), 600); });
   row.querySelector('[data-use]')?.addEventListener('change', (e) => {
     const mems = (store.view.memories || []).map((m) => ({ ...m, photoAssetId: m.photoAssetId === a.id ? null : m.photoAssetId }));
     const m = mems.find((x) => x.id === e.target.value); if (m) m.photoAssetId = a.id;
@@ -524,8 +586,9 @@ export async function memoriesView(main, { draftId }) {
     const srcPara = (m) => m.source?.kind === 'text' ? (store.view.sourceTexts || []).find((s) => s.id === m.source.referenceId)?.paragraphs?.[m.source.paragraphIndex] : null;
     $('#mems').innerHTML = mems.length ? mems.map((m, i) => {
       const sp = srcPara(m); const cf = computeConflicts(store.view).find((c) => c.field === `memories.${m.id}.timeText`); const dateConflict = cf && !cf.resolved;
+      const genericErr = m.originalText.trim() && isGenericDetail(m.originalText, namesOf(store.view));
       return `<div class="card mem" data-mem="${m.id}" style="margin-bottom:14px"><div class="row"><span class="badge">${i + 1}</span><span class="muted">${esc(srcLabel(m))}</span>${m.photoAssetId ? '<span class="badge ok">有照片</span>' : ''}</div>
-      <div class="field" style="margin-top:10px"><label>原话 <span class="count">${cp(m.originalText)}/500</span></label><textarea data-f="originalText" maxlength="500">${esc(m.originalText)}</textarea>${GENERIC.test(m.originalText.trim()) ? '<div class="field-error">这句更像祝福，不是具体细节。写一个只有你们知道的地点、东西或小事吧。</div>' : ''}</div>
+      <div class="field" style="margin-top:10px"><label>原话 <span class="count">${cp(m.originalText)}/500</span></label><textarea data-f="originalText" maxlength="500">${esc(m.originalText)}</textarea><div class="field-error" data-generic-err>${genericErr ? '这句更像祝福或还缺少具体细节。写一个只有你们知道的地点、东西或小事吧。' : ''}</div></div>
       <div class="grid2" style="gap:10px"><div class="field"><label>标题 <span class="hint">可选，用作章节名</span></label><input type="text" data-f="title" maxlength="40" value="${esc(m.title)}"></div><div class="field"><label>那件东西 <span class="hint">可选</span></label><input type="text" data-f="objectLabel" maxlength="12" value="${esc(m.objectLabel)}"></div>
       <div class="field"><label>时间 <span class="hint">可以模糊，比如“大二秋天”</span></label><input type="text" data-f="timeText" maxlength="40" value="${esc(m.timeText)}"></div><div class="field"><label>地点 <span class="hint">可选</span></label><input type="text" data-f="placeLabel" maxlength="40" value="${esc(m.placeLabel)}"></div></div>
       ${dateConflict ? `<div class="notice" data-conflict><b>两个日期不一致</b>：原文第 ${m.source.paragraphIndex + 1} 段写的是“${esc(sp.dateText)}”，这里填的是“${esc(m.timeText)}”。请选一个：<div class="btn-row" style="margin-top:8px"><button class="btn small" type="button" data-pick="${esc(sp.dateText)}">用原文的</button><button class="btn small" type="button" data-pick="${esc(m.timeText)}" data-keep>保留这里的</button></div></div>` : ''}
@@ -538,7 +601,13 @@ export async function memoriesView(main, { draftId }) {
       const update = (f, resolve) => { const list = (store.view.memories || []).map((m) => (m.id === id ? { ...m, ...f } : m)); const nv = { ...store.view, memories: list }; if (resolve) nv.conflicts = [...(nv.conflicts || []).filter((c) => c.field !== resolve.field), resolve]; store.set({ memories: list, conflicts: computeConflicts(nv) }); };
       card.querySelectorAll('[data-f]').forEach((el) => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
         const f = el.dataset.f; const val = el.type === 'checkbox' ? el.checked : el.value;
-        if (f === 'originalText') update({ originalText: val, confirmed: false }); else update({ [f]: val });
+        if (f === 'originalText') {
+          update({ originalText: val, confirmed: false });
+          const gErr = card.querySelector('[data-generic-err]');
+          if (gErr) gErr.textContent = val.trim() && isGenericDetail(val, namesOf(store.view)) ? '这句更像祝福或还缺少具体细节。写一个只有你们知道的地点、东西或小事吧。' : '';
+          const cnt = card.querySelector('.count');
+          if (cnt) cnt.textContent = `${cp(val)}/500`;
+        } else update({ [f]: val });
         if (f === 'confirmed' && val) track('memory_card_confirmed', { contentKind: 'custom_free' });
         if (f === 'confirmed' || f === 'sceneCategory') setTimeout(paint, 0);
       }));
@@ -645,14 +714,14 @@ export async function reviewView(main, { draftId }) {
     ${chk.conflicts.length ? `<div class="notice error" role="alert">有 ${chk.conflicts.length} 处日期前后不一致，请先在<a href="${href(`/create/${draft.id}/memories`)}" data-link>整理记忆卡 →</a>里选定。</div>` : ''}
     <div class="card review-sec"><h3>称呼 <span class="badge tag-user">你写的</span></h3><p>给 <b>${esc(d.names?.recipient || '—')}</b> · 来自 <b>${esc(d.names?.sender || '—')}</b></p></div>
     <div class="card review-sec"><h3>会放进作品的原话 <span class="badge tag-user">你写的</span></h3>${first ? `<p class="quote" style="font-size:var(--fs-m)">“${esc(first.originalText)}”</p><p class="muted">${first.objectLabel ? `物件：${esc(first.objectLabel)} · ` : ''}${esc(srcLabel(first))}${first.timeText ? ` · ${esc(first.timeText)}` : ''}</p>${mems.length > 1 ? `<p class="muted">免费短篇放入第 1 张确认的卡；另外 ${mems.length - 1} 张会保留在草稿里，完整礼物可以用上。</p>` : ''}` : '<p class="muted">还没有确认的记忆卡</p>'}</div>
-    <div class="card review-sec"><h3>照片</h3>${photo ? `<img class="thumb" src="${esc(photo.previewUrl)}" alt="回忆照片"> <span class="muted">按你调整的裁切放进相册${photo.caption ? `，说明：“${esc(photo.caption)}”` : ''}</span>` : first && readyMemPhotos.length ? `<div class="notice" style="margin:0">你已上传 ${readyMemPhotos.length} 张回忆照片，但尚未放入当前记忆卡；返回<a href="${href(`/create/${draft.id}/capture?tab=photo`)}" data-link>「采集回忆 → 照片」 →</a>选择放进第 1 张记忆卡即可生效。</div>` : '<p class="muted">没有上传照片。相册里会使用一张对应的像素插画，并保留你的原话说明。</p>'}</div>
+    <div class="card review-sec"><h3>照片</h3>${photo ? `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">${photoThumbHtml(photo, '回忆照片')}<span class="muted" style="flex:1;min-width:180px">按你调整的裁切放进相册${photo.caption ? `，说明：“${esc(photo.caption)}”` : ''}</span></div>` : first && readyMemPhotos.length ? `<div class="notice" style="margin:0">你已上传 ${readyMemPhotos.length} 张回忆照片，但尚未放入当前记忆卡；返回<a href="${href(`/create/${draft.id}/capture?tab=photo`)}" data-link>「采集回忆 → 照片」 →</a>选择放进第 1 张记忆卡即可生效。</div>` : '<p class="muted">没有上传照片。相册里会使用一张对应的像素插画，并保留你的原话说明。</p>'}</div>
     <div class="card review-sec"><h3>布景与连接句 <span class="badge tag-sys">系统提供</span></h3><p>${esc(d.route?.routeId === 'free_short' ? variantSceneCopy(draftVariant(d)) : `路线：${routePath(cat, d.route?.routeId)}（模板布景）。`)}</p><p class="muted">系统会补上温和的引导语，不会添加任何你没写过的经历。</p></div>
     <div class="card review-sec"><h3>人物 <span class="badge tag-sys">模板人物</span></h3><p>${esc(d.names?.recipient || '对方')}：${esc(tpl('recipient')?.label || '未选')} · ${esc(d.names?.sender || '你')}：${esc(tpl('sender')?.label || '未选')}</p></div>
-    <div class="card review-sec"><h3>结尾信 <span id="rv-ending-badge" class="badge ${d.letters?.ending?.trim() ? 'tag-user' : 'tag-sys'}">${d.letters?.ending?.trim() ? '你写的' : '系统结尾框架'}</span></h3>
+    <div class="card review-sec"><h3>结尾信 <span id="rv-ending-badge" class="badge ${d.letters?.ending?.trim() ? 'tag-user' : 'tag-sys'}">${d.letters?.ending?.trim() ? '你写的' : '默认寄语'}</span></h3>
       <p id="rv-ending-preview" style="white-space:pre-wrap">${esc(formatEndingPreview(d.letters?.ending))}</p>
       <div class="field" style="margin:12px 0 0">
-        <label for="rv-ending">直接写信的正文即可（首行称呼与末尾署名会自动附在信纸上；留空则使用上面这句简短寄语） <span class="count" id="rv-ending-count">${cp(d.letters?.ending ?? '')}/3000</span></label>
-        <textarea id="rv-ending" maxlength="3000" data-testid="review-ending-letter" placeholder="比如：那天之后每次路过图书馆，我都会想起你。">${esc(d.letters?.ending ?? '')}</textarea>
+        <label for="rv-ending">结尾信正文 <span class="hint">首行称呼与末尾署名会自动附在信纸上；留空则使用上方默认寄语</span> <span class="count" id="rv-ending-count">${cp(d.letters?.ending ?? '')}/3000</span></label>
+        <textarea id="rv-ending" maxlength="3000" data-testid="review-ending-letter" placeholder="留空也可以：信纸上会放一句温和的默认寄语。">${esc(d.letters?.ending ?? '')}</textarea>
       </div>
     </div>
     <div class="card review-sec"><h3>访问与保存</h3><p>生成后只有你能看到；绑定邮箱后才能用口令分享给对方。保存 30 天。每天 2 次免费生成，编辑草稿不消耗次数。</p></div>
@@ -668,7 +737,7 @@ export async function reviewView(main, { draftId }) {
       if (cnt) { cnt.textContent = `${n}/3000`; cnt.style.color = n > 3000 ? 'var(--error)' : ''; }
       const trimmed = val.trim();
       const badge = $('#rv-ending-badge');
-      if (badge) { badge.className = `badge ${trimmed ? 'tag-user' : 'tag-sys'}`; badge.textContent = trimmed ? '你写的' : '系统结尾框架'; }
+      if (badge) { badge.className = `badge ${trimmed ? 'tag-user' : 'tag-sys'}`; badge.textContent = trimmed ? '你写的' : '默认寄语'; }
       const prev = $('#rv-ending-preview');
       if (prev) prev.textContent = formatEndingPreview(val);
       if (n <= 3000) store.set({ letters: { ...(store.view.letters || {}), ending: val } });

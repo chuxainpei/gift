@@ -85,7 +85,7 @@ export class UI {
   showHud(on: boolean) { this.hud.hidden = !on; }
 
   panel(kind: Modal, html: string, cls = ''): HTMLElement {
-    if (kind === 'title' || kind === 'chapter' || kind === 'ending') this.toastEl.innerHTML = '';
+    if (kind === 'title' || kind === 'chapter' || kind === 'ending' || kind === 'album' || kind === 'menu' || kind === 'puzzle' || kind === 'wheel' || kind === 'help') this.toastEl.innerHTML = '';
     const wrap = document.createElement('div');
     wrap.className = `modal modal-${kind} ${cls}`;
     wrap.dataset.testid = `modal-${kind}`;
@@ -107,10 +107,11 @@ export class UI {
     bar.innerHTML = Array.from({ length: prog.total }, (_, i) => `<i class="${i < prog.done ? 'on' : ''}"></i>`).join('');
     (this.hud.querySelector('.album-count') as HTMLElement).textContent = `相册 ${this.state.albumCount()}/${this.story.album.slots}`;
   }
-  setActionLabel(label: string | null) {
+  setActionLabel(label: string | null, active = false) {
     const el = this.hud.querySelector('.act') as HTMLElement;
     (el.querySelector('.act-label') as HTMLElement).textContent = label ?? (this.isTouch ? '走近互动' : '');
     el.classList.toggle('ready', !!label);
+    el.classList.toggle('glow', !!label && active);
   }
   flashSaved() {
     const f = this.hud.querySelector('.save-flag') as HTMLElement;
@@ -187,8 +188,11 @@ export class UI {
   confirm(text: string, ok = '确定', cancel = '取消'): Promise<boolean> {
     return new Promise((resolve) => {
       const el = this.panel('confirm', `<div class="sheet paper small"><p>${esc(text)}</p><div class="row"><button class="btn" data-testid="confirm-cancel">${esc(cancel)}</button><button class="btn primary" data-testid="confirm-ok">${esc(ok)}</button></div></div>`);
-      el.querySelector('[data-testid=confirm-ok]')!.addEventListener('click', () => { this.audio.sfx('select'); this.close(el, 'confirm'); resolve(true); });
-      el.querySelector('[data-testid=confirm-cancel]')!.addEventListener('click', () => { this.close(el, 'confirm'); resolve(false); });
+      let settled = false;
+      const finish = (v: boolean) => { if (settled) return; settled = true; this.close(el, 'confirm'); resolve(v); };
+      el.querySelector('[data-testid=confirm-ok]')!.addEventListener('click', () => { this.audio.sfx('select'); finish(true); });
+      el.querySelector('[data-testid=confirm-cancel]')!.addEventListener('click', () => finish(false));
+      (el as any).__close = () => finish(false);
     });
   }
 
@@ -207,7 +211,7 @@ export class UI {
     const backLabel = this.modalStack.includes('ending') ? (endEl?.dataset.phase === 'final' ? '返回结局 ▸' : '返回信件 ▸') : this.modalStack.includes('title') ? '返回开头 ▸' : '回到场景 ▸';
     const el = this.panel('album', `<div class="sheet paper album">
         <div class="sheet-head"><h2>回忆相册 <small>${this.state.albumCount()} / ${this.story.album.slots}</small></h2><button class="btn x" data-testid="album-close" aria-label="关闭">×</button></div>
-        <div class="grid">${cells}</div>
+        <div class="grid" data-count="${imgs.length}">${cells}</div>
         <div class="keeps"><h3>留下的便条与小物</h3>${items || '<p class="muted">路上收好的便条会留在这里。</p>'}</div>
         <div class="row"><button class="btn primary" data-testid="album-continue">${backLabel}</button></div></div>`);
     const close = () => { this.audio.sfx('select'); this.close(el, 'album'); onClose?.(); };

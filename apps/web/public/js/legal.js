@@ -14,6 +14,7 @@ export function legalView(kind) {
       return;
     }
     document.title = `${PLAIN(page.title)} · ${t('brand')}`;
+    document.querySelector(`#foot nav a[data-i18n="nav.${kind}"]`)?.setAttribute('aria-current', 'page');
     main.innerHTML = `
   <section class="px-sec px-w px-legal" aria-labelledby="legal-h">
     <div class="px-head">
@@ -26,10 +27,10 @@ export function legalView(kind) {
       ${page.blocks.map((b) => `<h3>${esc(b.h)}</h3>${b.p.map((x) => `<p>${esc(x)}</p>`).join('')}`).join('')}
       <p class="px-note-text">${esc(L.footerNote)}</p>
     </div>
-    <nav class="px-acts px-legal-nav">
-      <a class="px-btn px-btn-2" href="${href('/terms')}" data-link>${esc(t('nav.terms'))}</a>
-      <a class="px-btn px-btn-2" href="${href('/privacy')}" data-link>${esc(t('nav.privacy'))}</a>
-      <a class="px-btn px-btn-2" href="${href('/refund')}" data-link>${esc(t('nav.refund'))}</a>
+    <nav class="px-acts px-legal-nav" aria-label="${isEn() ? 'Legal pages' : '条款导航'}">
+      <a class="px-btn px-btn-2" href="${href('/terms')}" data-link${kind === 'terms' ? ' aria-current="page"' : ''}>${esc(t('nav.terms'))}</a>
+      <a class="px-btn px-btn-2" href="${href('/privacy')}" data-link${kind === 'privacy' ? ' aria-current="page"' : ''}>${esc(t('nav.privacy'))}</a>
+      <a class="px-btn px-btn-2" href="${href('/refund')}" data-link${kind === 'refund' ? ' aria-current="page"' : ''}>${esc(t('nav.refund'))}</a>
       <a class="px-btn" href="${href('/')}" data-link>← ${esc(t('nav.home'))}</a>
     </nav>
   </section>`;

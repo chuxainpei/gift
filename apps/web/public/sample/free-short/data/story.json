@@ -99,7 +99,7 @@
      "kind": "object",
      "anchor": "cookie_spot",
      "sprite": "last_cookie",
-     "label": "饼干",
+     "label": "收好",
      "idle": [
       {
        "speaker": "recipient",

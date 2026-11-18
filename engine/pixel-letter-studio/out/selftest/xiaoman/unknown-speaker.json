@@ -1,0 +1,1223 @@
+{
+ "schemaVersion": 2,
+ "id": "letter-for-xiaoman",
+ "title": "给小满的一封像素来信",
+ "subtitle": "一段写给{xiaoman}的回忆旅程",
+ "language": "zh-CN",
+ "player": "xiaoman",
+ "start": {
+  "scene": "town",
+  "spawn": "start"
+ },
+ "credits": "原创短篇 · 角色、场景与插画均为虚构原创",
+ "characters": [
+  {
+   "id": "xiaoman",
+   "name": "小满",
+   "role": "player",
+   "look": {
+    "skin": "#f6d7c3",
+    "hair": "#4b3434",
+    "hairStyle": "long",
+    "top": "#f7efe0",
+    "bottom": "#9cc09a",
+    "skirt": true,
+    "bow": true,
+    "accent": "#e58c9a",
+    "shoes": "#7a5a52"
+   }
+  },
+  {
+   "id": "ache",
+   "name": "阿澈",
+   "role": "companion",
+   "look": {
+    "skin": "#f3d2bc",
+    "hair": "#2f2b33",
+    "hairStyle": "short",
+    "top": "#5b6f94",
+    "bottom": "#d9c7a6",
+    "shoes": "#5a4a48",
+    "accent": "#f0c070"
+   }
+  },
+  {
+   "id": "librarian",
+   "name": "林老师",
+   "role": "npc",
+   "look": {
+    "skin": "#f0d0bc",
+    "hair": "#8a8580",
+    "hairStyle": "bun",
+    "top": "#7fa38a",
+    "bottom": "#6b6460",
+    "glasses": true
+   }
+  },
+  {
+   "id": "grandma",
+   "name": "王奶奶",
+   "role": "npc",
+   "look": {
+    "skin": "#f0d4c4",
+    "hair": "#e4e0d8",
+    "hairStyle": "bun",
+    "top": "#c9a0a0",
+    "bottom": "#8a7a90"
+   }
+  },
+  {
+   "id": "hehe",
+   "name": "小禾",
+   "role": "npc",
+   "look": {
+    "hair": "#6b4a3a",
+    "hairStyle": "ponytail",
+    "top": "#e9a6a6",
+    "bottom": "#5b6f94"
+   }
+  },
+  {
+   "id": "ajie",
+   "name": "阿杰",
+   "role": "npc",
+   "look": {
+    "hair": "#3a3030",
+    "hairStyle": "short",
+    "top": "#9fc4a8",
+    "bottom": "#6b7a90",
+    "cap": "#e0a050"
+   }
+  },
+  {
+   "id": "anan",
+   "name": "安安",
+   "role": "npc",
+   "look": {
+    "hair": "#3a3030",
+    "hairStyle": "bob",
+    "top": "#f4d58d",
+    "bottom": "#7c8db0",
+    "bow": true,
+    "accent": "#8fb0e0"
+   }
+  },
+  {
+   "id": "classmate_d",
+   "name": "同学",
+   "role": "npc",
+   "look": {
+    "hair": "#5a4040",
+    "hairStyle": "long",
+    "top": "#c9b6e4",
+    "bottom": "#6b6480",
+    "skirt": true
+   }
+  },
+  {
+   "id": "classmate_e",
+   "name": "同学",
+   "role": "npc",
+   "look": {
+    "hair": "#2a2a30",
+    "hairStyle": "short",
+    "top": "#f0f0e8",
+    "bottom": "#4a5a7a"
+   }
+  },
+  {
+   "id": "classmate_f",
+   "name": "同学",
+   "role": "npc",
+   "look": {
+    "hair": "#7a5040",
+    "hairStyle": "bob",
+    "top": "#a8c8e0",
+    "bottom": "#c0a080"
+   }
+  },
+  {
+   "id": "senior",
+   "name": "学长",
+   "role": "npc",
+   "look": {
+    "hair": "#3a3434",
+    "hairStyle": "short",
+    "top": "#d0b090",
+    "bottom": "#506070",
+    "glasses": true
+   }
+  },
+  {
+   "id": "athlete",
+   "name": "球队队员",
+   "role": "npc",
+   "look": {
+    "hair": "#2a2424",
+    "hairStyle": "short",
+    "top": "#e07070",
+    "bottom": "#f0f0f0"
+   }
+  }
+ ],
+ "chapters": [
+  {
+   "id": "c1",
+   "period": "童年时期",
+   "title": "风从小镇来",
+   "goal": "顺着信箱里的便条，去桥边看看那段回忆。"
+  },
+  {
+   "id": "c2",
+   "period": "十六岁",
+   "title": "十六岁的相遇",
+   "goal": "在球场重逢，再去教室收集大家的祝福。"
+  },
+  {
+   "id": "c3",
+   "period": "大学时期",
+   "title": "藏在书页里的话",
+   "goal": "找到旧借书卡，完成记忆拼图。"
+  },
+  {
+   "id": "c4",
+   "period": "现在",
+   "title": "把明天留给我们",
+   "goal": "整理回忆相册、转动祝福转盘，并读完最后一封信。"
+  }
+ ],
+ "items": [
+  {
+   "id": "note",
+   "name": "风里的便条",
+   "icon": "note",
+   "desc": "{ache}留在信箱里的便条：“跟着风走，去桥边找我。”"
+  },
+  {
+   "id": "library_card",
+   "name": "旧借书卡",
+   "icon": "card",
+   "desc": "借阅人一栏写着两个名字，日期是很多年前的秋天。"
+  },
+  {
+   "id": "wish",
+   "name": "祝福签",
+   "icon": "wish",
+   "desc": "从祝福转盘上得到的一句话。"
+  }
+ ],
+ "album": {
+  "slots": 6,
+  "images": [
+   {
+    "id": "memory_01",
+    "theme": "bridge",
+    "title": "小镇木桥",
+    "caption": "以前放学路过这座木桥，总要停下来看一会儿水。"
+   },
+   {
+    "id": "memory_02",
+    "theme": "bench",
+    "title": "校园长椅",
+    "caption": "第一次并肩坐下的时候，话总说不完。"
+   },
+   {
+    "id": "memory_03",
+    "theme": "cake",
+    "title": "教室蛋糕",
+    "caption": "那天所有人的笑声，都留在了这张画里。"
+   },
+   {
+    "id": "memory_04",
+    "theme": "library",
+    "title": "图书馆窗边",
+    "caption": "有些话，写在书页的边角。"
+   },
+   {
+    "id": "memory_05",
+    "theme": "umbrella",
+    "title": "雨后归途",
+    "caption": "那天雨下得很大，一把伞刚好够两个人走回家。"
+   },
+   {
+    "id": "memory_06",
+    "theme": "breakfast",
+    "title": "一起做早餐",
+    "caption": "以后的日子不用多热闹，每天能一起吃顿早饭就很好。"
+   }
+  ]
+ },
+ "scenes": [
+  {
+   "id": "town",
+   "name": "温柔小镇",
+   "layout": "town",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "town_to_campus",
+     "zone": "east_road",
+     "to": "campus",
+     "spawn": "from_town",
+     "label": "青禾中学",
+     "requires": "s02",
+     "lockedText": "先去桥边找{ache}吧，他好像在等你。"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "mailbox",
+     "kind": "object",
+     "anchor": "mailbox",
+     "sprite": "mailbox",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "信箱空空的，便条已经被我好好收起来了。"
+      }
+     ]
+    },
+    {
+     "id": "ache_town",
+     "kind": "npc",
+     "character": "ache",
+     "anchor": "ache",
+     "label": "说话",
+     "before": [
+      {
+       "speaker": "ache",
+       "text": "嘿，{xiaoman}！先别急着找我——你家门口的信箱里，有东西在等你。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "ache",
+       "text": "东边的小路一直通到学校。我们边走边回忆吧。"
+      }
+     ]
+    },
+    {
+     "id": "bench_town",
+     "kind": "object",
+     "anchor": "bench",
+     "sprite": "bench",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "小时候总在这张长椅上等傍晚的那班车。"
+      }
+     ]
+    },
+    {
+     "id": "bridge_sign",
+     "kind": "object",
+     "anchor": "bridge_sign",
+     "sprite": "sign_r",
+     "label": "查看",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "路牌上写着：东 → 青禾中学 · 过桥直走。"
+      }
+     ]
+    },
+    {
+     "id": "grandma",
+     "kind": "npc",
+     "character": "grandma",
+     "anchor": "neighbor",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "grandma",
+       "text": "是{xiaoman}呀！今天风真好，适合出门走走。"
+      },
+      {
+       "speaker": "grandma",
+       "text": "{ache}那孩子一早就在桥边转悠，神神秘秘的。"
+      }
+     ]
+    },
+    {
+     "id": "cat",
+     "kind": "object",
+     "anchor": "cat",
+     "sprite": "cat",
+     "label": "摸摸",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "小白猫眯起眼睛，蹭了蹭我的手。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "campus",
+   "name": "青禾中学 · 球场",
+   "layout": "campus",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "campus_to_classroom",
+     "zone": "classroom_door",
+     "to": "classroom",
+     "spawn": "from_campus",
+     "label": "教学楼",
+     "requires": "s05",
+     "lockedText": "先在球场边转转吧，有张长椅在等你。"
+    },
+    {
+     "id": "campus_to_town",
+     "zone": "west_gate",
+     "to": "town",
+     "spawn": "from_campus",
+     "label": "小镇"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "ache_campus",
+     "kind": "npc",
+     "character": "ache",
+     "anchor": "ache",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "ache",
+       "text": "教学楼的门开着，大家应该都到了。"
+      }
+     ]
+    },
+    {
+     "id": "memory_bench",
+     "kind": "object",
+     "anchor": "memory_bench",
+     "sprite": "bench",
+     "label": "坐下",
+     "before": [
+      {
+       "speaker": "xiaoman",
+       "text": "这张长椅……好熟悉。不过{ache}好像有话要说。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "长椅被晒得暖暖的，像那年的九月。"
+      }
+     ]
+    },
+    {
+     "id": "athlete",
+     "kind": "npc",
+     "character": "athlete",
+     "anchor": "student",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "athlete",
+       "text": "学姐好！今天球场留给你们，我们去别处练。"
+      }
+     ]
+    },
+    {
+     "id": "senior_campus",
+     "kind": "npc",
+     "character": "senior",
+     "anchor": "student2",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "senior",
+       "text": "教学楼正门在北边，大钟下面就是。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "classroom",
+   "name": "高二(3)班教室",
+   "layout": "classroom",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "classroom_to_library",
+     "zone": "hall_door",
+     "to": "library",
+     "spawn": "from_classroom",
+     "label": "图书馆",
+     "requires": "s08",
+     "lockedText": "大家还在等你，别急着走呀。"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "cake",
+     "kind": "object",
+     "anchor": "cake",
+     "sprite": "cake_table",
+     "label": "查看",
+     "before": [
+      {
+       "speaker": "xiaoman",
+       "text": "讲台上摆着一个蛋糕！不过同学们好像还有话想对我说。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "奶油上插着四根小蜡烛，还留着大家的指印。"
+      }
+     ]
+    },
+    {
+     "id": "classmate_a",
+     "kind": "npc",
+     "character": "hehe",
+     "anchor": "classmate_a",
+     "label": "说话",
+     "trigger": [
+      {
+       "speaker": "hehe",
+       "text": "{xiaoman}！生日快乐！那天你借我的伞，我到现在还记得。"
+      },
+      {
+       "speaker": "hehe",
+       "text": "以后不管开心还是累了，都记得随时找我们。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "hehe",
+       "text": "快去看看讲台上的蛋糕！"
+      }
+     ]
+    },
+    {
+     "id": "classmate_b",
+     "kind": "npc",
+     "character": "ajie",
+     "anchor": "classmate_b",
+     "label": "说话",
+     "trigger": [
+      {
+       "speaker": "ajie",
+       "text": "嘿，寿星！{ache}为了今天排练了好几次台词，别告诉他是我说的。"
+      },
+      {
+       "speaker": "ajie",
+       "text": "生日快乐，愿你永远像十六岁那样敢冲。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "ajie",
+       "text": "蜡烛我来点！……算了，你来。"
+      }
+     ]
+    },
+    {
+     "id": "classmate_c",
+     "kind": "npc",
+     "character": "anan",
+     "anchor": "classmate_c",
+     "label": "说话",
+     "trigger": [
+      {
+       "speaker": "anan",
+       "text": "我把大家写的祝福都夹进了你的相册里。"
+      },
+      {
+       "speaker": "anan",
+       "text": "生日快乐，{xiaoman}。以后也要常回来呀。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "anan",
+       "text": "一会儿记得站中间一起拍张照。"
+      }
+     ]
+    },
+    {
+     "id": "crowd_0",
+     "kind": "npc",
+     "character": "classmate_d",
+     "anchor": "crowd_0",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "classmate_d",
+       "text": "黑板上的字是我写的，好看吗？"
+      }
+     ]
+    },
+    {
+     "id": "crowd_1",
+     "kind": "npc",
+     "character": "classmate_e",
+     "anchor": "crowd_1",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "classmate_e",
+       "text": "这间教室的窗，正好能看到球场。"
+      }
+     ]
+    },
+    {
+     "id": "crowd_2",
+     "kind": "npc",
+     "character": "classmate_f",
+     "anchor": "crowd_2",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "classmate_f",
+       "text": "生日快乐！我们偷偷准备了好久。"
+      }
+     ]
+    },
+    {
+     "id": "crowd_3",
+     "kind": "npc",
+     "character": "senior",
+     "anchor": "crowd_3",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "senior",
+       "text": "我是被拉来帮忙搬桌子的。生日快乐！"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "library",
+   "name": "旧图书馆",
+   "layout": "library",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "library_to_home",
+     "zone": "library_door",
+     "to": "memory_home",
+     "spawn": "from_library",
+     "label": "我们的小屋",
+     "requires": "s12",
+     "lockedText": "书页里的话还没读到呢。"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "librarian",
+     "kind": "npc",
+     "character": "librarian",
+     "anchor": "librarian",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "librarian",
+       "text": "快到闭馆时间了，慢慢找，不着急。"
+      }
+     ]
+    },
+    {
+     "id": "old_book",
+     "kind": "object",
+     "anchor": "old_book",
+     "sprite": "shelf_c",
+     "label": "翻找",
+     "before": [
+      {
+       "speaker": "xiaoman",
+       "text": "书架上满满都是书，不知道从哪里找起……问问林老师吧。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "靠窗的这排书，好像比别处更旧一些。"
+      }
+     ]
+    },
+    {
+     "id": "memory_puzzle",
+     "kind": "object",
+     "anchor": "memory_puzzle",
+     "sprite": "laptop_table",
+     "label": "拼图",
+     "before": [
+      {
+       "speaker": "xiaoman",
+       "text": "桌上散着几片旧照片的碎片，可我还不知道它们从哪本书里掉出来。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "照片已经拼好了，窗边的我们，在偷偷笑。"
+      }
+     ],
+     "replay": "memory_puzzle"
+    },
+    {
+     "id": "reader",
+     "kind": "npc",
+     "character": "classmate_e",
+     "anchor": "reader",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "classmate_e",
+       "text": "嘘——这里要小声一点。不过，祝你生日快乐。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memory_home",
+   "name": "回忆小屋",
+   "layout": "memory_home",
+   "music": "theme",
+   "exits": [
+    {
+     "id": "home_to_celebration",
+     "zone": "home_door",
+     "to": "celebration",
+     "spawn": "from_home",
+     "label": "庆祝空间",
+     "requires": "s15",
+     "lockedText": "相册还没翻完呢，再看看吧。"
+    }
+   ],
+   "interactables": [
+    {
+     "id": "keepsake_box",
+     "kind": "object",
+     "anchor": "keepsake_box",
+     "sprite": "keepsake_table",
+     "label": "打开",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "纪念盒里还有一张电影票根和一颗纽扣。"
+      }
+     ]
+    },
+    {
+     "id": "album",
+     "kind": "object",
+     "anchor": "album",
+     "sprite": "album_table",
+     "label": "翻看",
+     "before": [
+      {
+       "speaker": "xiaoman",
+       "text": "相册还缺两页，纪念盒里也许有答案。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "再翻一次吧。"
+      }
+     ],
+     "action": "album"
+    },
+    {
+     "id": "ache_home",
+     "kind": "npc",
+     "character": "ache",
+     "anchor": "ache",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "ache",
+       "text": "这间小屋里的每样东西，都是我们一起挑的。"
+      },
+      {
+       "speaker": "ache",
+       "text": "门外还有一个惊喜。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "celebration",
+   "name": "庆祝空间",
+   "layout": "celebration",
+   "music": "theme",
+   "exits": [],
+   "interactables": [
+    {
+     "id": "fortune_wheel",
+     "kind": "object",
+     "anchor": "fortune_wheel",
+     "sprite": "wheel_stand",
+     "label": "转动",
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "再转一次，听听今天的祝福。"
+      }
+     ],
+     "replay": "fortune_wheel"
+    },
+    {
+     "id": "final_letter",
+     "kind": "object",
+     "anchor": "final_letter",
+     "sprite": "letter_table",
+     "label": "读信",
+     "before": [
+      {
+       "speaker": "ache",
+       "text": "信留到最后再拆吧，先去转转旁边的转盘。"
+      }
+     ],
+     "idle": [
+      {
+       "speaker": "xiaoman",
+       "text": "信纸上还留着一点点墨水的香味。"
+      }
+     ],
+     "action": "ending"
+    },
+    {
+     "id": "ache_party",
+     "kind": "npc",
+     "character": "ache",
+     "anchor": "ache",
+     "label": "说话",
+     "idle": [
+      {
+       "speaker": "ache",
+       "text": "生日快乐，{xiaoman}。剩下的话，都写在信里了。"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "s01",
+   "chapter": "c1",
+   "scene": "town",
+   "title": "看看家门口的信箱",
+   "hint": "信箱就在家门口小路的右边，走过去看看。",
+   "trigger": {
+    "type": "interact",
+    "target": "mailbox"
+   },
+   "lines": [
+    {
+     "speaker": "nobody",
+     "text": "信箱里躺着一张折好的便条。"
+    },
+    {
+     "speaker": "xiaoman",
+     "text": "“{xiaoman}：跟着风走，去桥边找我。——{ache}”"
+    }
+   ],
+   "reward": [
+    "note"
+   ]
+  },
+  {
+   "id": "s02",
+   "chapter": "c1",
+   "scene": "town",
+   "title": "去木桥边找{ache}",
+   "hint": "沿着中间的大路一直向东，木桥边有人在等你。",
+   "trigger": {
+    "type": "interact",
+    "target": "ache_town"
+   },
+   "lines": [
+    {
+     "speaker": "ache",
+     "text": "你来啦！还记得吗？小时候我们总在这座桥上比谁的纸船漂得远。"
+    },
+    {
+     "speaker": "xiaoman",
+     "text": "你的纸船每次都会翻。"
+    },
+    {
+     "speaker": "ache",
+     "text": "……这次不会了。我准备了一条回忆路线，从这里出发。"
+    }
+   ],
+   "reward": [
+    "memory_01"
+   ]
+  },
+  {
+   "id": "s03",
+   "chapter": "c1",
+   "scene": "town",
+   "title": "沿着东边小路去学校",
+   "hint": "过桥后继续向东，路的尽头就是学校。",
+   "trigger": {
+    "type": "enter",
+    "target": "campus"
+   }
+  },
+  {
+   "id": "s04",
+   "chapter": "c2",
+   "scene": "campus",
+   "title": "在球场边找到{ache}",
+   "hint": "{ache}在篮球场右边的长椅附近。",
+   "trigger": {
+    "type": "interact",
+    "target": "ache_campus"
+   },
+   "lines": [
+    {
+     "speaker": "ache",
+     "text": "十六岁那年，你在这里捡到了我的篮球。"
+    },
+    {
+     "speaker": "ache",
+     "text": "那张长椅，你还记得吗？"
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "chapter": "c2",
+   "scene": "campus",
+   "title": "坐上球场边的长椅",
+   "hint": "球场东侧那张长椅，坐下来回想一下。",
+   "trigger": {
+    "type": "interact",
+    "target": "memory_bench"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "第一次并肩坐在这里，我们聊到天都黑了。"
+    },
+    {
+     "speaker": "ache",
+     "text": "那天我紧张得说错了三次你的名字。"
+    }
+   ],
+   "reward": [
+    "memory_02"
+   ]
+  },
+  {
+   "id": "s06",
+   "chapter": "c2",
+   "scene": "campus",
+   "title": "走进教学楼的教室",
+   "hint": "教学楼大门在北边的大钟下面。",
+   "trigger": {
+    "type": "enter",
+    "target": "classroom"
+   }
+  },
+  {
+   "id": "s07",
+   "chapter": "c2",
+   "scene": "classroom",
+   "title": "听完同学们的祝福",
+   "hint": "和{hehe}、{ajie}、{anan}都聊一聊。",
+   "trigger": {
+    "type": "interact_all",
+    "targets": [
+     "classmate_a",
+     "classmate_b",
+     "classmate_c"
+    ]
+   }
+  },
+  {
+   "id": "s08",
+   "chapter": "c2",
+   "scene": "classroom",
+   "title": "和讲台上的蛋糕合影",
+   "hint": "讲台上的蛋糕在教室正前方。",
+   "trigger": {
+    "type": "interact",
+    "target": "cake"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "大家一起数“三、二、一”——咔嚓！"
+    },
+    {
+     "speaker": "anan",
+     "text": "照片我收好啦，会放进你的相册。"
+    }
+   ],
+   "reward": [
+    "memory_03"
+   ]
+  },
+  {
+   "id": "s09",
+   "chapter": "c2",
+   "scene": "classroom",
+   "title": "去旧图书馆",
+   "hint": "从教室南边的门出去。",
+   "trigger": {
+    "type": "enter",
+    "target": "library"
+   }
+  },
+  {
+   "id": "s10",
+   "chapter": "c3",
+   "scene": "library",
+   "title": "向{librarian}打听旧借书卡",
+   "hint": "{librarian}在入口右边的借阅台。",
+   "trigger": {
+    "type": "interact",
+    "target": "librarian"
+   },
+   "lines": [
+    {
+     "speaker": "librarian",
+     "text": "你们俩的借书卡？我记得。那本诗集一直没人再借过。"
+    },
+    {
+     "speaker": "librarian",
+     "text": "就在靠窗那排书架，右边第三层。"
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "chapter": "c3",
+   "scene": "library",
+   "title": "在靠窗的书架找到旧借书卡",
+   "hint": "靠右侧窗边的那排书架，第三层。",
+   "trigger": {
+    "type": "interact",
+    "target": "old_book"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "找到了！借书卡上并排写着我们两个人的名字。"
+    },
+    {
+     "speaker": "xiaoman",
+     "text": "书里还夹着几片撕碎的照片……"
+    }
+   ],
+   "reward": [
+    "library_card"
+   ]
+  },
+  {
+   "id": "s12",
+   "chapter": "c3",
+   "scene": "library",
+   "title": "拼好书页里的旧照片",
+   "hint": "到右侧放着笔记本电脑的长桌，把照片拼回原样。",
+   "trigger": {
+    "type": "minigame",
+    "target": "memory_puzzle",
+    "via": "memory_puzzle"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "把碎片放在桌上，一片一片拼回去吧。"
+    }
+   ],
+   "done": [
+    {
+     "speaker": "xiaoman",
+     "text": "照片背面写着一行小字：“有些话，写在书页的边角。”"
+    }
+   ],
+   "reward": [
+    "memory_04"
+   ]
+  },
+  {
+   "id": "s13",
+   "chapter": "c3",
+   "scene": "library",
+   "title": "回到我们的小屋",
+   "hint": "从图书馆南门出去。",
+   "trigger": {
+    "type": "enter",
+    "target": "memory_home"
+   }
+  },
+  {
+   "id": "s14",
+   "chapter": "c4",
+   "scene": "memory_home",
+   "title": "打开桌上的纪念盒",
+   "hint": "纪念盒就在地毯中央的小圆桌上。",
+   "trigger": {
+    "type": "interact",
+    "target": "keepsake_box"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "纪念盒里放着两张还没贴进相册的画。"
+    },
+    {
+     "speaker": "ache",
+     "text": "一张是那天下雨，一张是……以后的每个早晨。"
+    }
+   ],
+   "reward": [
+    "memory_05",
+    "memory_06"
+   ]
+  },
+  {
+   "id": "s15",
+   "chapter": "c4",
+   "scene": "memory_home",
+   "title": "翻看六格回忆相册",
+   "hint": "左边小桌上放着相册，翻完六格再合上。",
+   "trigger": {
+    "type": "album",
+    "target": "album"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "六格都满了。一页一页翻过去吧。"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "chapter": "c4",
+   "scene": "memory_home",
+   "title": "推开门，去庆祝空间",
+   "hint": "从小屋南边的门出去。",
+   "trigger": {
+    "type": "enter",
+    "target": "celebration"
+   }
+  },
+  {
+   "id": "s17",
+   "chapter": "c4",
+   "scene": "celebration",
+   "title": "转动祝福转盘",
+   "hint": "转盘在大蛋糕右边。",
+   "trigger": {
+    "type": "minigame",
+    "target": "fortune_wheel",
+    "via": "fortune_wheel"
+   },
+   "lines": [
+    {
+     "speaker": "ache",
+     "text": "转一下吧，今天的祝福由它决定。"
+    }
+   ],
+   "done": [
+    {
+     "speaker": "ache",
+     "text": "好签！那么……最后一样东西，在左边的小圆桌上。"
+    }
+   ],
+   "reward": [
+    "wish"
+   ]
+  },
+  {
+   "id": "s18",
+   "chapter": "c4",
+   "scene": "celebration",
+   "title": "读完最后一封信",
+   "hint": "信放在左边的小圆桌上。",
+   "trigger": {
+    "type": "interact",
+    "target": "final_letter"
+   },
+   "lines": [
+    {
+     "speaker": "xiaoman",
+     "text": "信封上写着：给{xiaoman}。"
+    }
+   ]
+  }
+ ],
+ "minigames": {
+  "memory_puzzle": {
+   "type": "picture_swap",
+   "title": "书页里的旧照片",
+   "image": "memory_04",
+   "cols": 3,
+   "rows": 2,
+   "help": "点击两块碎片交换位置，把照片拼回原样。拼错不会有惩罚，可随时重置。",
+   "success": "拼好了！照片里是图书馆窗边的我们。"
+  },
+  "fortune_wheel": {
+   "type": "fortune_spin",
+   "title": "祝福转盘",
+   "spins": 3,
+   "prizes": [
+    "下次见面一起吃顿好的",
+    "今年拍一张新的合照",
+    "周末睡到自然醒",
+    "常常见面，慢慢聊天"
+   ],
+   "help": "点击“转一次”，指针停下时指向的就是今天的祝福。"
+  }
+ },
+ "ending": {
+  "letterTo": "xiaoman",
+  "letterFrom": "ache",
+  "letter": "{xiaoman}：\n\n我把那些看起来平常的时刻，藏进了这座小小的世界。桥边的风，球场旁的长椅，书页里的字，还有那块来不及拍照的蛋糕。\n\n谢谢你，让它们都成为了值得记住的日子。往后的故事不用提前写好，我们一起慢慢走。\n\n{ache}",
+  "scenes": [
+   {
+    "bg": "bg_kitchen",
+    "layers": [
+     "a_plate",
+     "b_pan"
+    ],
+    "caption": "后来的每个早晨，厨房里都有两个人的声音。"
+   },
+   {
+    "bg": "bg_rain",
+    "layers": [
+     "umbrella",
+     "a_stand",
+     "b_wave"
+    ],
+    "caption": "哪怕遇上下雨，只要并肩走着就不觉得远。"
+   },
+   {
+    "bg": "bg_dusk",
+    "layers": [
+     "a_stand",
+     "b_wave"
+    ],
+    "caption": "天快黑下来的时候，身边有你就觉得很安心。"
+   }
+  ],
+  "finale": "生日快乐，{xiaoman}。",
+  "afterEnding": [
+   "album",
+   "title",
+   "restart"
+  ]
+ }
+}

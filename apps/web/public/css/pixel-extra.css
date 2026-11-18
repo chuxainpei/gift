@@ -351,14 +351,16 @@ fieldset.field > legend {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
 }
 .link-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
   border: 0;
   background: transparent;
-  padding: 4px 6px;
-  min-height: 32px;
+  padding: 0 8px;
+  min-height: 44px;
   cursor: pointer;
   color: var(--px-at);
   font: 600 13px/1.2 var(--font-sans);
@@ -425,6 +427,25 @@ input[type="file"] {
   font: 500 15px/1.4 var(--font-sans);
   color: var(--px-k);
   cursor: pointer;
+}
+.file-btn {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+}
+.file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-btn:focus-within {
+  outline: 3px solid var(--px-g);
+  outline-offset: 2px;
 }
 textarea { min-height: 112px; resize: vertical; line-height: 1.8; }
 input::placeholder,
@@ -497,6 +518,7 @@ input[type="radio"] { accent-color: var(--px-a); }
   gap: 4px;
   padding: 4px;
   margin-bottom: 20px;
+  scroll-margin-top: 76px;
   background: var(--px-panel);
   box-shadow: var(--px-edge-sm);
 }
@@ -645,6 +667,20 @@ input[type="radio"] { accent-color: var(--px-a); }
   background: var(--px-panel);
   box-shadow: var(--px-edge-sm);
 }
+.thumb-crop {
+  position: relative;
+  width: 120px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  flex: none;
+  background: var(--px-panel);
+  box-shadow: var(--px-edge-sm);
+}
+.thumb-crop img {
+  position: absolute;
+  max-width: none;
+  display: block;
+}
 
 /* 原话卡 */
 .para {
@@ -667,6 +703,7 @@ input[type="radio"] { accent-color: var(--px-a); }
   padding: 16px 0;
   border-bottom: 3px solid color-mix(in srgb, var(--px-k2) 28%, transparent);
 }
+.list-item > div > .muted { margin-top: 6px; }
 .card > .list-item:last-child { border-bottom: 0; padding-bottom: 4px; }
 .filter { display: flex; gap: 14px 12px; flex-wrap: wrap; margin-bottom: 20px; }
 /* 筛选条：未选中的 .btn 要退回面板色，否则整排都是品红、分不出当前项 */
@@ -742,6 +779,13 @@ input[type="radio"] { accent-color: var(--px-a); }
   image-rendering: pixelated;
   box-shadow: var(--px-edge), 8px 8px 0 4px color-mix(in srgb, var(--px-line) 40%, transparent);
 }
+.gift-cover img.cover-dim {
+  display: block;
+  max-width: 180px;
+  margin: 0 auto;
+  opacity: .72;
+  filter: saturate(.65);
+}
 
 .dialog-back {
   position: fixed;
@@ -813,7 +857,7 @@ input[type="radio"] { accent-color: var(--px-a); }
 .letter-paper h2 { font-size: 24px; color: var(--px-k); text-shadow: none; }
 .letter-paper p { font-size: 16px; line-height: 2; white-space: pre-wrap; }
 .letter-paper-body {
-  background-image: linear-gradient(color-mix(in srgb, var(--px-k) 10%, transparent) 1px, transparent 1px);
+  background-image: linear-gradient(transparent 33px, color-mix(in srgb, var(--px-k) 12%, transparent) 33px);
   background-size: 100% 34px;
   line-height: 34px;
 }
@@ -902,7 +946,8 @@ input[type="radio"] { accent-color: var(--px-a); }
   color: var(--px-k2);
   text-shadow: none;
 }
-.card + p { margin-top: 16px; }
+:is(.card, .grid2, .grid3) + p { margin-top: 16px; }
+.pv-backdrop { display: none; }
 
 /* 破坏性按钮（.btn.danger）/ 主按钮（.btn.primary）*/
 .btn.danger {
@@ -936,6 +981,13 @@ input[type="radio"] { accent-color: var(--px-a); }
   .preview { position: static; }
 
   /* 预览抽屉：默认收起，.open 时从底部弹出 */
+  .pv-backdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    background: color-mix(in srgb, var(--px-line) 62%, transparent);
+  }
   .preview.drawer { display: none; }
   .preview.drawer.open {
     display: block;
@@ -951,7 +1003,6 @@ input[type="radio"] { accent-color: var(--px-a); }
 
   .chars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .uploads .up { grid-template-columns: minmax(0, 1fr); }
-  .kv { grid-template-columns: minmax(0, 1fr); }
 
   .btn.small {
     min-height: 44px;

@@ -68,7 +68,7 @@ const DICT = {
   zh: {
     brand: '我记忆里的可爱的你',
     lang: { switchTo: 'English', label: '语言' },
-    nav: { includes: '包含什么', how: '怎么订购', gallery: '游戏长什么样', pricing: '价格', faq: '常见问题', works: '我的作品', terms: '服务条款', privacy: '隐私政策', refund: '退款政策', cta: '开始做一份', home: '首页' },
+    nav: { skip: '跳到正文', includes: '包含什么', how: '怎么订购', gallery: '游戏长什么样', pricing: '价格', faq: '常见问题', works: '我的作品', terms: '服务条款', privacy: '隐私政策', refund: '退款政策', cta: '开始做一份', home: '首页' },
     hero: {
       chip: '一件只送一个人的 2D 像素游戏',
       title: '把记得的小事，<em>做成礼物。</em>',
@@ -103,7 +103,7 @@ const DICT = {
         { h: '图书馆', p: '你写下的地点决定你站在哪张桌子边，而不是被塞进一张通用布景。' },
         { h: '公园长椅', p: '免费短篇的终点：走到长椅旁，读到你写下的那句原话。' },
         { h: '操场', p: '只因为那句话里写了操场：你要真的从跑道边走到终点线。' },
-        { h: '免费短篇', p: '现在能玩的那一条：家门口的小路与信箱，到公园长椅。' },
+        { h: '原话重现', p: '走近那件纪念物，就会弹出你亲手写下的原话——一字不改地留在场景里。' },
       ],
     },
     when: {
@@ -208,7 +208,7 @@ const DICT = {
           { h: '服务内容', p: ['你填写人物、文字与照片，系统据此生成一份私人游戏作品。作品供你个人赠送给特定的人使用，不提供公开传播、转售或商业用途。'] },
           { h: '你的内容与授权', p: ['你确认自己有权提交这些文字与照片，并已取得照片中每个人的明确同意。我们不接受名人、公众人物、品牌或受版权保护的角色。'] },
           { h: '禁止内容', p: ['不得提交违法违规、侵犯他人隐私或肖像权、仇恨、色情或冒充他人的内容。发现后我们会删除作品并可能拒绝继续提供服务。'] },
-          { h: '订单与付款', p: ['价格为一次性费用，不含订阅。当前采用人工核对收款：你在确认页看到金额后下单，核对完成才开始制作；核对前不会对你的作品做任何改动。'] },
+          { h: '方案与付款', p: ['免费短篇（¥0）确认内容后即可免费生成；若系统原因生成失败，不会扣掉当天的免费次数。四场景完整礼物目前仍在准备中，暂不开放购买或预先收款。', '当前唯一可购的「付费保存版」仅针对已生成完成的免费作品（延长保存至 365 天并解锁独立地址），为一次性费用、不含订阅。采用扫码转账并由人工核对金额与 6 位订单号，确认收款后立即生效；核对完成前不会改动你的作品。'] },
           { h: '交付', p: ['作品通过链接访问，可直接在浏览器里玩，并提供一份可下载的游戏文件副本。链接有效期以作品页显示为准；已下载的副本无法远程收回。'] },
           { h: '责任范围', p: ['因你提交的内容引起的纠纷由你承担。我们不对间接损失、预期收益或第三方平台的可用性负责；生成失败按《退款政策》处理。'] },
           { h: '变更与联系', p: ['条款可能随功能调整而更新，更新后继续使用视为接受新版本。有疑问请通过页脚邮箱 bran@pkusi.com 联系我们。'] },
@@ -228,13 +228,11 @@ const DICT = {
       },
       refund: {
         title: '退款<em>政策</em>',
-        intro: '每份作品都是按你的内容单独生成的，退款规则要配合这个特性来理解。',
+        intro: '本站区分免费的短篇生成与已生成作品的「付费保存版」升级，取消与退款规则如下。',
         blocks: [
-          { h: '开始制作后不支持退款', p: ['作品在确认后立即进入制作队列，内容已按你的文字与照片生成，因此开始制作后不支持无理由退款。'] },
-          { h: '生成失败', p: ['如果制作失败，本次不会扣掉你的免费次数；已经付款但作品始终没有交付的，全额退款。'] },
-          { h: '重复扣款与无法修复的缺陷', p: ['出现重复扣款，或作品存在我们无法修复的缺陷时，全额退款。'] },
-          { h: '怎么申请', p: ['请通过页脚邮箱 bran@pkusi.com 联系我们并附上订单号。核对后原路退回（微信或支付宝），到账时间以支付渠道为准。'] },
-          { h: '还没开始制作', p: ['在运营确认收款之前取消订单，不产生任何费用。'] },
+          { h: '免费短篇（¥0）', p: ['免费短篇不收取任何费用。如果因系统原因生成失败，本次不会扣掉当天的免费生成次数，可以直接重试。四场景完整礼物暂未开放购买，不会预先收款。'] },
+          { h: '确认收款前取消订单', p: ['购买「付费保存版」后，在运营人员确认收款之前，你可以随时在订单页点击「取消订单」关闭订单，不产生任何费用。'] },
+          { h: '付费保存版退款', p: ['确认收款后如需退款（包括误购、重复转账或功能异常），可直接在订单页点击「申请退款」，或发邮件至 bran@pkusi.com 并附上 6 位订单号。', '运营人员核对后会通过原转账渠道（微信或支付宝）手动原路退回；退款完成后，该作品的独立地址将取消释放，保存期恢复为原免费作品的期限。'] },
         ],
       },
     },
@@ -249,13 +247,13 @@ const DICT = {
       back: '← 返回首页',
     },
     end: { chip: '那件只有你记得的小事，是什么？', title: '从<em>一句话</em>开始', cta1: '开始做一份', cta2: '先玩一个样例' },
-    foot: { copyright: '© 2026 the u i remember', tagline: '一件只送一个人的礼物', font: '字体 Geist Mono 与 Geist（OFL-1.1），中文回落到系统字体 · 页面中的人物、地名与回忆均为虚构示例' },
+    foot: { copyright: '© 2026 the u i remember', tagline: '一件只送一个人的礼物', taglinePrefix: '一件只送一个人的礼物 · ', contactLabel: '联系邮箱：', font: '字体 Geist Mono 与 Geist（OFL-1.1），中文回落到系统字体 · 页面中的人物、地名与回忆均为虚构示例' },
   },
 
   en: {
     brand: 'The You I Remember',
     lang: { switchTo: '中文', label: 'Language' },
-    nav: { includes: "What's inside", how: 'How to order', gallery: 'The game', pricing: 'Pricing', faq: 'FAQ', works: 'My gifts', terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', cta: 'Make one', home: 'Home' },
+    nav: { skip: 'Skip to content', includes: "What's inside", how: 'How to order', gallery: 'The game', pricing: 'Pricing', faq: 'FAQ', works: 'My gifts', terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', cta: 'Make one', home: 'Home' },
     hero: {
       chip: 'A 2D pixel game made for one person',
       title: 'Turn a small memory <em>into a gift.</em>',
@@ -290,7 +288,7 @@ const DICT = {
         { h: 'Library', p: 'The place you wrote decides which table you stand at, instead of a generic set.' },
         { h: 'Park bench', p: 'Where the free short ends: walk to the bench and read the line you wrote.' },
         { h: 'Track', p: 'Only because that line mentioned a track: you really do walk from the lane to the finish line.' },
-        { h: 'Free short', p: 'The one you can play now: the path and the mailbox at home, then the park bench.' },
+        { h: 'Your exact words', p: 'Step up to the keepsake and the line you wrote appears word for word in the scene.' },
       ],
     },
     when: {
@@ -395,7 +393,7 @@ const DICT = {
           { h: 'What we provide', p: ['You supply characters, words and photos; the system turns them into one private game. The result is for you to give to a specific person — not for public distribution, resale or commercial use.'] },
           { h: 'Your content and permission', p: ['You confirm you have the right to submit this text and these photos, and that every person shown has given explicit consent. We do not accept celebrities, public figures, brands or copyrighted characters.'] },
           { h: 'Prohibited content', p: ['No unlawful content, no intrusion on privacy or likeness rights, no hate, sexual content or impersonation. If we find it we remove the gift and may decline further service.'] },
-          { h: 'Orders and payment', p: ['The price is a one-time fee with no subscription. Payment is currently verified by a human: you see the amount on the confirmation page, and production starts after that check. Nothing about your gift changes before it.'] },
+          { h: 'Plans and payment', p: ['The Free Short ($0) is generated for free after you confirm your content; if a build fails due to a system issue, it does not count against your daily free limit. The four-scene Full Gift is still in progress and is not open for purchase or pre-payment.', 'Currently, the only paid option is the Paid Retention edition for an already generated free gift (extending retention to 365 days and unlocking a custom address), charged as a one-time fee with no subscription. Payment is made via QR transfer and verified manually against the amount and 6-character order reference; nothing about your gift changes before verification.'] },
           { h: 'Delivery', p: ['The gift is reached through a link and plays in a browser, and you also get a downloadable copy of the game files. How long the link stays valid is shown on the gift page; a downloaded copy cannot be recalled.'] },
           { h: 'Liability', p: ['You are responsible for disputes arising from the content you submit. We are not liable for indirect losses, expected income, or the availability of third-party platforms. Failed production is handled by the Refund Policy.'] },
           { h: 'Changes and contact', p: ['These terms may change as the product changes; continuing to use the site after an update means you accept the new version. Reach us at bran@pkusi.com in the footer.'] },
@@ -415,13 +413,11 @@ const DICT = {
       },
       refund: {
         title: 'Refund <em>policy</em>',
-        intro: 'Every gift is generated from your own content, so the refund rules follow from that.',
+        intro: 'We separate the free short generation from the optional Paid Retention upgrade for an already generated gift.',
         blocks: [
-          { h: 'No refunds once production starts', p: ['A gift enters production immediately after confirmation and is generated from your words and photos, so change-of-mind refunds are not available once production has started.'] },
-          { h: 'When generation fails', p: ['If production fails, your free trial is not used up. If you paid and the gift is never delivered, you are refunded in full.'] },
-          { h: 'Double charges and unfixable defects', p: ['A duplicate charge, or a defect we cannot fix, is refunded in full.'] },
-          { h: 'How to request one', p: ['Email us at bran@pkusi.com with your order number. After verification the amount is returned through the original channel (WeChat or Alipay); timing depends on that provider.'] },
-          { h: 'Before production starts', p: ['Cancelling before payment is verified costs nothing.'] },
+          { h: 'Free short ($0)', p: ['The free short costs nothing. If generation fails due to a system fault, your daily free limit is not used up and you can retry. The four-scene Full Gift is not open for purchase yet and takes no pre-payment.'] },
+          { h: 'Cancelling before verification', p: ['For a Paid Retention order, you can cancel anytime on the order page before our team verifies the transfer, at no cost.'] },
+          { h: 'Paid Retention refunds', p: ['After payment is verified, if you need a refund (including accidental orders, duplicate transfers, or unfixable defects), click “申请退款” directly on the order page or email bran@pkusi.com with your 6-character order reference.', 'Once verified, we return the payment manually via the original transfer channel (WeChat or Alipay). After the refund is completed, the custom address is released and the gift returns to its original free retention period.'] },
         ],
       },
     },
@@ -436,7 +432,7 @@ const DICT = {
       back: '← Back to home',
     },
     end: { chip: 'What is the small thing only you remember?', title: 'Start with <em>one line</em>', cta1: 'Make one', cta2: 'Play a sample' },
-    foot: { copyright: '© 2026 the u i remember', tagline: 'A gift made for one person', font: 'Type: Geist Mono and Geist (OFL-1.1), falling back to system fonts for Chinese · People, places and memories on this page are fictional examples' },
+    foot: { copyright: '© 2026 the u i remember', tagline: 'A gift made for one person', taglinePrefix: 'A gift made for one person · ', contactLabel: 'Contact: ', font: 'Type: Geist Mono and Geist (OFL-1.1), falling back to system fonts for Chinese · People, places and memories on this page are fictional examples' },
   },
 };
 
@@ -446,6 +442,19 @@ export function applyShell() {
     const v = t(el.dataset.i18n);
     if (typeof v === 'string') el.textContent = v;
   }
+  for (const el of document.querySelectorAll('#topbar a[data-link], #foot a[data-link]')) {
+    const raw = el.dataset.rawHref ?? (el.dataset.rawHref = el.getAttribute('href') || './');
+    const hi = raw.indexOf('#');
+    const rawPath = (hi >= 0 ? raw.slice(0, hi) : raw).replace(/^\.\//, '');
+    const hash = hi >= 0 ? raw.slice(hi) : '';
+    const cleanPath = !rawPath || rawPath === '/' ? '/' : (rawPath.startsWith('/') ? rawPath : `/${rawPath}`);
+    const loc = localePath(cleanPath);
+    el.setAttribute('href', `${BASE}${loc}${hash}`);
+  }
+  const topNav = document.querySelector('#topbar nav');
+  if (topNav) topNav.setAttribute('aria-label', current === 'en' ? 'Primary navigation' : '主导航');
+  const footNav = document.querySelector('#foot nav');
+  if (footNav) footNav.setAttribute('aria-label', current === 'en' ? 'Footer navigation' : '页脚导航');
   const host = document.querySelector('[data-lang-switch]');
   if (!host) return;
   host.innerHTML = LOCALES.map((l) => {

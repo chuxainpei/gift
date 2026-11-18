@@ -65,7 +65,7 @@ const PROP_LABELS = { drink_cup: '饮料杯', letter_envelope: '信封', finish_
 const SCENE_LABELS = Object.fromEntries(COMBO_SCENES.map((s) => [s.sceneId, s.sceneLabel]));
 // The stage the compiled gift actually uses (compile-answer-plan.mjs): a multi-beat plan always shares
 // ONE memory_path layout no matter which locations each beat confirmed; a single beat maps by action.
-const SHARED_LAYOUT_MULTI = { id: 'memory_path', label: '记忆路上的三件事' };
+const sharedLayoutMulti = (cn) => ({ id: 'memory_path', label: `记忆路上的${cn}件事` });
 const SINGLE_LAYOUT = {
   handoff: { id: 'campus_entry', label: '校园入口 · 宿舍门口' },
   walk_together: { id: 'track', label: '操场 · 最后一小段' },
@@ -160,6 +160,7 @@ export function resolveAnswerPlan(draft, opts = {}) {
   const names = draft.names ?? {};
   const rawFacts = Array.isArray(draft.facts) && draft.facts.length ? draft.facts.slice(0, 3) : [draft.fact && typeof draft.fact === 'object' ? draft.fact : {}];
   const multi = rawFacts.length > 1;
+  const cnCount = { 2: '两', 3: '三' }[rawFacts.length] ?? String(rawFacts.length);
   const effects = [];
   const blockers = [];
   const authorChecks = [];
@@ -199,7 +200,7 @@ export function resolveAnswerPlan(draft, opts = {}) {
     if (multi) {
       effects.push(effect('Q01', q01, 'applied', 'ending.finale', 'SYSTEM_FRAME_ONLY', null, {
         storyTarget: 'story.ending.finale', scope: 'ending_only',
-        capabilityReason: '多幕成品的首章固定是「记忆路上的三件事」，Q01 只改变结尾落款句；开场与首章不受影响。',
+        capabilityReason: `多幕成品的首章固定是「记忆路上的${cnCount}件事」，Q01 只改变结尾落款句；开场与首章不受影响。`,
       }));
     } else {
       effects.push(effect('Q01', q01, 'applied', 'presentation.openingFrameId', 'SYSTEM_FRAME_ONLY', null, { storyTarget: 'story.chapters[0].period+story.ending.finale', scope: 'opening+ending' }));
@@ -383,7 +384,7 @@ export function resolveAnswerPlan(draft, opts = {}) {
   const closingText = String(rawFacts.at(-1)?.closingText ?? '');
   // The compiled stage is NOT the author-confirmed per-beat location: multi-beat stories share one
   // memory_path layout, single-beat stories map by action. Exposed on the review page as 成品布景.
-  const sharedLayout = multi ? SHARED_LAYOUT_MULTI : SINGLE_LAYOUT[beats[0]?.actionId] ?? SINGLE_LAYOUT.keepsake;
+  const sharedLayout = multi ? sharedLayoutMulti(cnCount) : SINGLE_LAYOUT[beats[0]?.actionId] ?? SINGLE_LAYOUT.keepsake;
   const plan = {
     planSchema: multi ? 2 : PLAN_SCHEMA,
     flowVersion: ANSWER_FLOW_VERSION,

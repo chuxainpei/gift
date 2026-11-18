@@ -152,7 +152,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     const isCookie = /饼干|曲奇/.test(`${memory.originalText || ''} ${objectLabel}`);
     const keepId = isCookie ? 'last_cookie' : 'table_keepsake';
     const keepSprite = isCookie ? 'last_cookie' : (objectLabel ? 'gift_a' : 'letter_envelope');
-    const keepLabel = isCookie ? (hasShortObj ? objectLabel : '饼干') : (objectLabel ? shortLabel : '小卡');
+    const keepLabel = '收好';
     const s02Title = isCookie
       ? '看看书边的那块饼干'
       : objectLabel
@@ -263,8 +263,8 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     return {
       start: { scene: S1, spawn: 'start' },
       chapters: [
-        { id: 'c1', period: periodText('开场'), title: '家门口的信箱', goal: sys('chapters[c1].goal', '打开信箱，读一读{sender}留下的便条。') },
-        { id: 'c2', period: placePeriod('回忆'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '找到长椅旁的那件纪念物，再读完最后的信。') },
+        { id: 'c1', period: periodText('那天之前'), title: '家门口的信箱', goal: sys('chapters[c1].goal', '打开信箱，读一读{sender}留下的便条。') },
+        { id: 'c2', period: placePeriod('那天'), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '找到长椅旁的那件纪念物，再读完最后的信。') },
       ],
       scenes: [
         {
@@ -281,7 +281,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
           id: S2, name: '公园长椅', layout: 'park', music: 'theme',
           exits: [{ id: 'park_to_home', zone: 'west_path', to: S1, spawn: 'from_campus', label: '回家' }],
           interactables: [
-            { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: shortLabel, idle: [{ speaker: 'recipient', text: objectLabel ? `${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
+            { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: '查看', idle: [{ speaker: 'recipient', text: objectLabel ? `${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
             { id: 'sender_park', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_park.idle', '你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。') }] },
             { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'sender', text: '信留到最后再拆吧，先去长椅那边看看。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
             { id: 'park_sign', kind: 'object', anchor: 'park_sign', sprite: 'sign_l', label: '查看', idle: [{ speaker: 'recipient', text: '路牌：西 ← 回家的小路。' }] },

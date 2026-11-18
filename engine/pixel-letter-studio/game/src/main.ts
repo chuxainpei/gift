@@ -31,9 +31,29 @@ class Director implements WorldHost {
   heldDir(): Dir | null { return this.ui.heldDir(); }
   isExitLocked(ex: Exit): boolean { return !!ex.requires && !this.state.isDone(ex.requires); }
   isStepDone(stepId: string): boolean { return this.state.isDone(stepId); }
+  currentStep(): Step | null { return this.state.current(); }
+  isStepTarget(itId: string): boolean {
+    const step = this.state.current();
+    if (!step || step.scene !== this.scene?.def.id || step.trigger.type === 'enter') return false;
+    if (step.trigger.type === 'interact_all') {
+      const done = this.state.data.partial[step.id] ?? [];
+      return Boolean(step.trigger.targets?.includes(itId) && !done.includes(itId));
+    }
+    return step.trigger.target === itId;
+  }
+  isCompletedStepTarget(itId: string): boolean {
+    const here = this.scene?.def.id;
+    if (!here) return false;
+    const hasPending = this.story.steps.some((s) => s.scene === here && !this.state.isDone(s.id) && s.trigger.type !== 'enter' && this.targets(s, itId));
+    if (hasPending) return false;
+    return this.story.steps.some((s) => s.scene === here && this.state.isDone(s.id) && s.trigger.type !== 'enter' && this.targets(s, itId));
+  }
   visualPosition(stepId: string): { x: number; y: number } | null { return this.state.data.visuals?.[stepId] ?? null; }
   saveVisualPosition(stepId: string, x: number, y: number): void { (this.state.data.visuals ??= {})[stepId] = { x, y }; this.state.save(); }
-  onFocus(it: Interactable | null): void { this.focusIt = it; this.ui.setActionLabel(it ? it.label ?? '查看' : null); }
+  onFocus(it: Interactable | null, labelOverride?: string, isMainTarget = false): void {
+    this.focusIt = it;
+    this.ui.setActionLabel(it ? (labelOverride ?? it.label ?? '查看') : null, isMainTarget);
+  }
   onTapInteract(): void { this.audio.unlock(); this.action(); }
   onNearTapHint(): void { this.ui.toast('走近一点就能查看了', 'info', 1800); }
   onMoved(): void {
@@ -141,6 +161,7 @@ class Director implements WorldHost {
   async complete(step: Step) {
     const got = this.state.complete(step);
     if (!this.state.isDone(step.id)) return;
+    if (step.trigger.type !== 'enter') this.scene?.markCompleted(step.trigger.target);
     this.audio.sfx('item');
     for (const id of got) {
       const im = this.story.album.images.find((a) => a.id === id);
@@ -164,6 +185,7 @@ class Director implements WorldHost {
   // ------------------------------------------------------------- interaction
   action() {
     const m = this.ui.modal();
+    if (m === 'title') { (this.ui.layer.querySelector('.modal-title .btn.primary') as HTMLElement | null)?.click(); return; }
     if (m === 'dialog') return this.ui.advance();
     if (m === 'chapter') return this.ui.skipChapter();
     if (m === 'ending') { (this.ui.layer.querySelector('.modal-ending') as any)?.__advance?.(); return; }
@@ -244,8 +266,8 @@ class Director implements WorldHost {
       if (c === 'album') this.ui.openAlbum();
       if (c === 'title') { this.ending?.close(); this.ending = null; this.showTitle(); }
       if (c === 'restart') {
-        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '确定要重新开始吗？当前进度与相册会被清空。';
-        if (await this.ui.confirm(msg, isGift ? '再走一遍' : '重新开始')) { this.ending?.close(); this.ending = null; this.newGame(); }
+        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '要从头再走一遍吗？当前进度与相册记录都会重新开始。';
+        if (await this.ui.confirm(msg, '再走一遍')) { this.ending?.close(); this.ending = null; this.newGame(); }
       }
     });
   }
@@ -277,8 +299,8 @@ class Director implements WorldHost {
     el.querySelector('[data-testid=menu-resume]')!.addEventListener('click', close);
     el.querySelector('[data-testid=menu-title]')!.addEventListener('click', () => { this.savePos(); close(); this.showTitle(); });
     el.querySelector('[data-testid=menu-restart]')!.addEventListener('click', async () => {
-      const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '确定要重新开始吗？当前进度与相册会被清空。';
-      if (await this.ui.confirm(msg, isGift ? '再走一遍' : '重新开始')) { close(); this.newGame(); }
+      const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '要从头再走一遍吗？当前进度与相册记录都会重新开始。';
+      if (await this.ui.confirm(msg, '再走一遍')) { close(); this.newGame(); }
     });
   }
 
@@ -295,14 +317,15 @@ class Director implements WorldHost {
       if (tmp.load()) {
         ended = tmp.data.ended;
         const st = tmp.current(); const { ch, i } = this.chapterOf(st);
-        info = ended ? '这段路已经走完' : ch ? `${pad2(i + 1)} / ${pad2(this.story.chapters.length)} · ${fmt(this.story, ch.period)} · ${fmt(this.story, ch.title)}` : '';
+        info = !ended && ch ? `${pad2(i + 1)} / ${pad2(this.story.chapters.length)} · ${fmt(this.story, ch.period)} · ${fmt(this.story, ch.title)}` : '';
       } else has = false;
     }
     const map = this.world.ui.keyart ?? this.world.layouts[this.story.scenes[0].layout].bg;
     const pl = this.world.characters[this.story.player].sheet;
     const comp = this.story.characters.find((c) => c.role === 'companion');
-    const kicker = comp ? `${esc(comp.name)} 留给你的一段回忆` : '一段写给你的像素回忆';
+    const kicker = comp ? `${esc(comp.name)}留给你的一段回忆` : '一段写给你的像素回忆';
     const isGift = import.meta.env.MODE === 'gift';
+    const endedSub = ended ? '<p class="sub" style="margin:-4px 0 12px">这段回忆已经走完 · 可随时重读或翻看</p>' : '';
     const btnsHtml = !has
       ? `<button class="btn primary big" data-testid="btn-new">打开这段回忆</button>
          <button class="btn big" data-testid="btn-continue" disabled hidden>继续</button>`
@@ -312,16 +335,17 @@ class Director implements WorldHost {
         : isGift
           ? `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
              <button class="btn big" data-testid="btn-reread">重读那封信</button>
-             <button class="btn big" data-testid="btn-continue">看看相册${info ? `<small>${esc(info)}</small>` : ''}</button>`
+             <button class="btn big" data-testid="btn-continue">看看相册</button>`
           : `<button class="btn primary big" data-testid="btn-new">再走一遍</button>
              <button class="btn big" data-testid="btn-reread">重读那封信</button>
-             <button class="btn big" data-testid="btn-continue">回到场景${info ? `<small>${esc(info)}</small>` : ''}</button>`;
+             <button class="btn big" data-testid="btn-continue">回到场景</button>`;
     const el = this.ui.panel('title', `<div class="title-bg" style="background-image:url('${map}')"></div>
       <div class="title-card paper">
         <div class="kicker">${kicker}</div>
         <h1 data-testid="title-text">${esc(fmt(this.story, this.story.title))}</h1>
         <p class="sub">${esc(fmt(this.story, this.story.subtitle))}</p>
         <div class="duo"><span class="spr" style="background-image:url('${pl}')"></span>${comp ? `<span class="heart">♡</span><span class="spr" style="background-image:url('${this.world.characters[comp.id].sheet}')"></span>` : ''}</div>
+        ${endedSub}
         <div class="col">
           ${btnsHtml}
           <button class="btn" data-testid="btn-help">操作提示</button>
@@ -331,8 +355,8 @@ class Director implements WorldHost {
     el.querySelector('[data-testid=btn-new]')!.addEventListener('click', async () => {
       this.audio.unlock(); this.audio.sfx('select');
       if (this.state.hasSave()) {
-        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '从头开始会清空当前进度，确定吗？';
-        if (!(await this.ui.confirm(msg, isGift ? '再走一遍' : '开始'))) return;
+        const msg = isGift ? '要从头再走一遍这段回忆吗？相册里收好的画面会一直留着。' : '要从头再走一遍吗？当前进度与相册记录都会重新开始。';
+        if (!(await this.ui.confirm(msg, '再走一遍'))) return;
       }
       this.ui.close(el, 'title'); this.newGame();
     });

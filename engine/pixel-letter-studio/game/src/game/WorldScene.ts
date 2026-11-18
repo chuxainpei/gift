@@ -8,11 +8,14 @@ export interface WorldHost {
   heldDir(): Dir | null;
   isExitLocked(exit: Exit): boolean;
   isStepDone(stepId: string): boolean;
+  currentStep(): Step | null;
+  isStepTarget(itId: string): boolean;
+  isCompletedStepTarget(itId: string): boolean;
   visualPosition(stepId: string): { x: number; y: number } | null;
   saveVisualPosition(stepId: string, x: number, y: number): void;
   onExit(exit: Exit, locked: boolean): void;
   markerTarget(): { kind: 'it' | 'exit'; id: string } | null;
-  onFocus(it: Interactable | null): void;
+  onFocus(it: Interactable | null, labelOverride?: string, isMainTarget?: boolean): void;
   onTapInteract(): void;
   onNearTapHint(): void;
   onMoved(): void;
@@ -26,7 +29,16 @@ const SPEED = 74;
 const VEC: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const ROW: Record<Dir, number> = { down: 0, left: 1, right: 2, up: 3 };
 
-interface ItRuntime { def: Interactable; rect: { x: number; y: number; w: number; h: number }; top: number; sprite?: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image }
+interface ItRuntime {
+  def: Interactable;
+  rect: { x: number; y: number; w: number; h: number };
+  top: number;
+  sprite?: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+  shadow?: Phaser.GameObjects.Image;
+  tile?: [number, number];
+  footprint?: [number, number];
+  orig?: { x: number; y: number; depth: number };
+}
 
 export class WorldScene extends Phaser.Scene {
   host!: WorldHost;
@@ -38,6 +50,8 @@ export class WorldScene extends Phaser.Scene {
   solid: number[][] = [];
   its: ItRuntime[] = [];
   focus: ItRuntime | null = null;
+  private lastFocusKey = '';
+  private lastCompleted: { id: string; x: number; y: number } | null = null;
   marker!: Phaser.GameObjects.Image;
   prompt!: Phaser.GameObjects.Container;
   promptText!: Phaser.GameObjects.Text;
@@ -53,7 +67,7 @@ export class WorldScene extends Phaser.Scene {
     this.def = this.host.story.scenes.find((s) => s.id === data.sceneId)!;
     this.layout = this.host.world.layouts[this.def.layout];
     this.initData = data;
-    this.exiting = false; this.ready = false; this.focus = null; this.its = []; this.exitDecor = [];
+    this.exiting = false; this.ready = false; this.focus = null; this.lastFocusKey = ''; this.lastCompleted = null; this.its = []; this.exitDecor = [];
   }
   private initData!: WorldInit;
 
@@ -68,18 +82,19 @@ export class WorldScene extends Phaser.Scene {
       const [ax, ay] = L.anchors[it.anchor];
       if (it.kind === 'npc' && it.character) {
         const x = ax * T + 8, y = ay * T + 15;
-        this.add.image(x, y - 1, 'ui:shadow').setDepth(y - 2);
+        const sh = this.add.image(x, y - 1, 'ui:shadow').setDepth(y - 2);
         const s = this.add.sprite(x, y, `char:${it.character}`, 0).setOrigin(0.5, 1).setDepth(y);
         this.solid[ay][ax] = 1;
-        this.its.push({ def: it, rect: { x: ax * T, y: ay * T, w: T, h: T }, top: y - 24, sprite: s });
+        this.its.push({ def: it, rect: { x: ax * T, y: ay * T, w: T, h: T }, top: y - 24, sprite: s, shadow: sh, tile: [ax, ay] });
       } else if (it.sprite) {
         const pr = this.host.world.props[it.sprite];
         const [, , fw0, fh0] = pr.footprint; const fw = Math.max(1, fw0), fh = Math.max(1, fh0);
         const bottom = (ay + fh) * T;
         const x = ax * T + Math.floor((fw * T - pr.w) / 2);
-        const img = this.add.image(x, bottom - pr.h + 2, `prop:${it.sprite}`).setOrigin(0, 0).setDepth(bottom - 1);
+        const iy = bottom - pr.h + 2;
+        const img = this.add.image(x, iy, `prop:${it.sprite}`).setOrigin(0, 0).setDepth(bottom - 1);
         for (let yy = ay; yy < ay + fh; yy++) for (let xx = ax; xx < ax + fw; xx++) this.solid[yy][xx] = 1;
-        this.its.push({ def: it, rect: { x: ax * T, y: ay * T, w: fw * T, h: fh * T }, top: bottom - pr.h + 2, sprite: img });
+        this.its.push({ def: it, rect: { x: ax * T, y: ay * T, w: fw * T, h: fh * T }, top: iy, sprite: img, tile: [ax, ay], footprint: [fw, fh], orig: { x, y: iy, depth: bottom - 1 } });
       }
     }
     // player
@@ -90,7 +105,7 @@ export class WorldScene extends Phaser.Scene {
     // mood overlay
     if (L.mood === 'dim') this.add.rectangle(0, 0, W, H, 0x1c2440, 0.16).setOrigin(0, 0).setDepth(9e5);
     // marker + prompt + exit arrows
-    this.marker = this.add.image(0, 0, 'ui:marker').setDepth(1e6).setVisible(false);
+    this.marker = this.add.image(0, 0, 'ui:marker').setDepth(1e6 + 2).setVisible(false);
     const bg = this.add.graphics();
     this.promptText = this.add.text(0, 0, '', { fontFamily: this.host.font, fontSize: '12px', color: '#5a4442', resolution: 1 }).setOrigin(0.5, 0.5);
     this.prompt = this.add.container(0, 0, [bg, this.promptText]).setDepth(1e6 + 1).setVisible(false);
@@ -116,8 +131,13 @@ export class WorldScene extends Phaser.Scene {
       for (const it of this.its) {
         const r = it.rect;
         if (wx >= r.x - 6 && wx <= r.x + r.w + 6 && wy >= Math.min(r.y, it.top) - 4 && wy <= r.y + r.h + 6) {
-          if (this.distTo(r) <= 13) { this.focus = it; this.host.onFocus(it.def); this.host.onTapInteract(); }
-          else this.host.onNearTapHint();
+          if (this.distTo(r) <= 13) {
+            this.focus = it;
+            const act = this.actLabelFor(it), main = this.host.isStepTarget(it.def.id);
+            this.lastFocusKey = `${it.def.id}:${act}:${main}`;
+            this.host.onFocus(it.def, act, main);
+            this.host.onTapInteract();
+          } else this.host.onNearTapHint();
           return;
         }
       }
@@ -130,6 +150,18 @@ export class WorldScene extends Phaser.Scene {
     this.host.onReady(this);
   }
 
+  markCompleted(id?: string): void {
+    if (id && this.player) this.lastCompleted = { id, x: this.player.x, y: this.player.y };
+  }
+
+  private actLabelFor(it: ItRuntime): string {
+    const step = this.host.currentStep();
+    if (step && this.host.isStepTarget(it.def.id) && step.visualAction?.type === 'handoff') {
+      return step.visualAction.actor === this.host.story.player ? '递给' : '接过';
+    }
+    return it.def.label ?? '查看';
+  }
+
   private actorSprite(id?: string): Phaser.GameObjects.Sprite | null {
     if (!id) return null;
     if (id === this.host.story.player) return this.player;
@@ -138,18 +170,40 @@ export class WorldScene extends Phaser.Scene {
   private objectRuntime(id?: string): ItRuntime | null {
     return this.its.find((i) => i.def.id === id) ?? null;
   }
-  private releaseInteractable(id?: string, exceptStepId?: string): void {
-    if (!id) return;
-    // Multi-beat stories reuse one target across beats (e.g. three keepsake beats share 'envelope').
-    // Only consume the interactable when no other unfinished step in this scene still needs it,
-    // otherwise later beats would wait forever on a target that is no longer focusable.
+  private isPropStillWanted(id?: string, exceptStepId?: string): boolean {
+    if (!id) return false;
     const stillWanted = (s: Step) =>
       ((s.trigger.type !== 'enter') && (s.trigger.target === id || (s.trigger.targets ?? []).includes(id))) || s.visualAction?.prop === id;
-    if (this.host.story.steps.some((s) => s.id !== exceptStepId && s.scene === this.def.id && !this.host.isStepDone(s.id) && stillWanted(s))) return;
+    return this.host.story.steps.some((s) => s.id !== exceptStepId && s.scene === this.def.id && !this.host.isStepDone(s.id) && stillWanted(s));
+  }
+  private clearPropSolid(it: ItRuntime | null): void {
+    if (!it?.tile) return;
+    const [ax, ay] = it.tile;
+    const [fw, fh] = it.footprint ?? [1, 1];
+    for (let yy = ay; yy < ay + fh; yy++) for (let xx = ax; xx < ax + fw; xx++) {
+      if (this.solid[yy]?.[xx] !== undefined) this.solid[yy][xx] = 0;
+    }
+  }
+  private relocateNpc(npcIt: ItRuntime, rx: number, ry: number): void {
+    const x = Math.round(rx), y = Math.round(ry);
+    if (npcIt.tile) {
+      const [ox, oy] = npcIt.tile;
+      if (this.solid[oy]?.[ox] !== undefined) this.solid[oy][ox] = 0;
+    }
+    const ntx = Math.floor(x / T), nty = Math.floor((y - 3) / T);
+    npcIt.sprite?.setPosition(x, y).setDepth(y);
+    npcIt.shadow?.setPosition(x, y - 1).setDepth(y - 2);
+    npcIt.tile = [ntx, nty];
+    if (this.solid[nty]?.[ntx] !== undefined) this.solid[nty][ntx] = 1;
+    npcIt.rect = { x: ntx * T, y: nty * T, w: T, h: T };
+    npcIt.top = y - 24;
+  }
+  private releaseInteractable(id?: string, exceptStepId?: string): void {
+    if (!id || this.isPropStillWanted(id, exceptStepId)) return;
     const i = this.its.findIndex((x) => x.def.id === id);
     if (i < 0) return;
     this.its.splice(i, 1);
-    if (this.focus && this.focus.def.id === id) { this.focus = null; this.host.onFocus(null); }
+    if (this.focus && this.focus.def.id === id) { this.focus = null; this.lastFocusKey = ''; this.host.onFocus(null); }
     this.prompt.setVisible(false);
   }
   private tweenP(cfg: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
@@ -190,53 +244,84 @@ export class WorldScene extends Phaser.Scene {
       if (!cup?.sprite || !actor || !target) return;
       this.facePair(actor, target);
       const s = cup.sprite;
-      const handX = target.x + (target.x >= actor.x ? 13 : -13);
+      const toPlayer = va.target === this.host.story.player;
+      const handX = toPlayer ? target.x : target.x + (target.x >= actor.x ? 10 : -10);
       const handY = target.y - 8;
       const midX = (actor.x + handX) / 2;
-      const midY = Math.min(actor.y, handY) - 28;
-      this.host.saveVisualPosition(step.id, handX, handY);
-      s.setOrigin(0.5, 1).setScale(1.85).setVisible(true).setDepth(1e6 - 2);
+      const midY = Math.min(actor.y, handY) - 22;
+      if (s.originX === 0) s.setPosition(s.x + s.width / 2, s.y + s.height);
+      s.setOrigin(0.5, 1).setScale(1.05).setAlpha(1).setVisible(true).setDepth(1e6 - 2);
       if (actor !== this.player) s.setPosition(actor.x, actor.y - 9);
-      else await this.tweenP({ targets: s, x: actor.x, y: actor.y - 9, duration: Math.min(360, dur), ease: 'Sine.easeOut' });
+      else await this.tweenP({ targets: s, x: actor.x, y: actor.y - 9, duration: Math.min(340, dur), ease: 'Sine.easeOut' });
       await this.tweenP({ targets: s, x: midX, y: midY, duration: dur * 0.48, ease: 'Sine.easeOut' });
       await this.tweenP({ targets: s, x: handX, y: handY, duration: dur * 0.52, ease: 'Sine.easeInOut' });
-      s.setPosition(handX, handY).setDepth(target.y + 5);
       this.hearts(target.x, target.y - 26);
       this.tweens.add({ targets: target, y: target.y - 2, duration: 120, yoyo: true, repeat: 1 });
+      if (this.isPropStillWanted(va.prop, step.id)) {
+        this.host.saveVisualPosition(step.id, handX, handY);
+        if (cup.orig) s.setOrigin(0, 0).setScale(1).setAlpha(1).setVisible(true).setPosition(cup.orig.x, cup.orig.y).setDepth(cup.orig.depth);
+        return;
+      }
+      this.clearPropSolid(cup);
+      if (toPlayer) {
+        this.host.saveVisualPosition(step.id, handX, handY);
+        await this.tweenP({ targets: s, y: target.y - 12, alpha: 0, scaleX: 0.85, scaleY: 0.85, duration: 220, ease: 'Sine.easeIn' });
+        s.setVisible(false).setAlpha(1);
+      } else {
+        const restX = Math.round(target.x + (target.x >= actor.x ? 11 : -11));
+        const restY = Math.round(target.y - 1);
+        this.host.saveVisualPosition(step.id, restX, restY);
+        s.setOrigin(0.5, 1).setScale(0.9).setAlpha(1).setVisible(true).setPosition(restX, restY).setDepth(restY + 1);
+      }
       this.releaseInteractable(va.prop, step.id);
       return;
     }
     if (va.type === 'walk_together') {
+      const npcIt = this.its.find((i) => i.def.character === va.actor) ?? null;
       const actor = this.actorSprite(va.actor);
       if (!actor) return;
       const anchor = va.destinationAnchor ? this.layout.anchors[va.destinationAnchor] : null;
       if (!anchor) return;
+      if (npcIt?.tile) {
+        const [ox, oy] = npcIt.tile;
+        if (this.solid[oy]?.[ox] !== undefined) this.solid[oy][ox] = 0;
+      }
+      const syncActor = () => {
+        actor.setDepth(actor.y);
+        npcIt?.shadow?.setPosition(actor.x, actor.y - 1).setDepth(actor.y - 2);
+      };
       const meetX = this.player.x + (actor.x < this.player.x ? -14 : 14);
       this.facePair(actor, this.player);
-      await this.tweenP({ targets: actor, x: meetX, y: this.player.y, duration: Math.min(420, dur), ease: 'Sine.easeOut' });
+      await this.tweenP({ targets: actor, x: meetX, y: this.player.y, duration: Math.min(420, dur), ease: 'Sine.easeOut', onUpdate: syncActor });
       const ax = anchor[0] * T + 8, ay = anchor[1] * T + 12;
+      const endPlayerX = ax - 8, endActorX = ax + 12;
       const dir = this.dirBetween({ x: this.player.x, y: this.player.y }, { x: ax, y: ay });
       const playerAnim = `${this.host.story.player}-walk-${dir}`;
       const actorId = va.actor!;
       const actorAnim = `${actorId}-walk-${dir}`;
       this.player.play(playerAnim, true); actor.play(actorAnim, true);
-      const depthTick = () => { this.player.setDepth(this.player.y); this.shadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 2); actor.setDepth(actor.y); };
+      const depthTick = () => { this.player.setDepth(this.player.y); this.shadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 2); syncActor(); };
       await Promise.all([
-        this.tweenP({ targets: this.player, x: ax - 8, y: ay, duration: Math.max(dur, 720), ease: 'Sine.easeInOut', onUpdate: depthTick }),
-        this.tweenP({ targets: actor, x: ax + 8, y: ay, duration: Math.max(dur, 720), ease: 'Sine.easeInOut', onUpdate: depthTick }),
+        this.tweenP({ targets: this.player, x: endPlayerX, y: ay, duration: Math.max(dur, 720), ease: 'Sine.easeInOut', onUpdate: depthTick }),
+        this.tweenP({ targets: actor, x: endActorX, y: ay, duration: Math.max(dur, 720), ease: 'Sine.easeInOut', onUpdate: depthTick }),
       ]);
       this.player.anims.stop(); actor.anims.stop();
+      this.player.setPosition(endPlayerX, ay);
+      this.updateDepth();
+      if (npcIt) this.relocateNpc(npcIt, endActorX, ay);
+      else { actor.setPosition(endActorX, ay); syncActor(); }
       this.setFacing(this.player, dir); this.setFacing(actor, dir);
-      this.host.saveVisualPosition(step.id, actor.x, actor.y);
+      this.host.saveVisualPosition(step.id, endActorX, ay);
       this.hearts((this.player.x + actor.x) / 2, this.player.y - 28);
       return;
     }
     if (va.type === 'keepsake') {
       const env = this.objectRuntime(va.prop);
       if (!env?.sprite) return;
-      await this.tweenP({ targets: env.sprite, scaleX: 1.16, scaleY: 1.16, duration: 220, yoyo: true, ease: 'Sine.easeInOut' });
-      this.openCard(env.sprite.x, env.sprite.y - 4);
-      this.hearts(env.sprite.x, env.sprite.y - 20);
+      const cx = env.rect.x + env.rect.w / 2, cy = env.top + 6;
+      await this.tweenP({ targets: env.sprite, scaleX: 1.12, scaleY: 1.12, duration: 220, yoyo: true, ease: 'Sine.easeInOut' });
+      this.openCard(cx, cy);
+      this.hearts(cx, cy - 14);
       this.releaseInteractable(va.prop, step.id);
     }
   }
@@ -247,14 +332,32 @@ export class WorldScene extends Phaser.Scene {
       if (!va || step.scene !== this.def.id || !this.host.isStepDone(step.id)) continue;
       const saved = this.host.visualPosition(step.id);
       if (va.type === 'handoff') {
+        if (this.isPropStillWanted(va.prop, step.id)) continue;
         const cup = this.objectRuntime(va.prop);
         const target = this.actorSprite(va.target);
-        if (cup?.sprite && (saved || target)) { cup.sprite.setOrigin(0.5, 1).setScale(1.35).setPosition(saved?.x ?? target!.x, saved?.y ?? target!.y - 9).setDepth((saved?.y ?? target!.y) + 2); }
+        if (cup?.sprite) {
+          this.clearPropSolid(cup);
+          if (va.target === this.host.story.player) {
+            cup.sprite.setVisible(false);
+          } else if (saved || target) {
+            const rx = Math.round(saved?.x ?? (target!.x + 11));
+            const ry = Math.round(saved?.y ?? (target!.y - 1));
+            cup.sprite.setOrigin(0.5, 1).setScale(0.9).setVisible(true).setPosition(rx, ry).setDepth(ry + 1);
+          }
+          this.releaseInteractable(va.prop, step.id);
+        }
       } else if (va.type === 'walk_together') {
-        if (saved) { const actor = this.actorSprite(va.actor); if (actor) { actor.setPosition(saved.x, saved.y).setDepth(saved.y); } }
+        if (saved) {
+          const npcIt = this.its.find((i) => i.def.character === va.actor) ?? null;
+          if (npcIt) this.relocateNpc(npcIt, saved.x, saved.y);
+          else { const actor = this.actorSprite(va.actor); if (actor) actor.setPosition(saved.x, saved.y).setDepth(saved.y); }
+        }
       } else if (va.type === 'keepsake') {
         const env = this.objectRuntime(va.prop);
-        if (env?.sprite) this.openCard(env.sprite.x, env.sprite.y - 4, 0);
+        if (env?.sprite) {
+          this.openCard(env.rect.x + env.rect.w / 2, env.top + 6, 0);
+          this.releaseInteractable(va.prop, step.id);
+        }
       }
     }
   }
@@ -405,21 +508,34 @@ export class WorldScene extends Phaser.Scene {
   }
 
   updateFocus(): void {
+    if (this.lastCompleted && Math.hypot(this.player.x - this.lastCompleted.x, this.player.y - this.lastCompleted.y) >= 6) {
+      this.lastCompleted = null;
+    }
     let best: ItRuntime | null = null, bd = 13;
     if (!this.host.blocked()) {
       const mt = this.host.markerTarget();
-      if (mt?.kind === 'it') {
-        const targetIt = this.its.find((i) => i.def.id === mt.id);
-        if (targetIt && this.distTo(targetIt.rect) <= 13) best = targetIt;
-      }
+      const targetIt = mt?.kind === 'it' ? this.its.find((i) => i.def.id === mt.id) : undefined;
+      const targetDist = targetIt ? this.distTo(targetIt.rect) : Infinity;
+      if (targetIt && targetDist <= 13) best = targetIt;
       if (!best) {
-        for (const it of this.its) { const d = this.distTo(it.rect); if (d <= bd) { bd = d; best = it; } }
+        const targetNear = targetDist <= 28;
+        for (const it of this.its) {
+          if (this.host.isCompletedStepTarget(it.def.id) && (targetNear || Boolean(this.lastCompleted))) continue;
+          const d = this.distTo(it.rect);
+          if (d <= bd) { bd = d; best = it; }
+        }
       }
     }
-    if (best !== this.focus) { this.focus = best; this.host.onFocus(best ? best.def : null); }
+    const actText = best ? this.actLabelFor(best) : '';
+    const isMain = best ? this.host.isStepTarget(best.def.id) : false;
+    const focusKey = best ? `${best.def.id}:${actText}:${isMain}` : '';
+    if (best !== this.focus || focusKey !== this.lastFocusKey) {
+      this.focus = best;
+      this.lastFocusKey = focusKey;
+      this.host.onFocus(best ? best.def : null, best ? actText : undefined, isMain);
+    }
     if (best) {
-      const actText = best.def.label ?? '查看';
-      const label = this.host.isTouch ? `点这里 · ${actText}` : `E ${actText}`;
+      const label = this.host.isTouch ? `点这里·${actText}` : `E ${actText}`;
       if (this.promptText.text !== label) {
         this.promptText.setText(label);
         const g = (this.prompt as any).bgGfx as Phaser.GameObjects.Graphics;

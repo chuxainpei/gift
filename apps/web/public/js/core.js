@@ -58,6 +58,7 @@ let cleanup = [];
 export function onLeave(fn) { cleanup.push(fn); }
 export async function render() {
   for (const fn of cleanup.splice(0)) { try { await fn(); } catch { /* ignore */ } }
+  applyLocale(detectLocale());
   let p = stripLocale(location.pathname.slice(BASE.length) || '/');
   if (!p.startsWith('/')) p = '/' + p;
   const main = $('#main');
@@ -65,7 +66,7 @@ export async function render() {
   for (const r of routes) {
     const m = r.re.exec(p);
     if (!m) continue;
-    document.querySelectorAll('.nav a').forEach((a) => a.removeAttribute('aria-current'));
+    document.querySelectorAll('.nav a, #topbar nav a, #foot nav a').forEach((a) => a.removeAttribute('aria-current'));
     try { await r.view(main, m.groups ?? {}); }
     catch (e) { main.innerHTML = errorBlock(e); bindRetry(main); }
     if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView(); else window.scrollTo(0, 0);
@@ -85,7 +86,8 @@ document.addEventListener('click', (e) => {
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin || !u.pathname.startsWith(BASE + '/') && u.pathname !== BASE) return;
   e.preventDefault();
-  if (u.pathname === location.pathname && u.hash) { history.replaceState({}, '', u.pathname + u.hash); document.getElementById(u.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }); return; }
+  const samePage = stripLocale(u.pathname.slice(BASE.length) || '/') === stripLocale(location.pathname.slice(BASE.length) || '/') && detectLocale(u.pathname) === detectLocale(location.pathname);
+  if (samePage && u.hash) { history.replaceState({}, '', location.pathname + location.search + u.hash); document.getElementById(u.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }); return; }
   history.pushState({}, '', u.pathname + u.search + u.hash); render();
 });
 window.addEventListener('popstate', () => render());

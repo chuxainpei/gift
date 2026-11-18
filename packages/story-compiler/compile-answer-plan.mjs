@@ -70,8 +70,9 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const sender = plan.names?.sender?.trim();
   const recipient = plan.names?.recipient?.trim();
   if (!sender || !recipient) throw Object.assign(new Error('plan names are incomplete'), { code: 'NEEDS_INPUT', fields: ['names'] });
-  const rcTpl = characters.recipient ?? 't_long_bow';
-  const scTpl = characters.sender ?? 't_short_navy';
+  const pickTpl = (role, fb) => (Array.isArray(characters) ? characters.find((c) => c?.role === role)?.templateId : characters?.[role]) ?? fb;
+  const rcTpl = pickTpl('recipient', 't_long_bow');
+  const scTpl = pickTpl('sender', 't_short_navy');
   const openingFrameId = plan.presentation?.openingFrameId ?? 'frame_everyday';
   const chapterOne = { id: 'c1', period: OPENING_PERIODS[openingFrameId] ?? '那件事', title: beat.propLabel ? escUser(beat.propLabel) : '那天的回忆', goal: '' };
   const chapterTwo = { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完{sender}留给你的信。' };
@@ -80,7 +81,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const sys = (where, text) => { diagnostics.systemText.push({ where, text }); return text; };
   const user = (where, field, text) => { diagnostics.mapping.push({ where, field }); return escUser(text); };
   const closing = plan.ending?.closingText?.trim();
-  const endingFrame = plan.ending?.frameId ?? 'frame_everyday';
+  const explicitFrameText = plan.ending?.frameId ? ENDING_TEXT[plan.ending.frameId] ?? null : null;
   const letterStepId = plan.beats.length > 1 ? 's_final' : 's02';
   // revealAt moves where the player first sees the author's original words (after the action / on entering / when reading the letter).
   const revealAt = REVEAL_MODES.includes(beat.revealAt) ? beat.revealAt : 'after_action';
@@ -94,14 +95,13 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   // {sender}/{recipient}). With author closing text the author's words are shown verbatim, never rewritten.
   const letterBody = closing
     ? user('ending.letter', 'ending.closingText', closing)
-    : sys('ending.letter', ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。');
+    : sys('ending.letter', explicitFrameText ?? '这段回忆，我想好好留给你。');
   const letter = `{recipient}：\n\n${letterBody}\n\n{sender}`;
   // Q01 occasion frame drives the opening period and the closing system frame.
   const finale = sys('ending.finale', FINALES[openingFrameId] ?? '给{recipient}，来自{sender}。');
-  // Q28 sign-off frame: used as the letter body when the author wrote none; with author text it becomes
-  // the neutral system ending after the letter step so the frame always reaches the final story.
-  const endingFrameText = ENDING_TEXT[endingFrame] ?? '这段回忆，我想好好留给你。';
-  const letterDone = closing ? [{ speaker: 'sender', text: sys(`steps[${letterStepId}].done`, endingFrameText) }] : null;
+  // Q28 sign-off frame: used as the letter body when the author wrote none; only when the author explicitly
+  // picked Q28 AND wrote closing text does it become the gentle post-letter line.
+  const letterDone = closing && explicitFrameText ? [{ speaker: 'sender', text: sys(`steps[${letterStepId}].done`, explicitFrameText) }] : null;
   // Q10 atmosphere: beats[*].lightingId (falling back to presentation) drives the final picture's
   // lighting/overlay/palette and the world generation input; the author's option picks the caption.
   const atmoId = plan.presentation?.atmosphereOptionId ?? null;
@@ -114,7 +114,9 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const fromRecipient = beat.actorRole === 'recipient';
   const chapterGoal = sys('chapters[c1].goal', beat.actionId === 'walk_together' ? '走到终点，和{sender}并肩走完这一小段。' : beat.actionId === 'keepsake' ? '打开信封，读一读那件只有你们记得的事。' : fromRecipient ? '把那件东西递给{sender}，重温那天的小事。' : '接过那件东西，听{sender}把那句话说完。');
   chapterOne.goal = chapterGoal;
-  const timeLine = beat.placeLabel ? [{ speaker: 'recipient', text: user('steps[s01].lines.place', 'beats[0].placeLabel', beat.placeLabel) }] : [];
+  const timeLine = beat.placeLabel?.trim()
+    ? [{ speaker: 'recipient', text: `${sys('steps[s01].lines.placePrefix', '便条角落记着那天的地点：')}${user('steps[s01].lines.place', 'beats[0].placeLabel', beat.placeLabel.trim())}` }]
+    : [];
   const albumImages = plan.beats.map((b, i) => {
     const photo = albumPhotos[b.memoryId] ?? (plan.beats.length === 1 ? albumPhoto : null);
     return photo
@@ -136,7 +138,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     const hasHandoff = handoffBeats.length > 0;
     const hasWalk = plan.beats.some((b) => b.actionId === 'walk_together');
     const hasKeepsake = plan.beats.some((b) => b.actionId === 'keepsake');
-    const multiFromRecipient = hasHandoff && handoffBeats.every((b) => b.actorRole === 'recipient');
+    const multiFromRecipient = hasHandoff && handoffBeats.at(-1)?.actorRole === 'recipient';
     const firstHandoffFromRecipient = handoffBeats[0]?.actorRole === 'recipient';
     chapterOneTitle = `记忆路上的${cnCount}件事`;
     scene = {
@@ -180,8 +182,13 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
         : b.actionId === 'walk_together'
           ? { type: 'walk_together', actor: b.actorRole === 'recipient' ? 'sender' : b.actorRole, target: b.targetRole === 'sender' ? 'recipient' : b.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 }
           : { type: 'keepsake', prop: 'envelope', durationMs: 800 };
+      const hint = b.actionId === 'handoff'
+        ? '顺着小路往前走，就在前方的长椅旁。'
+        : b.actionId === 'walk_together'
+          ? '顺着小路往东走，终点线就在前面。'
+          : '顺着小路往东走，信封放在前方的桌上。';
       return {
-        id: stepId, chapter: 'c1', scene: 'memory_path', title, hint: '走过去看看带「!」提示的地方。',
+        id: stepId, chapter: 'c1', scene: 'memory_path', title, hint,
         trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
         lines: [...pre, { speaker: 'recipient', text: sys(`steps[${stepId}].lines.open`, openLine) }, ...post],
         reward: i === 0 ? ['note', `memory_0${i + 1}`] : [`memory_0${i + 1}`],

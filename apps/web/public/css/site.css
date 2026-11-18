@@ -490,6 +490,8 @@ h1 em, h2 em {
 .px-w8 { background: radial-gradient(ellipse 30% 22% at 50% 66%, #000 0 96%, transparent), linear-gradient(#2a2340 0 50%, #5a5068 50% 54%, #3a3250 54%); }
 .px-worlds h3 { font-size: 18px; }
 .px-worlds li > p { font-size: 14.5px; }
+.px-worlds li:nth-child(4) .px-wscene { background: linear-gradient(#4d5758 50%, #576463 50%); }
+.px-worlds li:nth-child(4) .px-wscene img { object-fit: contain; }
 
 /* 7.4 角色卡 */
 .px-heroes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
@@ -560,7 +562,7 @@ h1 em, h2 em {
 }
 
 /* 7.7 评价 */
-.px-press { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.px-press { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 48px; }
 .px-press li { display: grid; align-content: space-between; gap: 18px; padding: 28px 26px; }
 .px-hearts { display: flex; gap: 6px; --px: 4px; }
 .px-press blockquote { font-size: 20px; font-weight: 600; line-height: 1.4; }
@@ -919,6 +921,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--px-g); outl
   .px-feats { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .px-worlds { gap: 24px 20px; }
   .px-worlds h3 { font-size: 15px; }
+  .px-press { margin-top: 32px; }
   .px-press blockquote { font-size: 18px; }
   .px-end { margin-top: 100px; }
   .px-end-in { padding: 80px 0 230px; }
@@ -956,7 +959,6 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--px-g); outl
   .bottom-cta .btn { flex: 1; height: 50px; }
   .desk-only { display: none !important; }
   .uploads .up { grid-template-columns: minmax(0, 1fr); }
-  .kv { grid-template-columns: minmax(0, 1fr); }
   .card { padding: 16px 18px; }
 }
 
@@ -1077,6 +1079,8 @@ html[lang="en"] .px-qa summary { text-transform: none; letter-spacing: 0; font-s
 .px-prose p { margin: 0; color: var(--px-k2); font-size: 15px; line-height: 1.75; }
 .px-prose > p:first-child { color: var(--px-k); }
 .px-legal-nav { margin-top: 36px; flex-wrap: wrap; }
+.px-legal-nav a[aria-current="page"] { background: var(--px-g); color: #1a1a1a !important; }
+.px-foot nav a[aria-current="page"] { color: var(--px-gt); }
 .px-foot nav { flex-wrap: wrap; justify-content: center; row-gap: 10px; }
 @media (max-width: 760px) {
   .px-prose { padding: 22px 20px; margin-top: 28px; }

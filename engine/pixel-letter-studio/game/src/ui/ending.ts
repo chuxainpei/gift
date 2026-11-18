@@ -27,6 +27,10 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const to = s.characters.find((c) => c.id === s.ending.letterTo)?.name ?? '';
   const from = s.characters.find((c) => c.id === s.ending.letterFrom)?.name ?? '';
   const escRe = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const toPat = to ? escRe(to) : '(?!x)x';
+  const salPrefixRe = new RegExp(`^((?:亲爱的|致|给|Dear|To)\\s*[^：:,，\\n]{0,20}|${toPat})[：:,，]`, 'i');
+  const salLineRe = new RegExp(`^((?:亲爱的|致|给|Dear|To)\\s*[^：:,，\\n]{0,20}|${toPat})[：:,，]$`, 'i');
+  const signRe = from ? new RegExp(`^(?:[—\\-─]{1,2}\\s*)?(?:(?:爱你的|你的)\\s*)?${escRe(from)}(?:\\s*(?:留|上|敬上|笔))?$`) : null;
   const rawBlocks = fmt(s, s.ending.letter).trim().split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   const midText = rawBlocks.length >= 3 ? rawBlocks.slice(1, -1).join('\n').trim() : '';
   const isSystemFrame = SYSTEM_ENDING_FRAMES.has(midText);
@@ -34,25 +38,53 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const hadWrapper = blocks.length >= 3;
   if (hadWrapper && to && (blocks[0] === `${to}：` || blocks[0] === `${to}:`)) {
     const secFirst = blocks[1].split('\n')[0]?.trim() ?? '';
-    const salRe = new RegExp(`^(${escRe(to)}|亲爱的[^：:,，]{0,20})[：:,，]`);
-    if (salRe.test(secFirst)) blocks.shift();
+    if (salPrefixRe.test(secFirst)) blocks.shift();
   }
-  if (hadWrapper && blocks.length >= 2 && from && blocks[blocks.length - 1] === from) {
+  if (hadWrapper && blocks.length >= 2 && signRe && blocks[blocks.length - 1] === from) {
     const prevLines = blocks[blocks.length - 2].split('\n').map((l) => l.trim()).filter(Boolean);
     const prevLast = prevLines[prevLines.length - 1] ?? '';
-    const signRe = new RegExp(`^([—\\-─]{1,2}\\s*)?${escRe(from)}$`);
     if (signRe.test(prevLast)) blocks.pop();
   }
+  if (blocks.length > 0 && blocks[0].includes('\n')) {
+    const lines0 = blocks[0].split('\n');
+    if (salLineRe.test(lines0[0].trim())) {
+      const rest0 = lines0.slice(1).join('\n').trim();
+      if (rest0) blocks.splice(0, 1, lines0[0].trim(), rest0);
+    }
+  }
+  if (blocks.length > 0 && signRe && blocks[blocks.length - 1].includes('\n')) {
+    const lastIdx = blocks.length - 1;
+    const linesN = blocks[lastIdx].split('\n');
+    let k = linesN.length - 1;
+    while (k >= 0 && !linesN[k].trim()) k--;
+    if (k > 0 && signRe.test(linesN[k].trim())) {
+      const restN = linesN.slice(0, k).join('\n').trim();
+      if (restN) blocks.splice(lastIdx, 1, restN, linesN[k].trim());
+    }
+  }
   const firstLine = blocks[0]?.split('\n')[0]?.trim() ?? '';
-  const hasSalutation = Boolean(firstLine && ((to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
+  const hasSalutation = Boolean(firstLine && (salPrefixRe.test(firstLine) || (to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
   const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
   const paras = blocks.map((p, idx) => {
-    const isSignOff = idx === blocks.length - 1 && idx > 0 && Boolean(from && (p === from || new RegExp(`^[—\\-─]{1,2}\\s*${escRe(from)}$`).test(p)));
+    const isSignOff = idx === blocks.length - 1 && idx > 0 && Boolean(signRe && signRe.test(p.trim()));
     return `<p${isSignOff ? ' class="letter-signoff"' : ''}>${esc(p).replace(/\n/g, '<br/>')}</p>`;
   }).join('');
   const sysNote = isSystemFrame ? '<div class="letter-sys-note">（默认收尾寄语 · 回忆原话保存在相册里）</div>' : '';
   const openedAt = performance.now();
   const guardChoice = (c: EndingChoice) => { if (performance.now() - openedAt < 450) return; onChoice(c); };
+  const bindLetterFastForward = (letterSec: HTMLElement) => {
+    const paraEls = Array.from(letterSec.querySelectorAll('.letter-body p')) as HTMLElement[];
+    paraEls.forEach((p, i) => { p.style.animationDelay = `${0.25 + i * 0.55}s`; });
+    const allShownAt = openedAt + (paraEls.length ? (0.25 + (paraEls.length - 1) * 0.55 + 0.8) * 1000 : 0);
+    let revealedAll = paraEls.length <= 1;
+    letterSec.addEventListener('click', (ev) => {
+      if ((ev.target as HTMLElement | null)?.closest('button')) return;
+      if (!revealedAll && performance.now() < allShownAt) {
+        revealedAll = true;
+        paraEls.forEach((p) => { p.style.animation = 'none'; p.style.opacity = '1'; p.style.transform = 'none'; });
+      }
+    });
+  };
   if (import.meta.env.MODE === 'gift') {
     const el = ui.panel('ending', `<div class="end">
       <section class="end-letter" data-testid="end-letter"><div class="letter paper">
@@ -65,7 +97,7 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
       </div></section></div>`);
     el.dataset.phase = 'letter';
     ui.audio.music('ending');
-    el.querySelectorAll('.letter-body p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.25 + i * 0.55}s`));
+    bindLetterFastForward(el.querySelector('.end-letter') as HTMLElement);
     el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
     el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
     el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
@@ -84,22 +116,25 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const letter = el.querySelector('.end-letter') as HTMLElement;
   const toon = el.querySelector('.end-toon') as HTMLElement;
   const fin = el.querySelector('.end-final') as HTMLElement;
-  letter.querySelectorAll('.letter-body p').forEach((p, i) => ((p as HTMLElement).style.animationDelay = `${0.25 + i * 0.55}s`));
-  let phase = 'letter', sceneIdx = -1, timer = 0;
+  bindLetterFastForward(letter);
+  let phase = 'letter', sceneIdx = -1, timer = 0, pxTimer1 = 0, pxTimer2 = 0;
   el.dataset.phase = phase;
 
   const pixelTransition = (then: () => void) => {
     const px = el.querySelector('.pixelate') as HTMLElement;
     px.hidden = false; px.innerHTML = '';
-    const cols = 16, rows = 10;
+    const portrait = window.innerHeight > window.innerWidth;
+    const cols = portrait ? 10 : 16, rows = portrait ? 18 : 10;
     for (let i = 0; i < cols * rows; i++) {
       const b = document.createElement('i');
       b.style.animationDelay = `${(Math.random() * 0.5).toFixed(2)}s`;
       px.appendChild(b);
     }
     px.style.setProperty('--cols', String(cols));
-    setTimeout(then, 650);
-    setTimeout(() => { px.hidden = true; }, 1500);
+    px.style.setProperty('--rows', String(rows));
+    clearTimeout(pxTimer1); clearTimeout(pxTimer2);
+    pxTimer1 = window.setTimeout(then, 650);
+    pxTimer2 = window.setTimeout(() => { px.hidden = true; }, 1500);
   };
   const showScene = (i: number) => {
     const sc = s.ending.scenes[i];
@@ -139,10 +174,17 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   }
   el.querySelector('[data-testid=end-next]')!.addEventListener('click', () => { if (performance.now() - openedAt < 450) return; next(); });
   el.querySelector('[data-testid=toon-next]')!.addEventListener('click', next);
-  el.querySelector('[data-testid=toon-skip]')!.addEventListener('click', () => { if (phase === 'toon') { clearTimeout(timer); showFinal(); } });
+  el.querySelector('[data-testid=toon-skip]')!.addEventListener('click', () => {
+    if (phase === 'toon') {
+      clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2);
+      const px = el.querySelector('.pixelate') as HTMLElement | null;
+      if (px) px.hidden = true;
+      showFinal();
+    }
+  });
   el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
   el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
   el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
   (el as any).__advance = () => { if (performance.now() - openedAt < 450) return; if (phase !== 'final') next(); };
-  return { close: () => { clearTimeout(timer); ui.close(el, 'ending'); ui.audio.music('theme'); } };
+  return { close: () => { clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2); ui.close(el, 'ending'); ui.audio.music('theme'); } };
 }

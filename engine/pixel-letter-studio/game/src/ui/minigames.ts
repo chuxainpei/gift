@@ -23,9 +23,10 @@ export function openPuzzle(ui: UI, def: PuzzleDef): Promise<PuzzleResult> {
     const el = ui.panel('puzzle', `<div class="sheet paper puzzle">
       <div class="sheet-head"><h2>${esc(def.title)}</h2><button class="btn x" data-testid="puzzle-close" aria-label="关闭">×</button></div>
       <p class="muted">${esc(fmt(ui.story, def.help))}</p>
-      <div class="pz-wrap"><div class="pz" data-testid="puzzle-board" style="--c:${def.cols};--r:${def.rows}"></div><img class="pz-ghost pix" src="${img.file}" alt="" hidden /></div>
+      <div class="pz-wrap"><div class="pz" data-testid="puzzle-board" style="--c:${def.cols};--r:${def.rows}"></div></div>
+      <img class="pz-ghost pix" src="${img.file}" alt="" hidden />
       <div class="pz-status" data-testid="puzzle-status">步数 0</div>
-      <div class="row"><button class="btn" data-testid="puzzle-hint">提示</button><button class="btn" data-testid="puzzle-reset">重置</button><button class="btn primary" data-testid="puzzle-done" hidden>收下这张照片 ▸</button></div></div>`);
+      <div class="row"><button class="btn" data-testid="puzzle-hint">看看原图</button><button class="btn" data-testid="puzzle-reset">重置</button><button class="btn primary" data-testid="puzzle-done" hidden>收下这张照片 ▸</button></div></div>`);
     const boardEl = el.querySelector('.pz') as HTMLElement;
     const status = el.querySelector('[data-testid=puzzle-status]') as HTMLElement;
     const render = () => {
@@ -48,15 +49,22 @@ export function openPuzzle(ui: UI, def: PuzzleDef): Promise<PuzzleResult> {
       sel = -1; moves++; ui.audio.sfx('swap');
       if (board.every((p, i) => p === i)) {
         solved = true; ui.audio.sfx('success');
-        el.classList.add('win');
+        el.classList.add('win'); el.classList.remove('hint');
+        (el.querySelector('.pz-ghost') as HTMLElement).hidden = true;
         (el.querySelector('[data-testid=puzzle-done]') as HTMLElement).hidden = false;
         (el.querySelector('[data-testid=puzzle-reset]') as HTMLElement).hidden = true;
         (el.querySelector('[data-testid=puzzle-hint]') as HTMLElement).hidden = true;
       }
       render();
     };
+    const hintBtn = el.querySelector('[data-testid=puzzle-hint]') as HTMLButtonElement;
     el.querySelector('[data-testid=puzzle-reset]')!.addEventListener('click', () => { board = shuffled(n); sel = -1; moves = 0; render(); ui.audio.sfx('select'); });
-    el.querySelector('[data-testid=puzzle-hint]')!.addEventListener('click', () => { el.classList.toggle('hint'); const g = el.querySelector('.pz-ghost') as HTMLElement; g.hidden = !g.hidden; });
+    hintBtn.addEventListener('click', () => {
+      const on = el.classList.toggle('hint');
+      (el.querySelector('.pz-ghost') as HTMLElement).hidden = !on;
+      hintBtn.textContent = on ? '收起原图' : '看看原图';
+      ui.audio.sfx('select');
+    });
     const finish = () => { ui.close(el, 'puzzle'); resolve({ solved, moves }); };
     el.querySelector('[data-testid=puzzle-done]')!.addEventListener('click', finish);
     el.querySelector('[data-testid=puzzle-close]')!.addEventListener('click', finish);

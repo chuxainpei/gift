@@ -19,7 +19,7 @@ const GALLERY = [
   { src: 'img/hero-library.png', alt: { zh: '游戏画面：图书馆长桌，桌上摊着一本书，书边有一块饼干', en: 'Game screenshot: a library table with an open book and a biscuit beside it' } },
   { src: 'img/hero-park.png', alt: { zh: '游戏画面：公园长椅与旁边的树，椅子上放着一样东西', en: 'Game screenshot: a park bench beside a tree with something left on it' } },
   { src: 'img/hero-track.png', alt: { zh: '游戏画面：红色跑道和跑道边的两个人', en: 'Game screenshot: a red running track with two people beside it' } },
-  { src: 'img/route-free-short.png', alt: { zh: '免费短篇的图书馆场景：靠窗长桌上摊着一本书', en: 'Free short: the library scene, an open book on the window table' } },
+  { src: 'img/ba-dialogue.png', alt: { zh: '游戏画面：在图书馆长桌边弹出送礼人写下的原话对话框', en: 'Game screenshot: dialogue box showing the sender’s exact words beside the library table' } },
 ];
 
 export async function homeView(main) {
@@ -121,7 +121,7 @@ export async function homeView(main) {
       </div>
     </div>
     <div>
-      <div class="px-head px-head-sub"><p class="px-name">${esc(t('cmp.name'))}</p><h3>${esc(t('cmp.title'))}</h3></div>
+      <div class="px-head px-head-sub"><p class="px-chip">${esc(t('cmp.name'))}</p><h3>${esc(t('cmp.title'))}</h3></div>
       <div class="px-panel px-note">
         <ul class="px-log px-cmp">
           ${t('cmp.them').map((x) => `<li class="them">${esc(x)}</li>`).join('')}
@@ -223,7 +223,7 @@ export async function homeView(main) {
       </div>
     </div>
     <div>
-      <div class="px-head px-head-sub"><p class="px-name">${esc(t('log.name'))}</p><h3>${esc(t('log.title'))}</h3></div>
+      <div class="px-head px-head-sub"><p class="px-chip">${esc(t('log.name'))}</p><h3>${esc(t('log.title'))}</h3></div>
       <ol class="px-panel px-log">
         ${t('log.items').map((x) => `<li><p class="px-name">${esc(x.name)} <span>· ${esc(x.tag)}</span></p><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></li>`).join('')}
       </ol>
