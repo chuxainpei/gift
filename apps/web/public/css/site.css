@@ -236,7 +236,7 @@ h1 em, h2 em {
   letter-spacing: .08em; text-transform: uppercase;
 }
 .px-bar nav a {
-  display: inline-flex; align-items: center; min-height: 44px;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px;
   color: #f2f2f2; white-space: nowrap;
 }
 .px-bar nav a:hover { color: var(--px-gt); }
@@ -595,7 +595,7 @@ h1 em, h2 em {
   font: 600 13px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
 }
 /* 点按带 ≥44px：文字观感不变，链接的可点区域在手机上够手指落点 */
-.px-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.px-foot nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
 .px-foot nav a:hover { color: var(--px-gt); }
 .px-foot p { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; font-size: 14px; }
 .px-foot p a { text-decoration: underline; text-underline-offset: 3px; }

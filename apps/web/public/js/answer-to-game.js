@@ -97,6 +97,18 @@ function questionMulti(qb, qid, selected, { idPrefix, testid }) {
     ${q.options.map((o) => `<label class="check"><input type="checkbox" id="${idPrefix}-${o.id}" data-q29="${esc(o.id)}" data-testid="${testid}-${esc(o.id)}" ${selected.includes(o.id) ? 'checked' : ''}> ${esc(o.label)}</label>`).join('')}</fieldset>`;
 }
 
+// 目录里每个地点只有一个动作、一件道具（answer-combos 只有三组合），所以「道具」永远是单选项：
+// 给一个只有一项的下拉点开是空的，看起来像没加载出来。单选项改成一句固定说明，propId 仍随 hidden input 提交。
+// 单幕与多幕共用这一份渲染（id 可选：单幕提交读 #answer-prop，多幕按 data-f 取值）。
+function propFieldHtml(list, currentId, { id = '', testid = '' } = {}) {
+  const def = list.find((x) => x[0] === currentId)?.[1] || list[0]?.[1] || '';
+  const attrs = `${id ? ` id="${id}"` : ''}${testid ? ` data-testid="${testid}"` : ''}`;
+  if (list.length <= 1) {
+    return `<label>道具</label><input type="hidden" data-f="propId"${attrs} value="${esc(list[0]?.[0] || currentId)}"><p class="muted" data-prop-fixed style="margin:0">${esc(def)}<span class="hint"> 这个地点固定用这一件</span></p>`;
+  }
+  return `<label>道具</label><select data-f="propId"${attrs}>${list.map(([v, t]) => `<option value="${v}" ${currentId === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+}
+
 export async function answerToGameView(main, { draftId } = {}) {
   const { ensureSession } = await import('./core.js');
   await ensureSession();
@@ -342,17 +354,6 @@ export async function answerMultiView(main, { draftId } = {}) {
   const q29Sel = optionValues(answers, 'Q29');
   const acceptedRain = beats.some((b) => (b.acceptedFallbacks || []).some((x) => x.code === 'ATMOSPHERE_UNSUPPORTED' && x.choice === 'default_lighting'));
   const initialClosing = beats[beats.length - 1]?.closingText || beats.find((x) => x.closingText)?.closingText || '';
-// 目录里每个地点只有一个动作、一件道具（answer-combos 只有三组合），所以「道具」永远是单选项：
-// 给一个只有一项的下拉点开是空的，看起来像没加载出来。单选项改成一句固定说明，propId 仍随 hidden input 提交。
-// 单幕与多幕共用这一份渲染（id 可选：单幕提交读 #answer-prop，多幕按 data-f 取值）。
-function propFieldHtml(list, currentId, { id = '', testid = '' } = {}) {
-  const def = list.find((x) => x[0] === currentId)?.[1] || list[0]?.[1] || '';
-  const attrs = `${id ? ` id="${id}"` : ''}${testid ? ` data-testid="${testid}"` : ''}`;
-  if (list.length <= 1) {
-    return `<label>道具</label><input type="hidden" data-f="propId"${attrs} value="${esc(list[0]?.[0] || currentId)}"><p class="muted" data-prop-fixed style="margin:0">${esc(def)}<span class="hint"> 这个地点固定用这一件</span></p>`;
-  }
-  return `<label>道具</label><select data-f="propId"${attrs}>${list.map(([v, t]) => `<option value="${v}" ${currentId === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-}
   const beatCardHtml = (b, i) => {
     const sc = b.sceneId || 'campus_entry';
     const actList = combos.actions[sc] || combos.actions.campus_entry;
