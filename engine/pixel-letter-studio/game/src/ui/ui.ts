@@ -33,7 +33,7 @@ export class UI {
         <div class="hud-tr">
           <button class="btn chip" data-testid="btn-album" aria-label="相册"><span class="ico">▣</span><span class="album-count">相册 0/${this.story.album.slots}</span></button>
           <button class="btn chip" data-testid="btn-menu" aria-label="菜单">☰ 菜单</button>
-          <div class="save-flag" data-testid="save-flag">♥ 已自动保存</div>
+          <div class="save-flag" data-testid="save-flag"${this.state.canPersist ? '' : ' hidden'}>♥ 已自动保存</div>
         </div>
         <div class="pad" data-testid="pad">
           <button class="pad-b up" data-testid="pad-up" data-dir="up" aria-label="上">▲</button>
@@ -114,7 +114,9 @@ export class UI {
     el.classList.toggle('glow', !!label && active);
   }
   flashSaved() {
+    if (!this.state.canPersist) return;
     const f = this.hud.querySelector('.save-flag') as HTMLElement;
+    f.hidden = false;
     f.classList.remove('show'); void f.offsetWidth; f.classList.add('show');
   }
   toast(html: string, kind = 'info', ms = 2600) {
@@ -176,7 +178,7 @@ export class UI {
       const el = this.panel('chapter', `<div class="cc-inner"><div class="cc-num">${pad2(idx + 1)} / ${pad2(n)}</div><div class="cc-period">${esc(fmt(this.story, ch.period))}</div><div class="cc-title">${esc(fmt(this.story, ch.title))}</div><div class="cc-goal">${esc(fmt(this.story, ch.goal))}</div><button class="btn ghost" data-testid="chapter-continue">继续 ▸</button></div>`);
       let done = false;
       const fin = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => { this.close(el, 'chapter'); resolve(); }, 350); };
-      el.querySelector('button')!.addEventListener('click', fin);
+      el.addEventListener('click', fin);
       (el as any).__fin = fin;
       setTimeout(fin, 5200);
     });
@@ -255,18 +257,21 @@ export class UI {
 
   // ------------------------------------------------------------- help
   helpHtml(): string {
+    const saveLine = this.state.canPersist
+      ? '<li><b>自动保存</b>　走过的进度会自动留在这台设备上</li>'
+      : '<li><b>进度说明</b>　当前窗口内保留进度，关闭页面后会重置</li>';
     if (this.isTouch) {
       return `<ul class="help">
         <li><b>走动</b>　按住左下角方向键走近想去的地方</li>
         <li><b>互动与翻页</b>　走近带「!」提示的位置，点气泡或右下角按钮；对话时轻点对话框继续</li>
         <li><b>相册与声音</b>　右上角可随时翻看相册，或在菜单里开关音乐与音效</li>
-        <li><b>自动保存</b>　走过的进度会自动留在这台设备上</li></ul>`;
+        ${saveLine}</ul>`;
     }
     return `<ul class="help">
       <li><b>走动</b>　按键盘方向键 / WASD，或按住左下角方向键走近想去的地方</li>
       <li><b>互动与翻页</b>　走近带「!」提示的位置，点击气泡或按 E / 空格；对话时轻点对话框继续</li>
       <li><b>相册与声音</b>　右上角可随时翻看相册（快捷键 B），或在菜单（Esc）里开关音乐与音效</li>
-      <li><b>自动保存</b>　走过的进度会自动留在这台设备上</li></ul>`;
+      ${saveLine}</ul>`;
   }
   openHelp(): void {
     const el = this.panel('help', `<div class="sheet paper"><div class="sheet-head"><h2>操作提示</h2><button class="btn x" data-testid="help-close">×</button></div>${this.helpHtml()}<div class="row"><button class="btn primary" data-testid="help-ok">知道了</button></div></div>`);

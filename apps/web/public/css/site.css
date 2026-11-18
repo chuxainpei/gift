@@ -226,7 +226,7 @@ h1 em, h2 em {
 .px-logo {
   display: inline-flex; align-items: center; gap: 12px;
   font-size: 21px; color: var(--px-gt); white-space: nowrap;
-  min-width: 0;
+  min-width: 0; min-height: 44px;
 }
 .px-logo > span:not(.px-logo-coin) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .px-logo-coin { --px: 3px; }
@@ -519,6 +519,14 @@ h1 em, h2 em {
 
 /* 7.5.1 对比清单：逐条给判定标记，避免八行纯文字读成一堵墙 */
 .px-log.px-cmp { padding: 10px 28px; }
+.px-cmp-card .px-log.px-cmp { padding: 0; margin: 0; }
+.px-cmp-head { margin: 0 0 2px; color: var(--px-k2); }
+.px-cmp-head-ours {
+  margin-top: 14px !important;
+  padding-top: 16px;
+  border-top: 4px dashed color-mix(in srgb, var(--px-line) 30%, var(--px-panel));
+  color: var(--px-at);
+}
 .px-log.px-cmp li {
   display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start;
   padding: 14px 0; font-size: 15.5px; font-weight: 600;
@@ -1042,7 +1050,7 @@ main > section:not(.px-hero):not(.px-end):not(.px-sec) { padding-top: 120px; }
   .px-npc { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .px-lang a, .px-lang span { height: 30px; min-width: 32px; padding: 2px 6px 0; font-size: 11px; }
+  .px-lang a, .px-lang span { height: 44px; min-height: 44px; min-width: 40px; padding: 2px 8px 0; font-size: 11px; }
   .px-npc { gap: 22px; }
   .px-region-table th, .px-region-table td { padding: 8px; font-size: 13px; }
   .px-npc-total b { font-size: 24px; }
@@ -1059,6 +1067,7 @@ html[lang="en"] .px-qa summary { text-transform: none; letter-spacing: 0; font-s
 /* 9.6 390 宽顶栏放不下「品牌 + CTA + 语言」，英文品牌名更长，只在窄屏收起文字保留 logo */
 @media (max-width: 560px) {
   html[lang="en"] .px-logo span { display: none; }
+  html[lang="en"] #topbar .px-logo { min-width: 44px; justify-content: center; }
 }
 
 /* ============================================================

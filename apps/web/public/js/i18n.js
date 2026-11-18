@@ -9,8 +9,22 @@ const BASE = (document.querySelector('meta[name=gift-base]')?.content ?? '').rep
 export const LOCALES = ['zh', 'en'];
 export const LOCALE_LABEL = { zh: '中文', en: 'EN' };
 
-/** 路径里 /en 前缀 → 当前语言 */
+/** 去掉语言前缀，交给路由器匹配 */
+export function stripLocale(sub) {
+  return sub.replace(/^\/en(?=\/|$)/, '') || '/';
+}
+
+/** 给站内路径加语言前缀：只处理实际具备双语词典的落地页与条款/样例路由，纯中文创作与管理流程保持无前缀 */
+const PAGE_ROUTES = [/^\/$/, /^\/pricing\/?$/, /^\/faq\/?$/, /^\/terms\/?$/, /^\/privacy\/?$/, /^\/refund\/?$/, /^\/sample\/?$/];
+export function isBilingualPath(pathname = location.pathname) {
+  let sub = stripLocale(pathname.slice(BASE.length) || '/');
+  if (!sub.startsWith('/')) sub = '/' + sub;
+  return PAGE_ROUTES.some((re) => re.test(sub));
+}
+
+/** 路径里 /en 前缀 → 当前语言（仅双语路由启用英文壳，避免纯中文流程页出现半英半中） */
 export function detectLocale(pathname = location.pathname) {
+  if (!isBilingualPath(pathname)) return 'zh';
   const sub = pathname.slice(BASE.length) || '/';
   return /^\/en(\/|$)/.test(sub) ? 'en' : 'zh';
 }
@@ -19,13 +33,6 @@ let current = detectLocale();
 export const locale = () => current;
 export const isEn = () => current === 'en';
 
-/** 去掉语言前缀，交给路由器匹配 */
-export function stripLocale(sub) {
-  return sub.replace(/^\/en(?=\/|$)/, '') || '/';
-}
-
-/** 给站内路径加语言前缀：只处理页面路由，静态目录与礼物播放地址保持原样 */
-const PAGE_ROUTES = [/^\/$/, /^\/pricing\/?$/, /^\/faq\/?$/, /^\/terms\/?$/, /^\/privacy\/?$/, /^\/refund\/?$/, /^\/sample\/?$/, /^\/create(\/|$)/, /^\/works(\/|$)/, /^\/jobs\//, /^\/checkout\//, /^\/orders\//];
 export function localePath(p) {
   const path = p.startsWith('/') ? p : `/${p}`;
   if (current !== 'en') return path;
@@ -35,11 +42,12 @@ export function localePath(p) {
 
 /** 切换语言并停留在同一页面 */
 export function switchTo(next) {
-  if (!LOCALES.includes(next) || next === current) return null;
+  if (!LOCALES.includes(next) || next === current || !isBilingualPath()) return null;
   const sub = stripLocale(location.pathname.slice(BASE.length) || '/');
   const search = location.search || '';
+  const hash = location.hash || '';
   const target = next === 'zh' ? `${BASE}${sub}` : `${BASE}${sub === '/' ? '/en' : `/en${sub}`}`;
-  return `${target}${search}`;
+  return `${target}${search}${hash}`;
 }
 
 export function applyLocale(next) {
@@ -68,7 +76,7 @@ const DICT = {
   zh: {
     brand: '我记忆里的可爱的你',
     lang: { switchTo: 'English', label: '语言' },
-    nav: { skip: '跳到正文', includes: '包含什么', how: '怎么订购', gallery: '游戏长什么样', pricing: '价格', faq: '常见问题', works: '我的作品', terms: '服务条款', privacy: '隐私政策', refund: '退款政策', cta: '开始做一份', home: '首页' },
+    nav: { skip: '跳到正文', includes: '包含什么', how: '怎么做一份', gallery: '游戏长什么样', pricing: '价格', faq: '常见问题', works: '我的作品', terms: '服务条款', privacy: '隐私政策', refund: '退款政策', cta: '开始做一份', home: '首页' },
     hero: {
       chip: '一件只送一个人的 2D 像素游戏',
       title: '把记得的小事，<em>做成礼物。</em>',
@@ -88,7 +96,7 @@ const DICT = {
       ],
     },
     how: {
-      chip: '怎么订购', title: '三步做<em>出一份礼物</em>',
+      chip: '怎么做一份', title: '三步做<em>出一份礼物</em>',
       steps: [
         { name: '第一步', h: '写下那件小事', p: '回答几个问题，或者直接贴上你已经写好的文字。系统只按空行分段，不会读懂并改写你的话。' },
         { name: '第二步', h: '挑场景和人物', p: '确认这段回忆真的发生过，再选一个最像对方的角色。确认之前不会生成任何东西。' },
@@ -112,6 +120,8 @@ const DICT = {
     },
     cmp: {
       name: '对比', title: '和普通礼物比，差在哪',
+      themTitle: '普通礼物',
+      oursTitle: '这份像素礼物',
       them: ['和别人的一模一样，很快被忘掉', '只能体验一次', '印着谁的名字都一样', '没有故事'],
       ours: ['只有你们知道的那件小事，是独一无二的', '保存期内随时可以重玩，也能下载副本留存', '主角、称呼、你写的原话，都是你们的', '装着你们自己的故事'],
     },
@@ -163,7 +173,7 @@ const DICT = {
       name: '制作记录', title: '我们改了什么',
       items: [
         { name: '版本 03', tag: '场景跟着回忆走', h: '写图书馆就站在图书馆的桌边', p: '不再所有回忆都塞进同一张长椅布景。' },
-        { name: '版本 02', tag: '结尾信能读到了', h: '第一幕就能读到你写的原话', p: '不用先通关一遍才能看见那句话。' },
+        { name: '版本 02', tag: '支持直接读信', h: '赶时间也能先读到结尾的信', p: '收礼封面提供「直接读信」，读完随时还能走进场景。' },
         { name: '版本 01', tag: '一句话直入', h: '不用答完题才能开始', p: '先写一句，剩下的可以随时补。' },
       ],
     },
@@ -177,7 +187,7 @@ const DICT = {
     },
     faq: {
       chip: '常见问题', title: '你可能<em>想问的</em>',
-      intro: '下单之前大家问得最多的问题：游戏里有什么、多少钱、要做多久、怎么送出去。',
+      intro: '开始之前大家问得最多的问题：游戏里有什么、多少钱、要做多久、怎么送出去。',
       items: [
         { q: '这是什么？', a: '把你们之间真实发生过的小事做成一款小小的 2D 像素游戏，用来当礼物送给对方。你写下的原话会原样出现在游戏里，走到最后可以读到你留下的信。' },
         { q: '游戏里包含哪些内容？', a: '目前开放的免费短篇包含：两位手选模板人物、按回忆地点匹配的像素场景、游戏内回忆相册、结尾信、口令保护的私人链接，以及一份可下载留存的游戏文件副本。四场景完整礼物仍在准备中。' },
@@ -253,7 +263,7 @@ const DICT = {
   en: {
     brand: 'The You I Remember',
     lang: { switchTo: '中文', label: 'Language' },
-    nav: { skip: 'Skip to content', includes: "What's inside", how: 'How to order', gallery: 'The game', pricing: 'Pricing', faq: 'FAQ', works: 'My gifts', terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', cta: 'Make one', home: 'Home' },
+    nav: { skip: 'Skip to content', includes: "What's inside", how: 'How it works', gallery: 'The game', pricing: 'Pricing', faq: 'FAQ', works: 'My gifts', terms: 'Terms', privacy: 'Privacy', refund: 'Refunds', cta: 'Make one', home: 'Home' },
     hero: {
       chip: 'A 2D pixel game made for one person',
       title: 'Turn a small memory <em>into a gift.</em>',
@@ -273,7 +283,7 @@ const DICT = {
       ],
     },
     how: {
-      chip: 'How to order', title: 'Three steps to <em>a gift</em>',
+      chip: 'How it works', title: 'Three steps to <em>a gift</em>',
       steps: [
         { name: 'Step one', h: 'Write the small thing down', p: 'Answer a few questions, or paste what you already wrote. The system only splits paragraphs on blank lines and never rewrites your words.' },
         { name: 'Step two', h: 'Pick the scene and the hero', p: 'Confirm the memory really happened, then choose the character that looks most like them. Nothing is generated before you confirm.' },
@@ -297,6 +307,8 @@ const DICT = {
     },
     cmp: {
       name: 'Compare', title: 'How it differs from a normal gift',
+      themTitle: 'Typical gifts',
+      oursTitle: 'This pixel gift',
       them: ['The same as everyone else, forgotten fast', 'A one-time experience', "Someone else's name would fit just as well", 'No story'],
       ours: ['The one small thing only you two know', 'Replayable during retention, with a downloadable copy to keep', 'The hero, the names, your own words', 'It carries your story'],
     },
@@ -348,7 +360,7 @@ const DICT = {
       name: 'Build log', title: 'What we changed',
       items: [
         { name: 'Version 03', tag: 'Scenes follow the memory', h: 'Write library, stand at the library table', p: 'Not every memory is forced into the same bench scene any more.' },
-        { name: 'Version 02', tag: 'The ending letter is readable', h: 'Read your own words in the first act', p: 'You no longer have to finish the game to see that line.' },
+        { name: 'Version 02', tag: 'Read the letter right away', h: 'Short on time? Read the ending letter first', p: 'The gift cover lets them read the letter directly and step into the scene whenever they are ready.' },
         { name: 'Version 01', tag: 'One line to start', h: 'No need to finish the questions first', p: 'Write one sentence and fill in the rest whenever you like.' },
       ],
     },
@@ -362,7 +374,7 @@ const DICT = {
     },
     faq: {
       chip: 'FAQ', title: 'What you might <em>want to ask</em>',
-      intro: 'The questions people ask most before ordering: what is inside, what it costs, how long it takes, and how it is delivered.',
+      intro: 'The questions people ask most before starting: what is inside, what it costs, how long it takes, and how it is delivered.',
       items: [
         { q: 'What is this?', a: 'A real small memory between the two of you turned into a 2D pixel game gift. Your exact words stay in the scene, ending with your letter.' },
         { q: 'What is included in the game?', a: 'The free short includes two template characters, a pixel scene matched to your memory, an in-game album, an ending letter, a passphrase-protected private link, and a downloadable copy.' },
@@ -438,6 +450,8 @@ const DICT = {
 
 /** 填充页面壳（顶栏/页脚）里的静态文案与语言切换器；每次 render 后调用 */
 export function applyShell() {
+  const bilingual = isBilingualPath();
+  if (!bilingual && current !== 'zh') applyLocale('zh');
   for (const el of document.querySelectorAll('[data-i18n]')) {
     const v = t(el.dataset.i18n);
     if (typeof v === 'string') el.textContent = v;
@@ -457,6 +471,8 @@ export function applyShell() {
   if (footNav) footNav.setAttribute('aria-label', current === 'en' ? 'Footer navigation' : '页脚导航');
   const host = document.querySelector('[data-lang-switch]');
   if (!host) return;
+  host.hidden = !bilingual;
+  if (!bilingual) { host.innerHTML = ''; return; }
   host.innerHTML = LOCALES.map((l) => {
     const to = switchTo(l);
     const active = l === current;

@@ -1,6 +1,6 @@
 // Answer-to-game author flow (ANSWER_TO_GAME_V1).
 // The form collects explicit facts and preferences; the server is the only place that resolves a plan.
-import { api, ApiFail, esc, href, go, catalog, track, toast, $, $$, csrfToken } from './core.js';
+import { api, ApiFail, esc, href, go, catalog, track, toast, confirmDialog, cp, uuid, $, $$, csrfToken } from './core.js';
 
 const FLOW = 'answer_to_game_v1';
 const QIDS = ['Q01', 'Q10', 'Q16', 'Q28'];
@@ -149,6 +149,33 @@ function questionSelect(qb, qid, current) {
     <select id="answer-${qid}" data-answer="${qid}"><option value="">跳过</option>${q.options.map((o) => `<option value="${esc(o.id)}" ${current === o.id ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>`;
 }
 
+function validateMultiPhotoFile(f) {
+  if (!f) return null;
+  if (/heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name)) {
+    return '暂不支持 HEIC/HEIF 照片（服务器转换还没有经过手机实测）。请在相册里选择“兼容格式”或截图后上传 JPEG/PNG。其他内容都还在。';
+  }
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) {
+    return '只支持 JPEG、PNG、WebP 图片。';
+  }
+  if (f.size > 10 * 1024 * 1024) {
+    return `这张图片有 ${(f.size / 1048576).toFixed(1)} MB，需要小于 10 MB。`;
+  }
+  return null;
+}
+function paintCount(inputEl, countEl, max) {
+  if (!inputEl || !countEl) return;
+  const n = cp(inputEl.value);
+  countEl.textContent = `${n}/${max}`;
+  countEl.style.color = n > max ? 'var(--error)' : '';
+}
+function bindCount(inputEl, countEl, max) {
+  if (!inputEl || !countEl) return;
+  const fn = () => paintCount(inputEl, countEl, max);
+  fn();
+  inputEl.addEventListener('input', fn);
+  return fn;
+}
+
 function renderForm(main, draft, cat) {
   const combos = combosFromCatalog(cat);
   const f = draft.fact || {};
@@ -169,10 +196,10 @@ function renderForm(main, draft, cat) {
     <div class="card" style="margin:20px 0">
       <h2 style="font-size:var(--fs-l)">两个人</h2>
       <div class="grid2">
-        <div class="field"><label for="answer-sender">你的称呼</label><input id="answer-sender" type="text" maxlength="20" value="${esc(draft.names?.sender || '')}" data-testid="answer-sender"></div>
-        <div class="field"><label for="answer-recipient">对方的称呼</label><input id="answer-recipient" type="text" maxlength="20" value="${esc(draft.names?.recipient || '')}" data-testid="answer-recipient"></div>
+        <div class="field"><label for="answer-recipient">对方的称呼 <span class="count" data-count="answer-recipient"></span></label><input id="answer-recipient" type="text" maxlength="20" placeholder="比如：小满" value="${esc(draft.names?.recipient || '')}" data-testid="answer-recipient"></div>
+        <div class="field"><label for="answer-sender">你的称呼 <span class="count" data-count="answer-sender"></span></label><input id="answer-sender" type="text" maxlength="20" placeholder="比如：阿禾" value="${esc(draft.names?.sender || '')}" data-testid="answer-sender"></div>
       </div>
-      <div class="field"><label for="answer-quote">当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span></label><textarea id="answer-quote" maxlength="500" data-testid="answer-quote">${esc(f.quote || '')}</textarea></div>
+      <div class="field"><label for="answer-quote">当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span> <span class="count" data-count="answer-quote"></span></label><textarea id="answer-quote" maxlength="500" placeholder="比如：那天在校门口，你把刚买的柠檬茶递到我手里。" data-testid="answer-quote">${esc(f.quote || '')}</textarea></div>
     </div>
 
     <div class="card" style="margin:20px 0">
@@ -183,13 +210,13 @@ function renderForm(main, draft, cat) {
         <div class="field"><label for="answer-actor">谁做这个动作</label><select id="answer-actor" data-testid="answer-actor">${['sender', 'recipient'].map((v) => `<option value="${v}" ${actor === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-target">动作交到谁手里</label><select id="answer-target" data-testid="answer-target">${['sender', 'recipient'].map((v) => `<option value="${v}" ${target === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-prop">道具</label><select id="answer-prop" data-testid="answer-prop">${(combos.props[scene] || []).map(([v, t]) => `<option value="${v}" ${prop === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label for="answer-prop-label">道具在游戏里的名字</label><input id="answer-prop-label" type="text" maxlength="12" value="${esc(f.propLabel || (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || '')}" data-testid="answer-prop-label"></div>
+        <div class="field"><label for="answer-prop-label">道具在游戏里的名字 <span class="count" data-count="answer-prop-label"></span></label><input id="answer-prop-label" type="text" maxlength="12" value="${esc(f.propLabel || (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || '')}" data-testid="answer-prop-label"></div>
         <div class="field"><label for="answer-reveal">原话什么时候出现</label><select id="answer-reveal" data-testid="answer-reveal">${revealOptions(f.revealAt || 'after_action')}</select></div>
       </div>
       ${legacyReveal ? `<div class="notice error" role="alert" data-testid="answer-reveal-legacy">${REVEAL_LEGACY_NOTICE}</div>` : ''}
-      ${f.photoAssetId ? `<p class="muted" data-testid="answer-photo-keep">已保存回忆照片（${esc(f.photoAssetId)}）：本次保存只改文字，照片引用会保留；更换照片请在多幕表单里操作。</p>` : ''}
+      ${f.photoAssetId ? '<p class="muted" data-testid="answer-photo-keep">已关联 1 张回忆照片（本次只改文字会继续保留；如需更换照片请在多幕编辑页操作）。</p>' : ''}
       <label class="check" style="min-height:44px"><input type="checkbox" id="answer-approved" ${f.approvedForGift === true ? 'checked' : ''} data-testid="answer-approved"> 这件事真的发生过，我允许把它放进这份礼物</label>
-      <div class="field" style="margin-top:14px"><label for="answer-closing">落款原话 <span class="hint">可选；留空则使用默认简短寄语</span></label><textarea id="answer-closing" maxlength="500" placeholder="留空也可以：信纸上会放一句温和的默认寄语。" data-testid="answer-closing">${esc(f.closingText || '')}</textarea></div>
+      <div class="field" style="margin-top:14px"><label for="answer-closing">落款原话 <span class="hint">可选；留空则使用默认简短寄语</span> <span class="count" data-count="answer-closing"></span></label><textarea id="answer-closing" maxlength="500" placeholder="留空也可以：信纸上会放一句温和的默认寄语。" data-testid="answer-closing">${esc(f.closingText || '')}</textarea></div>
     </div>
 
     <div class="card" style="margin:20px 0">
@@ -206,6 +233,10 @@ function renderForm(main, draft, cat) {
     <p class="muted">这一步只生成计划，不制作作品，也不会发布或发送。</p>
   </div>`;
 
+  for (const [id, max] of [['answer-recipient', 20], ['answer-sender', 20], ['answer-quote', 500], ['answer-prop-label', 12], ['answer-closing', 500]]) {
+    bindCount($(`#${id}`), $(`[data-count="${id}"]`), max);
+  }
+
   const syncFacts = () => {
     const s = $('#answer-scene').value;
     const acts = combos.actions[s] || [];
@@ -213,6 +244,7 @@ function renderForm(main, draft, cat) {
     $('#answer-action').innerHTML = acts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
     $('#answer-prop').innerHTML = props.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
     $('#answer-prop-label').value = props[0]?.[1] || '';
+    paintCount($('#answer-prop-label'), $('[data-count="answer-prop-label"]'), 12);
   };
   $('#answer-scene').addEventListener('change', syncFacts);
 
@@ -288,7 +320,7 @@ export async function answerMultiView(main, { draftId } = {}) {
   const photoSummaryText = () => {
     const active = photoByBeat.slice(0, beats.length);
     return active.some(Boolean)
-      ? `已保存照片：${active.map((v, i) => (v ? `第 ${i + 1} 幕（${v}）` : null)).filter(Boolean).join('、')}；不重新上传就保留原引用。`
+      ? `已关联照片：${active.map((v, i) => (v ? `第 ${i + 1} 幕` : null)).filter(Boolean).join('、')}（重新选择图片并保存即可替换）。`
       : '还没有照片。';
   };
   const answers = draft.answers || [];
@@ -307,18 +339,18 @@ export async function answerMultiView(main, { draftId } = {}) {
     const propLabel = b.propLabel || propList.find((x) => x[0] === prp)?.[1] || propList[0]?.[1] || '';
     return `<div class="card beat-card" data-beat="${i}" style="margin:16px 0">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;font-size:var(--fs-l)">第 ${i + 1} 幕</h2>${i === 2 ? '<button type="button" class="btn small" id="multi-rm-beat" data-testid="multi-rm-beat">移除第 3 幕</button>' : ''}</div>
-      <div class="field"><label>当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span></label><textarea data-f="quote" maxlength="500">${esc(b.quote || '')}</textarea></div>
+      <div class="field"><label>当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span> <span class="count" data-bcount="quote"></span></label><textarea data-f="quote" maxlength="500" placeholder="比如：那天在校门口，你把刚买的柠檬茶递到我手里。">${esc(b.quote || '')}</textarea></div>
       <div class="grid2">
         <div class="field"><label>地点</label><select data-f="sceneId">${combos.scenes.map(([v, t]) => `<option value="${v}" ${sc === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label>动作</label><select data-f="actionId">${actList.map(([v, t]) => `<option value="${v}" ${act === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label>谁做这个动作</label><select data-f="actorRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${actor === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label>动作交到谁手里</label><select data-f="targetRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${target === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label>道具</label><select data-f="propId">${propList.map(([v, t]) => `<option value="${v}" ${prp === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label>道具在游戏里的名字</label><input type="text" data-f="propLabel" maxlength="12" value="${esc(propLabel)}"></div>
+        <div class="field"><label>道具在游戏里的名字 <span class="count" data-bcount="propLabel"></span></label><input type="text" data-f="propLabel" maxlength="12" value="${esc(propLabel)}"></div>
         <div class="field"><label>原话什么时候出现</label><select data-f="revealAt" data-testid="multi-reveal-${i}">${revealOptions(b.revealAt || 'after_action')}</select></div>
       </div>
       ${b.revealAt === 'on_enter' ? `<div class="notice error" role="alert" data-testid="multi-reveal-legacy-${i}">${REVEAL_LEGACY_NOTICE}</div>` : ''}
-      ${photoByBeat[i] ? `<div data-photo-slot="${i}"><p class="muted" data-testid="multi-photo-keep-${i}">已保存照片：${esc(photoByBeat[i])}（属于第 ${i + 1} 幕）；保存文字时保留，只有重新上传才替换。</p><button type="button" class="btn small" data-testid="multi-photo-remove-${i}" data-photo-remove="${i}">移除这张照片</button></div>` : ''}
+      ${photoByBeat[i] ? `<div data-photo-slot="${i}"><p class="muted" data-testid="multi-photo-keep-${i}">这一幕已放好 1 张回忆照片（不重新上传会继续保留）。</p><button type="button" class="btn small" data-testid="multi-photo-remove-${i}" data-photo-remove="${i}">移除这张照片</button></div>` : ''}
       <label class="check"><input type="checkbox" data-f="approved" ${b.approvedForGift ? 'checked' : ''}> 这一幕真的发生过，我允许把它放进这份礼物</label>
     </div>`;
   };
@@ -326,31 +358,38 @@ export async function answerMultiView(main, { draftId } = {}) {
     <span class="chip">多幕定制</span><h1>把几件小事<em>按顺序放好</em></h1>
     <p class="muted">每幕独立保存当时的原话、动作、方向和道具（支持 2–3 幕；如果只有 1 幕，可点下方「返回单幕」）。可选照片按幕关联，默认挂在最后一幕。</p>
     <div class="card"><h2>两个人</h2><div class="grid2">
-      <div class="field"><label for="multi-sender">你的称呼</label><input id="multi-sender" type="text" maxlength="20" value="${esc(draft.names?.sender || '')}"></div>
-      <div class="field"><label for="multi-recipient">对方的称呼</label><input id="multi-recipient" type="text" maxlength="20" value="${esc(draft.names?.recipient || '')}"></div>
+      <div class="field"><label for="multi-recipient">对方的称呼 <span class="count" data-count="multi-recipient"></span></label><input id="multi-recipient" type="text" maxlength="20" placeholder="比如：小满" value="${esc(draft.names?.recipient || '')}"></div>
+      <div class="field"><label for="multi-sender">你的称呼 <span class="count" data-count="multi-sender"></span></label><input id="multi-sender" type="text" maxlength="20" placeholder="比如：阿禾" value="${esc(draft.names?.sender || '')}"></div>
     </div></div>
-    <div class="card" style="margin:16px 0"><h2>四个偏好</h2><div class="grid2">${QIDS.map((qid) => questionSelect(cat.questionBank, qid, option(qid))).join('')}</div>
+    <div id="multi-beats"></div>
+    <div class="btn-row" id="multi-add-row" style="margin:0 0 16px"><button type="button" class="btn small" id="multi-add-beat" data-testid="multi-add-beat">+ 再加第 3 幕</button><span class="muted">默认 2 幕即可生成；如果还有第 3 件小事，可以再加一幕。</span></div>
+    <div class="card" style="margin:16px 0"><h2>四个偏好</h2>
+      <p class="muted">偏好只改变框架、氛围、候选和结尾，不改上面的私人事实。</p>
+      <div class="grid2">${QIDS.map((qid) => questionSelect(cat.questionBank, qid, option(qid))).join('')}</div>
       <label class="check"><input type="checkbox" id="multi-rain-fallback" ${acceptedRain ? 'checked' : ''}> 如果选中雨天但雨景未就绪，我接受改用默认光照；不要添加雨伞</label>
       ${questionMulti(cat.questionBank, 'Q29', q29Sel, { idPrefix: 'multi-q29', testid: 'multi-q29' })}
       <p class="muted">排除项机器不能自动识别，需要你逐项核对：生成计划后在核对页逐项勾选确认，确认前不能生成或发布。</p>
     </div>
-    <div id="multi-beats"></div>
-    <div class="btn-row" id="multi-add-row" style="margin:0 0 16px"><button type="button" class="btn small" id="multi-add-beat" data-testid="multi-add-beat">+ 再加第 3 幕</button><span class="muted">默认 2 幕即可生成；如果还有第 3 件小事，可以再加一幕。</span></div>
     <div class="card" style="margin:16px 0">
       <h2 style="font-size:var(--fs-l)">回忆照片与结尾落款</h2>
       <div class="field"><label>回忆照片 <span class="hint">可选，JPEG / PNG / WebP，小于 10 MB，默认挂最后一幕</span></label>
         <div class="btn-row" style="margin:6px 0 0;gap:12px"><label class="btn small file-btn">选择图片<input type="file" accept="image/jpeg,image/png,image/webp" id="multi-photo" data-testid="multi-photo"></label><span class="muted" id="multi-photo-name">未选择新图片</span></div>
+        <div id="multi-photo-err" role="alert"></div>
       </div>
       <div class="field"><label for="multi-photo-beat">照片挂到第几幕</label>
         <select id="multi-photo-beat" data-testid="multi-photo-beat"></select>
         <p class="muted" data-testid="multi-photo-summary" id="multi-photo-summary" style="margin-top:6px">${photoSummaryText()}</p>
       </div>
-      <div class="field" style="margin-bottom:0"><label for="multi-closing">落款原话 <span class="hint">可选；留空则使用默认简短寄语</span></label><textarea id="multi-closing" maxlength="500" placeholder="留空也可以：信纸上会放一句温和的默认寄语。" data-testid="multi-closing">${esc(initialClosing)}</textarea></div>
+      <div class="field" style="margin-bottom:0"><label for="multi-closing">落款原话 <span class="hint">可选；留空则使用默认简短寄语</span> <span class="count" data-count="multi-closing"></span></label><textarea id="multi-closing" maxlength="500" placeholder="留空也可以：信纸上会放一句温和的默认寄语。" data-testid="multi-closing">${esc(initialClosing)}</textarea></div>
     </div>
     <div id="multi-err"></div>
     <div class="btn-row"><a class="btn" href="${href('/create/answer-to-game')}" data-link>返回单幕</a><button class="btn primary" type="button" id="multi-submit" data-testid="multi-submit">生成并核对计划</button></div>
     <p class="muted">这一步只生成计划，不制作作品，也不会发布或发送。</p>
   </div>`;
+
+  for (const [id, max] of [['multi-recipient', 20], ['multi-sender', 20], ['multi-closing', 500]]) {
+    bindCount($(`#${id}`), $(`[data-count="${id}"]`), max);
+  }
 
   const snapshotBeatsFromDom = () => {
     const cards = $$('#multi-beats [data-beat]');
@@ -385,7 +424,12 @@ export async function answerMultiView(main, { draftId } = {}) {
   $('#multi-photo')?.addEventListener('change', (e) => {
     const f = e.target.files?.[0];
     const lbl = $('#multi-photo-name');
+    const photoErrEl = $('#multi-photo-err');
+    const errEl = $('#multi-err');
     if (lbl) lbl.textContent = f ? `已选择：${f.name}` : '未选择新图片';
+    const fileErr = validateMultiPhotoFile(f);
+    if (photoErrEl) photoErrEl.innerHTML = fileErr ? `<div class="notice error" style="margin-top:10px">${esc(fileErr)}</div>` : '';
+    if (!fileErr && errEl) errEl.innerHTML = '';
   });
 
   const renderBeats = () => {
@@ -393,6 +437,12 @@ export async function answerMultiView(main, { draftId } = {}) {
     $('#multi-add-row').hidden = beats.length >= 3;
     syncPhotoBeatSelect();
     $$('#multi-beats [data-beat]').forEach((card) => {
+      const qEl = card.querySelector('[data-f=quote]');
+      const qCnt = card.querySelector('[data-bcount=quote]');
+      const pEl = card.querySelector('[data-f=propLabel]');
+      const pCnt = card.querySelector('[data-bcount=propLabel]');
+      bindCount(qEl, qCnt, 500);
+      bindCount(pEl, pCnt, 12);
       const scene = card.querySelector('[data-f=sceneId]');
       scene.addEventListener('change', () => {
         const s = scene.value;
@@ -400,7 +450,8 @@ export async function answerMultiView(main, { draftId } = {}) {
         const props = combos.props[s] || [];
         card.querySelector('[data-f=actionId]').innerHTML = acts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
         card.querySelector('[data-f=propId]').innerHTML = props.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-        card.querySelector('[data-f=propLabel]').value = props[0]?.[1] || '';
+        pEl.value = props[0]?.[1] || '';
+        paintCount(pEl, pCnt, 12);
       });
     });
     $$('#multi-beats [data-photo-remove]').forEach((btn) => btn.addEventListener('click', () => {
@@ -433,34 +484,78 @@ export async function answerMultiView(main, { draftId } = {}) {
   $('#multi-submit').addEventListener('click', async (e) => {
     const b = e.currentTarget; b.disabled = true; b.textContent = '正在核对…';
     const err = $('#multi-err'); err.innerHTML = '';
+    const photoErrEl = $('#multi-photo-err'); if (photoErrEl) photoErrEl.innerHTML = '';
     const cards = $$('#multi-beats [data-beat]');
     try {
-      const selected = {}; for (const qid of QIDS) selected[qid] = $(`#answer-${qid}`).value;
       const file = $('#multi-photo')?.files?.[0];
-      if (file) {
-        const start = await api('POST', '/assets/uploads', { draftId: draft.id, purpose: 'memory_photo', mime: file.type, bytes: file.size });
-        const buf = await file.arrayBuffer();
-        const put = await fetch(start.uploadTarget.url, { method: 'PUT', body: buf, headers: { ...start.uploadTarget.headers, 'x-csrf-token': csrfToken() }, credentials: 'same-origin' });
-        if (!put.ok) throw new ApiFail(put.status, { message: '照片上传失败' });
-        const done = await api('POST', `/assets/${start.assetId}/complete`, {});
-        // 主动替换只更新选中幕；其余幕保留已保存的照片引用
-        const idx = Math.min(Math.max(Number($('#multi-photo-beat')?.value ?? cards.length - 1), 0), cards.length - 1);
-        photoByBeat[idx] = done.id;
-        removePhotoSet.delete(idx); // 期间换了新照片 → 只发新 id，不再发 removePhoto
-        const sum = $('#multi-photo-summary'); if (sum) sum.textContent = photoSummaryText();
+      const fileErr = validateMultiPhotoFile(file);
+      if (fileErr) {
+        if (photoErrEl) photoErrEl.innerHTML = `<div class="notice error" style="margin-top:10px">${esc(fileErr)}</div>`;
+        err.innerHTML = `<div class="notice error" role="alert">${esc(fileErr)}</div>`;
+        b.disabled = false; b.textContent = '生成并核对计划';
+        return;
       }
+      const selected = {}; for (const qid of QIDS) selected[qid] = $(`#answer-${qid}`).value;
       const rainFallback = selected.Q10 === 'q10.rainy' && $('#multi-rain-fallback').checked;
       // 落款原话是作者自己的话：填了就放进最后一幕的 closingText，没填就留空字符串（默认简短寄语由服务端处理）
       const closingVal = $('#multi-closing').value;
-      const facts = cards.map((card, i) => {
-        const get = (k) => card.querySelector(`[data-f=${k}]`).value;
-        return { memoryId: `m0${i + 1}`, quote: get('quote'), sceneId: get('sceneId'), actionId: get('actionId'), actorRole: get('actorRole'), targetRole: get('targetRole'), propId: get('propId'), propLabel: get('propLabel'), approvedForGift: card.querySelector('[data-f=approved]').checked, revealAt: get('revealAt'), closingText: i === cards.length - 1 ? closingVal : '', photoAssetId: photoByBeat[i] || null, ...(photoByBeat[i] ? {} : removePhotoSet.has(i) ? { removePhoto: true } : {}), acceptedFallbacks: rainFallback ? [{ memoryId: `m0${i + 1}`, code: 'ATMOSPHERE_UNSUPPORTED', choice: 'default_lighting' }] : [] };
-      });
       // 四个偏好题全部可跳过（下拉选「跳过」即可）：只把真正选了的题放进 answers；跳过的题不放
       const answers = QIDS.filter((qid) => selected[qid]).map((qid) => ({ questionId: qid, value: selected[qid], state: 'answered', memoryId: 'm01' }));
       const q29 = $$('#main [data-q29]').filter((el) => el.checked).map((el) => el.dataset.q29);
       if (q29.length) answers.push({ questionId: 'Q29', value: q29, state: 'answered', memoryId: 'm01' });
-      const d = await api('PATCH', `/drafts/${draft.id}`, { names: { sender: $('#multi-sender').value, recipient: $('#multi-recipient').value }, answers, facts }, { headers: { 'if-match': String(draft.revision) } });
+      const namesPayload = { sender: $('#multi-sender').value, recipient: $('#multi-recipient').value };
+      const buildFacts = ({ unbindAllPhotos = false } = {}) => cards.map((card, i) => {
+        const get = (k) => card.querySelector(`[data-f=${k}]`).value;
+        const pid = unbindAllPhotos ? null : (photoByBeat[i] || null);
+        const rm = unbindAllPhotos ? true : (!pid && removePhotoSet.has(i));
+        return {
+          memoryId: `m0${i + 1}`, quote: get('quote'), sceneId: get('sceneId'), actionId: get('actionId'),
+          actorRole: get('actorRole'), targetRole: get('targetRole'), propId: get('propId'), propLabel: get('propLabel'),
+          approvedForGift: card.querySelector('[data-f=approved]').checked, revealAt: get('revealAt'),
+          closingText: i === cards.length - 1 ? closingVal : '',
+          photoAssetId: pid,
+          ...(rm ? { removePhoto: true } : {}),
+          acceptedFallbacks: rainFallback ? [{ memoryId: `m0${i + 1}`, code: 'ATMOSPHERE_UNSUPPORTED', choice: 'default_lighting' }] : [],
+        };
+      });
+      const serverBoundIds = (draft.facts || []).map((x) => x?.photoAssetId).filter(Boolean);
+      const liveMemAssetIds = (draft.assets || []).filter((a) => a.purpose === 'memory_photo' && a.state !== 'rejected').map((a) => a.id);
+      const oldPhotoIds = [...new Set([...serverBoundIds, ...liveMemAssetIds])];
+
+      if (file) {
+        // 免费短篇同时只能有 1 张回忆照片：上传新图前先解绑草稿已关联的旧照片，再释放未冻结进快照的旧资产额度
+        if (serverBoundIds.length > 0 || removePhotoSet.size > 0) {
+          draft = await api('PATCH', `/drafts/${draft.id}`, {
+            names: namesPayload, answers, facts: buildFacts({ unbindAllPhotos: true }),
+          }, { headers: { 'if-match': String(draft.revision) } });
+          for (let k = 0; k < photoByBeat.length; k++) photoByBeat[k] = null;
+          removePhotoSet.clear();
+        }
+        for (const oldId of oldPhotoIds) {
+          try { await api('DELETE', `/assets/${oldId}`); } catch { /* 已被历史快照冻结时返回 422，解绑后已不占当前额度 */ }
+        }
+        const start = await api('POST', '/assets/uploads', { draftId: draft.id, purpose: 'memory_photo', mime: file.type, bytes: file.size });
+        const buf = await file.arrayBuffer();
+        const put = await fetch(start.uploadTarget.url, { method: 'PUT', body: buf, headers: { ...start.uploadTarget.headers, 'x-csrf-token': csrfToken() }, credentials: 'same-origin' });
+        if (!put.ok) throw new ApiFail(put.status, { message: '照片上传失败' });
+        const sumHex = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map((x) => x.toString(16).padStart(2, '0')).join('');
+        const done = await api('POST', `/assets/${start.assetId}/complete`, { checksum: sumHex });
+        const idx = Math.min(Math.max(Number($('#multi-photo-beat')?.value ?? cards.length - 1), 0), cards.length - 1);
+        for (let k = 0; k < photoByBeat.length; k++) photoByBeat[k] = k === idx ? done.id : null;
+        removePhotoSet.delete(idx);
+        const sum = $('#multi-photo-summary'); if (sum) sum.textContent = photoSummaryText();
+      }
+
+      const d = await api('PATCH', `/drafts/${draft.id}`, { names: namesPayload, answers, facts: buildFacts() }, { headers: { 'if-match': String(draft.revision) } });
+      draft = d;
+      if (!file && oldPhotoIds.length > 0) {
+        const stillBound = new Set((d.facts || []).map((x) => x?.photoAssetId).filter(Boolean));
+        for (const oldId of oldPhotoIds) {
+          if (!stillBound.has(oldId)) {
+            try { await api('DELETE', `/assets/${oldId}`); } catch { /* 已被快照引用时忽略 */ }
+          }
+        }
+      }
       toast('草稿已保存，正在打开礼物核对页');
       go(`/create/answer-to-game/${d.id}/plan`);
     } catch (ex) {
@@ -542,7 +637,7 @@ export async function answerPlanView(main, { draftId }) {
 
     <div id="answer-confirm-err"></div>
     <div class="card" style="margin:20px 0"><label class="check" style="min-height:44px"><input type="checkbox" id="answer-ack" data-testid="answer-ack" ${result.confirmed ? 'checked' : ''}> 我已逐项核对：原话、方向、地点、动作、道具、结尾和替代项</label>
-      <div class="btn-row"><a class="btn" href="${editHref}" data-link data-testid="answer-edit">返回修改</a><button class="btn primary" type="button" id="answer-confirm" data-testid="answer-confirm" disabled>${result.needsReconfirm ? '重新核对并确认' : '确认这份计划'}</button><button class="btn" type="button" id="answer-generate" data-testid="answer-generate" disabled>${reviseMode ? '生成新版本候选' : pendingFirst ? '回到作品页发布候选' : '生成候选作品'}</button></div>
+      <div class="btn-row"><a class="btn" href="${editHref}" data-link data-testid="answer-edit">返回修改</a><button class="btn${result.confirmed || pendingFirst ? '' : ' primary'}" type="button" id="answer-confirm" data-testid="answer-confirm" disabled>${result.confirmed ? '已确认' : result.needsReconfirm ? '重新核对并确认' : '确认这份计划'}</button><button class="btn${result.confirmed || pendingFirst ? ' primary' : ''}" type="button" id="answer-generate" data-testid="answer-generate" disabled>${reviseMode ? '生成新版本候选' : pendingFirst ? '回到作品页发布候选' : '生成候选作品'}</button></div>
       <div id="answer-generate-err"></div>
       ${otherBlockers.length ? `<div class="notice error" role="alert" data-testid="answer-generate-blocked">计划里还有 ${otherBlockers.length} 项要处理，处理并重新确认后才能生成。</div>`
         : checks.length && !checksInitiallyDone && !result.confirmed ? '<p class="muted" id="answer-checks-pending" style="margin-top:8px">请先在上方「排除项逐项核对」中勾选确认每一项。</p>' : ''}
@@ -564,6 +659,9 @@ export async function answerPlanView(main, { draftId }) {
     const ready = isPlanReady();
     btn.disabled = !ack.checked || result.confirmed || !ready;
     gen.disabled = pendingFirst ? false : (!ready || !result.confirmed || !ack.checked);
+    const genPrimary = !!result.confirmed || pendingFirst;
+    btn.classList.toggle('primary', !genPrimary);
+    gen.classList.toggle('primary', genPrimary);
     const pendingEl = $('#answer-checks-pending');
     if (pendingEl) pendingEl.hidden = allChecked() || result.confirmed;
     if (!result.confirmed) {
@@ -576,6 +674,7 @@ export async function answerPlanView(main, { draftId }) {
   syncBtn();
   btn.addEventListener('click', async () => {
     btn.disabled = true; btn.textContent = '正在确认…';
+    $('#answer-confirm-err').innerHTML = '';
     try {
       const r = await api('POST', `/drafts/${draft.id}/confirm`, { revision: draft.revision, planHash: result.planHash, confirmedCheckIds: checkedIds(), exclusionAcknowledged: true, acknowledged: true });
       result.confirmed = true; result.needsReconfirm = false; result.snapshotId = r.snapshotId;
@@ -595,6 +694,7 @@ export async function answerPlanView(main, { draftId }) {
   gen.addEventListener('click', async () => {
     if (pendingFirst) { go(`/works/${mine.id}`); return; }
     gen.disabled = true; gen.textContent = '正在排队…';
+    $('#answer-generate-err').innerHTML = '';
     try {
       let snapshotId = result.snapshotId;
       if (!snapshotId) snapshotId = (await api('POST', `/drafts/${draft.id}/confirm`, { revision: draft.revision, planHash: result.planHash, confirmedCheckIds: checkedIds(), exclusionAcknowledged: true, acknowledged: true })).snapshotId;
@@ -603,12 +703,23 @@ export async function answerPlanView(main, { draftId }) {
         r = await api('POST', `/gifts/${mine.id}/revisions`, { draftSnapshotId: snapshotId, kind: 'text' }, { headers: { 'idempotency-key': `rev-${snapshotId}` } });
         toast('新版本候选已排队');
       } else {
-        r = await api('POST', '/trials', { snapshotId }, { headers: { 'idempotency-key': `gen-${draft.id}-${draft.revision}` } });
+        try {
+          r = await api('POST', '/trials', { snapshotId }, { headers: { 'idempotency-key': `gen-${draft.id}-${draft.revision}` } });
+        } catch (e) {
+          if (e.code === 'CONFIRMATION_REQUIRED' && e.details?.needsReplaceConfirmation) {
+            const ok = await confirmDialog('替换现在的免费作品？', '每位用户同时保留一份免费作品。新作品确认发布后，旧作品会停用，已经分享出去的链接也会打不开。生成失败的话旧作品不受影响。', '继续生成候选作品', '先不了');
+            if (!ok) { gen.disabled = false; gen.textContent = '生成候选作品'; return; }
+            r = await api('POST', '/trials', { snapshotId, confirmReplace: true }, { headers: { 'idempotency-key': uuid() } });
+          } else throw e;
+        }
         toast('候选作品已排队');
       }
       go(`/jobs/${r.jobId}`);
     } catch (ex) {
-      $('#answer-generate-err').innerHTML = `<div class="notice error" role="alert">${esc(ex.message)}</div>`;
+      const extra = ex.code === 'CONFIRMATION_REQUIRED' && ex.details?.activeJobId
+        ? ` <a href="${href(`/jobs/${ex.details.activeJobId}`)}" data-link>查看正在制作的作品 →</a>`
+        : '';
+      $('#answer-generate-err').innerHTML = `<div class="notice error" role="alert">${esc(ex.message)}${extra}</div>`;
       gen.disabled = false; gen.textContent = reviseMode ? '生成新版本候选' : pendingFirst ? '回到作品页发布候选' : '生成候选作品';
     }
   });

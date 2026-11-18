@@ -1,5 +1,5 @@
 // Shared client core: base path, API client (CSRF + error mapping), router, safe HTML, toasts, dialogs, events.
-import { detectLocale, applyLocale, stripLocale, localePath, applyShell } from './i18n.js';
+import { detectLocale, applyLocale, stripLocale, localePath, applyShell, isBilingualPath, t } from './i18n.js';
 
 export const BASE = (document.querySelector('meta[name=gift-base]')?.content ?? '').replace(/\/$/, '');
 export const API = `${BASE}/api/v1`;
@@ -58,9 +58,14 @@ let cleanup = [];
 export function onLeave(fn) { cleanup.push(fn); }
 export async function render() {
   for (const fn of cleanup.splice(0)) { try { await fn(); } catch { /* ignore */ } }
-  applyLocale(detectLocale());
-  let p = stripLocale(location.pathname.slice(BASE.length) || '/');
+  const rawSub = location.pathname.slice(BASE.length) || '/';
+  let p = stripLocale(rawSub);
   if (!p.startsWith('/')) p = '/' + p;
+  if (/^\/en(\/|$)/.test(rawSub) && !isBilingualPath() && routes.some((r) => r.re.test(p))) {
+    history.replaceState({}, '', `${BASE}${p}${location.search}${location.hash}`);
+  }
+  applyLocale(detectLocale());
+  document.title = t('brand');
   const main = $('#main');
   try { applyShell(); } catch { /* ignore */ }
   for (const r of routes) {
@@ -94,9 +99,15 @@ window.addEventListener('popstate', () => render());
 
 // ------------------------------------------------------------ toasts & dialogs (toast never the only feedback for saves)
 export function toast(msg, { action, onAction, ms = 4200 } = {}) {
+  const area = $('#toast');
+  if (!area) return;
+  if (!action) {
+    area.querySelectorAll('.toast:not([data-has-action])').forEach((x) => x.remove());
+  }
   const el = document.createElement('div'); el.className = 'toast';
+  if (action) el.dataset.hasAction = '1';
   el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
-  $('#toast').append(el);
+  area.append(el);
   const kill = () => el.remove();
   if (action) el.querySelector('button').addEventListener('click', () => { kill(); onAction?.(); });
   setTimeout(kill, ms);

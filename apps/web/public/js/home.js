@@ -122,9 +122,13 @@ export async function homeView(main) {
     </div>
     <div>
       <div class="px-head px-head-sub"><p class="px-chip">${esc(t('cmp.name'))}</p><h3>${esc(t('cmp.title'))}</h3></div>
-      <div class="px-panel px-note">
+      <div class="px-panel px-note px-cmp-card">
+        <p class="px-name px-cmp-head">${esc(t('cmp.themTitle'))}</p>
         <ul class="px-log px-cmp">
           ${t('cmp.them').map((x) => `<li class="them">${esc(x)}</li>`).join('')}
+        </ul>
+        <p class="px-name px-cmp-head px-cmp-head-ours">${esc(t('cmp.oursTitle'))}</p>
+        <ul class="px-log px-cmp">
           ${t('cmp.ours').map((x) => `<li class="ours">${esc(x)}</li>`).join('')}
         </ul>
       </div>
@@ -284,12 +288,13 @@ export async function homeView(main) {
 }
 export async function sampleView(main) {
   const items = t('sample.items');
+  document.title = `${t('sample.chip')} · ${t('brand')}`;
   main.innerHTML = `<section class="px-sec px-sample px-w">
     <p class="px-chip">${t('sample.chip')}</p>
     <h1>${t('sample.title')}</h1>
     <p class="px-panel px-note">${esc(t('sample.intro'))}</p>
     <ul class="px-heroes">
-      ${items.map((it, i) => `<li class="px-panel"><span class="px-wscene"><img src="${SAMPLES[i].src}" alt="${esc(it.h)}" width="640" height="480"></span><h3>${esc(it.h)}</h3><p>${esc(it.p)}</p><button class="px-btn px-btn-2" data-start="${SAMPLES[i].id}" data-testid="sample-start-${SAMPLES[i].id}">${esc(it.cta)}</button></li>`).join('')}
+      ${items.map((it, i) => `<li class="px-panel"><span class="px-wscene"><img src="${SAMPLES[i].src}" alt="${esc(it.h)}" width="640" height="480"></span><h3>${esc(it.h)}</h3><p>${esc(it.p)}</p><button class="px-btn${i === 0 ? '' : ' px-btn-2'}" data-start="${SAMPLES[i].id}" data-testid="sample-start-${SAMPLES[i].id}">${esc(it.cta)}</button></li>`).join('')}
     </ul>
     <div id="sample-stage"></div>
     <p class="px-acts"><a class="px-btn px-btn-2" href="${href('/')}" data-link>${esc(t('sample.back'))}</a></p>
@@ -309,13 +314,15 @@ const SAMPLE_TITLES_FALLBACK = 'sample';
 export function openSample(id) {
   track('play_started', { contentKind: 'public_sample' });
   openPlayer(href(`/sample/${id}/`), { title: sampleTitle(id), contentKind: 'public_sample', onFail: () => {
-    $('#sample-stage').innerHTML = `<div class="notice error" role="alert">样例没有加载出来。</div><div class="px-acts"><button class="px-btn px-btn-2" id="sample-retry">重试</button><a class="px-btn" href="${href('/create')}" data-link>开始制作</a></div>`;
+    $('#sample-stage').innerHTML = isEn()
+      ? `<div class="notice error" role="alert">Could not load the sample.</div><div class="px-acts"><button class="px-btn px-btn-2" id="sample-retry">Retry</button><a class="px-btn" href="${href('/create')}" data-link>Make one</a></div>`
+      : `<div class="notice error" role="alert">样例没有加载出来。</div><div class="px-acts"><button class="px-btn px-btn-2" id="sample-retry">重试</button><a class="px-btn" href="${href('/create')}" data-link>开始制作</a></div>`;
     $('#sample-retry').addEventListener('click', () => openSample(id));
   } });
 }
 
 /** full-screen player overlay (same-origin iframe). Reads the engine's read-only probe for play events. */
-export function openPlayer(url, { title, backLabel = '关闭', onClose, onFail, giftId = null, versionId = null, contentKind = 'custom_free' } = {}) {
+export function openPlayer(url, { title, backLabel = isEn() ? 'Close' : '关闭', onClose, onFail, giftId = null, versionId = null, contentKind = 'custom_free' } = {}) {
   const wrap = document.createElement('div'); wrap.className = 'player'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', title);
   wrap.innerHTML = `<div class="player-bar"><button class="btn small" data-close>← ${esc(backLabel)}</button><span class="muted" style="color:#f2f2f2">${esc(title)}</span><span style="width:64px"></span></div><iframe title="${esc(title)}" src="${esc(url)}" allow="autoplay; fullscreen"></iframe>`;
   document.body.append(wrap); document.body.style.overflow = 'hidden';

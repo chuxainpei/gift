@@ -114,14 +114,22 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const fromRecipient = beat.actorRole === 'recipient';
   const chapterGoal = sys('chapters[c1].goal', beat.actionId === 'walk_together' ? '走到终点，和{sender}并肩走完这一小段。' : beat.actionId === 'keepsake' ? '打开信封，读一读那件只有你们记得的事。' : fromRecipient ? '把那件东西递给{sender}，重温那天的小事。' : '接过那件东西，听{sender}把那句话说完。');
   chapterOne.goal = chapterGoal;
-  const timeLine = beat.placeLabel?.trim()
-    ? [{ speaker: 'recipient', text: `${sys('steps[s01].lines.placePrefix', '便条角落记着那天的地点：')}${user('steps[s01].lines.place', 'beats[0].placeLabel', beat.placeLabel.trim())}` }]
+  const rawPlace = beat.placeLabel?.trim() || '';
+  const timeLine = rawPlace
+    ? [{ speaker: 'recipient', text: `${sys('steps[s01].lines.placePrefix', '便条角落记着那天的地点：')}${user('steps[s01].lines.place', 'beats[0].placeLabel', rawPlace)}${/[。！？!?…~～.]$/.test(rawPlace) ? '' : sys('steps[s01].lines.placeSuffix', '。')}` }]
     : [];
+  const GENERIC_PROP = { 终点线: '并肩走过的那一小段', 饮料杯: '递到手里的一杯', 信封: '留给你的纪念卡' };
   const albumImages = plan.beats.map((b, i) => {
     const photo = albumPhotos[b.memoryId] ?? (plan.beats.length === 1 ? albumPhoto : null);
+    const rawProp = b.propLabel?.trim() || '';
+    const titleText = GENERIC_PROP[rawProp]
+      ? sys(`album.images[${i}].title`, GENERIC_PROP[rawProp])
+      : rawProp
+        ? user(`album.images[${i}].title`, `beats[${i}].title`, rawProp)
+        : sys(`album.images[${i}].title`, `第 ${i + 1} 幕回忆`);
     return photo
-      ? { id: `memory_0${i + 1}`, theme: 'photo', title: user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`), caption: user(`album.images[${i}].caption`, `beats[${i}].photoCaption`, photo.caption || b.quote), src: photo.src }
-      : { id: `memory_0${i + 1}`, theme: b.actionId === 'walk_together' ? 'track' : 'bench', title: `${user(`album.images[${i}].title`, `beats[${i}].title`, b.propLabel || `第 ${i + 1} 幕回忆`)}（像素插画）`, caption: user(`album.images[${i}].caption`, `beats[${i}].quote`, b.quote) };
+      ? { id: `memory_0${i + 1}`, theme: 'photo', title: titleText, caption: user(`album.images[${i}].caption`, `beats[${i}].photoCaption`, photo.caption || b.quote), src: photo.src }
+      : { id: `memory_0${i + 1}`, theme: b.actionId === 'walk_together' ? 'track' : 'bench', title: `${titleText}（像素插画）`, caption: user(`album.images[${i}].caption`, `beats[${i}].quote`, b.quote) };
   });
   if (albumPhoto || Object.keys(albumPhotos).length) diagnostics.album = { kind: 'user-photo', count: albumImages.filter((x) => x.theme === 'photo').length };
 
@@ -140,11 +148,12 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     const hasKeepsake = plan.beats.some((b) => b.actionId === 'keepsake');
     const multiFromRecipient = hasHandoff && handoffBeats.at(-1)?.actorRole === 'recipient';
     const firstHandoffFromRecipient = handoffBeats[0]?.actorRole === 'recipient';
+    const senderInitAnchor = hasHandoff && plan.beats[0]?.actionId !== 'walk_together' ? 'beat_receiver' : 'walk_companion';
     chapterOneTitle = `记忆路上的${cnCount}件事`;
     scene = {
       id: 'memory_path', name: chapterOneTitle, layout: 'memory_path', music: 'theme', exits: [],
       interactables: [
-        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'walk_companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '我们一件一件把它们走回来。') }] },
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: senderInitAnchor, label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '我们一件一件把它们走回来。') }] },
         ...(hasHandoff ? [{ id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: firstHandoffFromRecipient ? '递给' : '接过', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', multiFromRecipient ? '已经递到{sender}手里了。' : '已经好好接过来了。') }] }] : []),
         ...(hasWalk ? [{ id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] }] : []),
         ...(hasKeepsake ? [{ id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] }] : []),
@@ -160,6 +169,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     multiSteps = plan.beats.map((b, i) => {
       const stepId = `s${i + 1}`;
       const bFromRecipient = b.actorRole === 'recipient';
+      const bWarm = /[热暖温烫]/.test(`${b.propLabel || ''} ${b.quote || ''}`);
       const bReveal = REVEAL_MODES.includes(b.revealAt) ? b.revealAt : 'after_action';
       const landing = bReveal === 'on_read' ? 's_final' : stepId;
       const qLines = paginate(b.quote).map((p, j) => ({ speaker: ROLE_SPEAKER.sender, text: user(`steps[${landing}].lines.quote[${j}]`, `beats[${i}].quote`, p) }));
@@ -173,7 +183,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
           ? '并肩走完这一小段'
           : '打开长椅旁的信封';
       const openLine = b.actionId === 'handoff'
-        ? (bFromRecipient ? '我像那天一样把它递过去，{sender}稳稳接住了。' : '手心接过来的时候，还是暖的。')
+        ? (bFromRecipient ? '我像那天一样把它递过去，{sender}稳稳接住了。' : (bWarm ? '我像那天一样从{sender}手里接过来，掌心还是暖的。' : '我像那天一样从{sender}手里稳稳接了过来。'))
         : b.actionId === 'walk_together'
           ? '我们像那天一样，不紧不慢地并肩走了一小段。'
           : '信封折得很整齐，里面留着那天的字迹。';
@@ -186,7 +196,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
         ? '顺着小路往前走，就在前方的长椅旁。'
         : b.actionId === 'walk_together'
           ? '顺着小路往东走，终点线就在前面。'
-          : '顺着小路往东走，信封放在前方的桌上。';
+          : '顺着小路往东走，信封就在前方的长椅旁。';
       return {
         id: stepId, chapter: 'c1', scene: 'memory_path', title, hint,
         trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
@@ -199,12 +209,13 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       ...(letterDone ? { done: letterDone } : {}) });
     stepOne = multiSteps[0];
   } else if (beat.actionId === 'handoff') {
-    chapterOneTitle = '校园入口 · 宿舍门口';
+    chapterOneTitle = '校园入口 · 校门口';
     const propName = beat.propLabel ? escUser(beat.propLabel) : '这份心意';
+    const isWarmProp = /[热暖温烫]/.test(`${beat.propLabel || ''} ${beat.quote || ''}`);
     scene = {
-      id: 'campus_entry', name: '校园入口 · 宿舍门口', layout: 'campus', music: 'theme', exits: [],
+      id: 'campus_entry', name: '校园入口 · 校门口', layout: 'campus', music: 'theme', exits: [],
       interactables: [
-        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'entry_giver', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', fromRecipient ? '那天你递给我的时候，我心里暖了很久。' : '趁还暖着，接过去吧。') }] },
+        { id: 'sender', kind: 'npc', character: 'sender', anchor: 'entry_giver', label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', fromRecipient ? '那天你递给我的时候，我记了很久。' : (isWarmProp ? '趁还暖着，快接过去吧。' : '特意带给你的，快接过去吧。')) }] },
         { id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: fromRecipient ? '递给' : '接过', idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', fromRecipient ? '已经递到{sender}手里了。' : '已经好好接在手里了。') }] },
         { id: 'final_letter', kind: 'object', anchor: 'entry_walk_end', sprite: 'letter_table', label: '读信', before: [{ speaker: 'recipient', text: fromRecipient ? `先把${propName}递给{sender}吧。` : `先把${propName}接过来吧。` }], idle: [{ speaker: 'recipient', text: '信纸压在桌角，折得很整齐。' }], action: 'ending' },
       ],
@@ -212,10 +223,10 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     stepOne = {
       id: 's01', chapter: 'c1', scene: 'campus_entry',
       title: fromRecipient ? (beat.propLabel ? `把${escUser(beat.propLabel)}递给{sender}` : '把那份心意递给{sender}') : (beat.propLabel ? `接过${escUser(beat.propLabel)}` : '接过那份心意'),
-      hint: '就在{sender}手边的小桌上，走过去看看。',
+      hint: '就在{sender}身旁，走过去看看。',
       trigger: { type: 'interact', target: 'drink_cup' },
       visualAction: { type: 'handoff', actor: beat.actorRole, target: beat.targetRole, prop: 'drink_cup', durationMs: 1500 },
-      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', fromRecipient ? '我像那天一样把它递过去，{sender}接住的时候笑了笑。' : '宿舍门口的风有点凉，手心接过来的时候却很暖。') }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
+      lines: [...preQuotes, { speaker: 'recipient', text: sys('steps[s01].lines.open', fromRecipient ? '我像那天一样把它递过去，{sender}接住的时候笑了笑。' : (isWarmProp ? '我像那天一样从{sender}手里接过来，掌心还是暖的。' : '我像那天一样从{sender}手里接过来，这件小事我一直记得。')) }, ...postQuotes, ...timeLine], reward: ['note', 'memory_01'],
     };
   } else if (beat.actionId === 'walk_together') {
     chapterOneTitle = '操场 · 最后一小段';

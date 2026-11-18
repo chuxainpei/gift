@@ -30,7 +30,10 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   const toPat = to ? escRe(to) : '(?!x)x';
   const salPrefixRe = new RegExp(`^((?:亲爱的|致|给|Dear|To)\\s*[^：:,，\\n]{0,20}|${toPat})[：:,，]`, 'i');
   const salLineRe = new RegExp(`^((?:亲爱的|致|给|Dear|To)\\s*[^：:,，\\n]{0,20}|${toPat})[：:,，]$`, 'i');
-  const signRe = from ? new RegExp(`^(?:[—\\-─]{1,2}\\s*)?(?:(?:爱你的|你的)\\s*)?${escRe(from)}(?:\\s*(?:留|上|敬上|笔))?$`) : null;
+  const signRe = from ? new RegExp(`^(?:[—\\-─]{1,2}\\s*)?(?:(?:爱你的|你的|永远爱你的)\\s*)?${escRe(from)}(?:\\s*(?:留|上|敬上|笔|手书))?[。.]?$`) : null;
+  const dateRe = /^(?:[—\-─]{1,2}\s*)?(?:于\s*)?(?:(?:19|20)\d{2}\s*(?:[年.\-/]\s*\d{1,2}(?:\s*[月.\-/]\s*\d{1,2}\s*[日号]?)?(?:\s*月)?|年\s*[春夏秋冬]|[年.\-/]?\s*(?:初[春夏秋冬]|仲[春夏秋冬]|深[秋冬]|盛夏))|\d{1,2}\s*月\s*\d{1,2}\s*[日号]|(?:一九|二[〇零])[〇零一二三四五六七八九十]{2}\s*年[^\n，。！？,.!?]{0,12})$/;
+  const isSign = (l: string) => Boolean(signRe && signRe.test(l.trim()));
+  const isDate = (l: string) => dateRe.test(l.trim());
   const rawBlocks = fmt(s, s.ending.letter).trim().split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   const midText = rawBlocks.length >= 3 ? rawBlocks.slice(1, -1).join('\n').trim() : '';
   const isSystemFrame = SYSTEM_ENDING_FRAMES.has(midText);
@@ -41,9 +44,10 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
     if (salPrefixRe.test(secFirst)) blocks.shift();
   }
   if (hadWrapper && blocks.length >= 2 && signRe && blocks[blocks.length - 1] === from) {
-    const prevLines = blocks[blocks.length - 2].split('\n').map((l) => l.trim()).filter(Boolean);
-    const prevLast = prevLines[prevLines.length - 1] ?? '';
-    if (signRe.test(prevLast)) blocks.pop();
+    const bodyLines = blocks.slice(0, -1).flatMap((b) => b.split('\n').map((l) => l.trim()).filter(Boolean));
+    const last1 = bodyLines[bodyLines.length - 1] ?? '';
+    const last2 = bodyLines[bodyLines.length - 2] ?? '';
+    if (isSign(last1) || (isDate(last1) && isSign(last2))) blocks.pop();
   }
   if (blocks.length > 0 && blocks[0].includes('\n')) {
     const lines0 = blocks[0].split('\n');
@@ -52,21 +56,54 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
       if (rest0) blocks.splice(0, 1, lines0[0].trim(), rest0);
     }
   }
-  if (blocks.length > 0 && signRe && blocks[blocks.length - 1].includes('\n')) {
-    const lastIdx = blocks.length - 1;
-    const linesN = blocks[lastIdx].split('\n');
-    let k = linesN.length - 1;
-    while (k >= 0 && !linesN[k].trim()) k--;
-    if (k > 0 && signRe.test(linesN[k].trim())) {
-      const restN = linesN.slice(0, k).join('\n').trim();
-      if (restN) blocks.splice(lastIdx, 1, restN, linesN[k].trim());
+  if (blocks.length > 0 && signRe) {
+    const nonEmptyLines = (s0: string) => s0.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (blocks.length >= 2) {
+      const tailLines = nonEmptyLines(blocks[blocks.length - 1]);
+      const prevRaw = blocks[blocks.length - 2].split('\n');
+      let pk = prevRaw.length - 1;
+      while (pk >= 0 && !prevRaw[pk].trim()) pk--;
+      if (tailLines.length === 1 && isSign(tailLines[0]) && pk >= 0 && isDate(prevRaw[pk])) {
+        const restPrev = prevRaw.slice(0, pk).join('\n').trim();
+        if (restPrev) {
+          blocks.splice(blocks.length - 2, 2, restPrev, `${prevRaw[pk].trim()}\n${tailLines[0]}`);
+        } else if (blocks.length >= 3) {
+          blocks.splice(blocks.length - 2, 2, `${prevRaw[pk].trim()}\n${tailLines[0]}`);
+        }
+      } else if (tailLines.length === 1 && isDate(tailLines[0]) && pk >= 0 && isSign(prevRaw[pk])) {
+        const restPrev = prevRaw.slice(0, pk).join('\n').trim();
+        if (restPrev) {
+          blocks.splice(blocks.length - 2, 2, restPrev, `${prevRaw[pk].trim()}\n${tailLines[0]}`);
+        } else if (blocks.length >= 3) {
+          blocks.splice(blocks.length - 2, 2, `${prevRaw[pk].trim()}\n${tailLines[0]}`);
+        }
+      }
+    }
+    if (blocks[blocks.length - 1].includes('\n')) {
+      const lastIdx = blocks.length - 1;
+      const linesN = blocks[lastIdx].split('\n');
+      let k = linesN.length - 1;
+      while (k >= 0 && !linesN[k].trim()) k--;
+      if (k >= 1 && ((isSign(linesN[k - 1]) && isDate(linesN[k])) || (isDate(linesN[k - 1]) && isSign(linesN[k])))) {
+        const restN = linesN.slice(0, k - 1).join('\n').trim();
+        if (restN) blocks.splice(lastIdx, 1, restN, `${linesN[k - 1].trim()}\n${linesN[k].trim()}`);
+      } else if (k > 0 && isSign(linesN[k])) {
+        const restN = linesN.slice(0, k).join('\n').trim();
+        if (restN) blocks.splice(lastIdx, 1, restN, linesN[k].trim());
+      }
     }
   }
+  const isSignoffBlock = (p: string): boolean => {
+    const ls = p.split('\n').map((l) => l.trim()).filter(Boolean);
+    if (ls.length === 1) return isSign(ls[0]);
+    if (ls.length === 2) return (isSign(ls[0]) && isDate(ls[1])) || (isDate(ls[0]) && isSign(ls[1]));
+    return false;
+  };
   const firstLine = blocks[0]?.split('\n')[0]?.trim() ?? '';
   const hasSalutation = Boolean(firstLine && (salPrefixRe.test(firstLine) || (to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
   const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
   const paras = blocks.map((p, idx) => {
-    const isSignOff = idx === blocks.length - 1 && idx > 0 && Boolean(signRe && signRe.test(p.trim()));
+    const isSignOff = idx === blocks.length - 1 && idx > 0 && isSignoffBlock(p);
     return `<p${isSignOff ? ' class="letter-signoff"' : ''}>${esc(p).replace(/\n/g, '<br/>')}</p>`;
   }).join('');
   const sysNote = isSystemFrame ? '<div class="letter-sys-note">（默认收尾寄语 · 回忆原话保存在相册里）</div>' : '';
@@ -77,13 +114,33 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
     paraEls.forEach((p, i) => { p.style.animationDelay = `${0.25 + i * 0.55}s`; });
     const allShownAt = openedAt + (paraEls.length ? (0.25 + (paraEls.length - 1) * 0.55 + 0.8) * 1000 : 0);
     let revealedAll = paraEls.length <= 1;
-    letterSec.addEventListener('click', (ev) => {
-      if ((ev.target as HTMLElement | null)?.closest('button')) return;
+    const revealIfPending = (): boolean => {
       if (!revealedAll && performance.now() < allShownAt) {
         revealedAll = true;
         paraEls.forEach((p) => { p.style.animation = 'none'; p.style.opacity = '1'; p.style.transform = 'none'; });
+        return true;
       }
+      return false;
+    };
+    letterSec.addEventListener('click', (ev) => {
+      if ((ev.target as HTMLElement | null)?.closest('button')) return;
+      revealIfPending();
     });
+    return { revealIfPending };
+  };
+  const bindScrollHint = (endRoot: HTMLElement, letterSec: HTMLElement) => {
+    const hintEl = endRoot.querySelector('.letter-scroll-hint') as HTMLElement | null;
+    if (!hintEl) return { sync: () => {}, cleanup: () => {} };
+    const sync = () => {
+      if (letterSec.hidden) { hintEl.hidden = true; return; }
+      const overflow = letterSec.scrollHeight - letterSec.clientHeight > 20;
+      const atBottom = letterSec.scrollTop + letterSec.clientHeight >= letterSec.scrollHeight - 24;
+      hintEl.hidden = !overflow || atBottom;
+    };
+    letterSec.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    requestAnimationFrame(() => { sync(); setTimeout(sync, 350); });
+    return { sync, cleanup: () => window.removeEventListener('resize', sync) };
   };
   if (import.meta.env.MODE === 'gift') {
     const el = ui.panel('ending', `<div class="end">
@@ -94,14 +151,21 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
           <button class="btn" data-testid="end-album">看看相册</button>
           <button class="btn" data-testid="end-title">回到开头</button>
         </div>
-      </div></section></div>`);
+      </div></section>
+      <div class="letter-scroll-hint" hidden aria-hidden="true">↓ 向下滑动读完信件</div></div>`);
     el.dataset.phase = 'letter';
     ui.audio.music('ending');
-    bindLetterFastForward(el.querySelector('.end-letter') as HTMLElement);
+    const letterSec = el.querySelector('.end-letter') as HTMLElement;
+    const ff = bindLetterFastForward(letterSec);
+    const sh = bindScrollHint(el, letterSec);
+    (el as any).__advance = () => {
+      if (performance.now() - openedAt < 450) return;
+      ff.revealIfPending();
+    };
     el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
     el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
     el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
-    return { close: () => { ui.close(el, 'ending'); ui.audio.music('theme'); } };
+    return { close: () => { sh.cleanup(); ui.close(el, 'ending'); ui.audio.music('theme'); } };
   }
   const el = ui.panel('ending', `<div class="end">
       <section class="end-letter" data-testid="end-letter"><div class="letter paper"><div class="stamp" aria-hidden="true">♡</div>${headerHtml}<div class="letter-body">${paras}</div>${sysNote}
@@ -111,12 +175,14 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
       <section class="end-final" data-testid="end-final" hidden><div class="confetti"></div><div class="final paper">
         <h2 data-testid="end-finale">${esc(fmt(s, s.ending.finale))}</h2><div class="recap"></div><p class="muted">${esc(fmt(s, s.credits ?? ''))}</p>
         <div class="row wrap"><button class="btn primary" data-testid="end-restart">再走一遍</button><button class="btn" data-testid="end-album">看看相册</button><button class="btn" data-testid="end-title">回到开头</button></div></div></section>
+      <div class="letter-scroll-hint" hidden aria-hidden="true">↓ 向下滑动读完信件</div>
       <div class="pixelate" hidden></div></div>`);
   ui.audio.music('ending');
   const letter = el.querySelector('.end-letter') as HTMLElement;
   const toon = el.querySelector('.end-toon') as HTMLElement;
   const fin = el.querySelector('.end-final') as HTMLElement;
-  bindLetterFastForward(letter);
+  const ff = bindLetterFastForward(letter);
+  const sh = bindScrollHint(el, letter);
   let phase = 'letter', sceneIdx = -1, timer = 0, pxTimer1 = 0, pxTimer2 = 0;
   el.dataset.phase = phase;
 
@@ -149,8 +215,12 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
     timer = window.setTimeout(next, 6500);
   };
   const showFinal = () => {
+    clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2);
+    const px = el.querySelector('.pixelate') as HTMLElement | null;
+    if (px) px.hidden = true;
     phase = 'final'; el.dataset.phase = phase;
-    toon.hidden = true; fin.hidden = false;
+    letter.hidden = true; toon.hidden = true; fin.hidden = false;
+    sh.sync();
     (fin.querySelector('.recap') as HTMLElement).innerHTML = s.album.images.map((im) => `<figure><img class="${w.album[im.id].pixel ? 'pix' : ''}" src="${w.album[im.id].file}" alt="" /><figcaption>${esc(fmt(s, im.title))}</figcaption></figure>`).join('');
     const cf = fin.querySelector('.confetti') as HTMLElement;
     cf.innerHTML = Array.from({ length: 60 }, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-delay:${((i * 0.13) % 3).toFixed(2)}s;background:${['#f2b8c4', '#f6dc9a', '#bcd8b0', '#c8b8e4', '#fff6e8'][i % 5]}"></i>`).join('');
@@ -165,7 +235,7 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
         return;
       }
       phase = 'toon'; el.dataset.phase = phase;
-      pixelTransition(() => { letter.hidden = true; toon.hidden = false; sceneIdx = 0; showScene(0); });
+      pixelTransition(() => { letter.hidden = true; sh.sync(); toon.hidden = false; sceneIdx = 0; showScene(0); });
     } else if (phase === 'toon') {
       sceneIdx++;
       if (sceneIdx < s.ending.scenes.length) showScene(sceneIdx);
@@ -175,16 +245,15 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   el.querySelector('[data-testid=end-next]')!.addEventListener('click', () => { if (performance.now() - openedAt < 450) return; next(); });
   el.querySelector('[data-testid=toon-next]')!.addEventListener('click', next);
   el.querySelector('[data-testid=toon-skip]')!.addEventListener('click', () => {
-    if (phase === 'toon') {
-      clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2);
-      const px = el.querySelector('.pixelate') as HTMLElement | null;
-      if (px) px.hidden = true;
-      showFinal();
-    }
+    if (phase === 'toon') showFinal();
   });
   el.querySelector('[data-testid=end-album]')!.addEventListener('click', () => guardChoice('album'));
   el.querySelector('[data-testid=end-title]')!.addEventListener('click', () => guardChoice('title'));
   el.querySelector('[data-testid=end-restart]')!.addEventListener('click', () => guardChoice('restart'));
-  (el as any).__advance = () => { if (performance.now() - openedAt < 450) return; if (phase !== 'final') next(); };
-  return { close: () => { clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2); ui.close(el, 'ending'); ui.audio.music('theme'); } };
+  (el as any).__advance = () => {
+    if (performance.now() - openedAt < 450) return;
+    if (phase === 'letter' && ff.revealIfPending()) return;
+    if (phase !== 'final') next();
+  };
+  return { close: () => { sh.cleanup(); clearTimeout(timer); clearTimeout(pxTimer1); clearTimeout(pxTimer2); ui.close(el, 'ending'); ui.audio.music('theme'); } };
 }

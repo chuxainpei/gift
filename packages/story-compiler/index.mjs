@@ -137,8 +137,9 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
 
   const openingPages = snap.letters?.opening?.trim() ? paginate(snap.letters.opening.trim()) : [];
   const memoryPages = paginate(memory.originalText);
-  const timeLine = memory.timeText?.trim()
-    ? [{ speaker: 'recipient', text: `${sys('steps[time].prefix', '便条角落写着：')}${user('steps[time].text', 'memories[0].timeText', memory.timeText.trim())}` }]
+  const rawTime = memory.timeText?.trim() || '';
+  const timeLine = rawTime
+    ? [{ speaker: 'recipient', text: `${sys('steps[time].prefix', '便条角落写着：')}${user('steps[time].text', 'memories[0].timeText', rawTime)}${/[。！？!?…~～.]$/.test(rawTime) ? '' : sys('steps[time].suffix', '。')}` }]
     : [];
   const periodText = (fallback) => (memory.timeText?.trim() ? user('chapters.period', 'memories[0].timeText', cps(memory.timeText.trim()).slice(0, 12).join('')) : fallback);
   const placePeriod = (fallback) => (memory.placeLabel?.trim() ? user('chapters.place', 'memories[0].placeLabel', cps(memory.placeLabel.trim()).slice(0, 12).join('')) : fallback);
@@ -167,23 +168,21 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       { speaker: 'recipient', text: sys('steps[s01].lines[0]', '靠窗的长桌上摊着一本书，书页里夹着{sender}留给我的便条。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
       ...(openingPages.length ? [{ speaker: 'recipient', text: sys('steps[s01].lines.note', '便条背面还有一段话。') }, ...openingLines('steps[s01].lines.opening', 'sender')] : []),
+      ...timeLine,
     ];
     const lines2 = isCookie
       ? [
           { speaker: 'recipient', text: sys('steps[s02].lines[0]', '书边还放着一块饼干，用纸巾包得好好的。') },
           { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
-          ...timeLine,
         ]
       : objectLabel
         ? [
             { speaker: 'recipient', text: `${sys('steps[s02].lines[0]', '{sender}把')}${user('steps[s02].lines[0].obj', 'memories[0].objectLabel', objectLabel)}${sys('steps[s02].lines[0].end', '留在了桌角，像那天一样。')}` },
             { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
-            ...timeLine,
           ]
         : [
             { speaker: 'recipient', text: sys('steps[s02].lines[0]', '{sender}把这件小东西留在了桌角，像那天一样。') },
             { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它轻轻收好。有些很小的瞬间，过去很久还是记得很清楚。') },
-            ...timeLine,
           ];
     return {
       start: { scene: S, spawn: 'from_classroom' },
@@ -200,7 +199,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
         ],
       }],
       steps: [
-        { id: 's01', chapter: 'c1', scene: S, title: '看看桌上摊开的书', hint: '长桌就在面前，右边是那本没合上的书，走过去看看。', trigger: { type: 'interact', target: 'open_book' }, lines: lines1, reward: ['note'] },
+        { id: 's01', chapter: 'c1', scene: S, title: '看看桌上摊开的书', hint: '顺着过道往前走，靠窗那张长桌边摊开着一本书。', trigger: { type: 'interact', target: 'open_book' }, lines: lines1, reward: ['note'] },
         { id: 's02', chapter: 'c2', scene: S, title: s02Title, hint: '就在摊开的书旁边，走过去看看。', trigger: { type: 'interact', target: keepId }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
         { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '长桌另一头还压着一封信，走过去看看。', trigger: { type: 'interact', target: 'library_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
       ],
@@ -216,11 +215,11 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       { speaker: 'recipient', text: sys('steps[s01].lines[0]', '{sender}已经在北边的跑道旁等我了。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
       ...(openingPages.length ? [{ speaker: 'recipient', text: sys('steps[s01].lines.note', '便条上是这样写的。') }, ...openingLines('steps[s01].lines.opening', 'sender')] : []),
+      ...timeLine,
     ];
     const lines2 = [
       { speaker: 'recipient', text: sys('steps[s02].lines[0]', '我们沿着最外道，慢慢走完了最后这一小段。') },
       { speaker: 'recipient', text: sys('steps[s02].lines[1]', '脚步声叠在一起的时候，忽然希望这条路再长一点。') },
-      ...timeLine,
     ];
     return {
       start: { scene: S, spawn: 'from_gate' },

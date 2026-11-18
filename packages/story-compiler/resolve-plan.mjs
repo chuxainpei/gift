@@ -67,7 +67,7 @@ const SCENE_LABELS = Object.fromEntries(COMBO_SCENES.map((s) => [s.sceneId, s.sc
 // ONE memory_path layout no matter which locations each beat confirmed; a single beat maps by action.
 const sharedLayoutMulti = (cn) => ({ id: 'memory_path', label: `记忆路上的${cn}件事` });
 const SINGLE_LAYOUT = {
-  handoff: { id: 'campus_entry', label: '校园入口 · 宿舍门口' },
+  handoff: { id: 'campus_entry', label: '校园入口 · 校门口' },
   walk_together: { id: 'track', label: '操场 · 最后一小段' },
   keepsake: { id: 'park', label: '公园 · 长椅旁' },
 };

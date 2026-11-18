@@ -165,7 +165,7 @@
       "id": "c1",
       "period": "童年时期",
       "title": "风从小镇来",
-      "goal": "跟随信箱中的便条，找到第一枚回忆碎片。"
+      "goal": "顺着信箱里的便条，去桥边看看那段回忆。"
     },
     {
       "id": "c2",
@@ -213,7 +213,7 @@
         "id": "memory_01",
         "theme": "bridge",
         "title": "小镇木桥",
-        "caption": "风把我们的故事吹到了这里。"
+        "caption": "以前放学路过这座木桥，总要停下来看一会儿水。"
       },
       {
         "id": "memory_02",
@@ -237,13 +237,13 @@
         "id": "memory_05",
         "theme": "umbrella",
         "title": "雨后归途",
-        "caption": "撑一把伞，也能装下两个人的明天。"
+        "caption": "那天雨下得很大，一把伞刚好够两个人走回家。"
       },
       {
         "id": "memory_06",
         "theme": "breakfast",
         "title": "一起做早餐",
-        "caption": "（替换图片示例）这一格换成了外部提供的图片。",
+        "caption": "以后的日子不用多热闹，每天能一起吃顿早饭就很好。",
         "src": "photos/variant-memory-06.png"
       }
     ]
@@ -284,7 +284,7 @@
           "kind": "npc",
           "character": "ache",
           "anchor": "ache",
-          "label": "对话",
+          "label": "说话",
           "before": [
             {
               "speaker": "ache",
@@ -329,7 +329,7 @@
           "kind": "npc",
           "character": "grandma",
           "anchor": "neighbor",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "grandma",
@@ -385,7 +385,7 @@
           "kind": "npc",
           "character": "ache",
           "anchor": "ache",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "ache",
@@ -417,7 +417,7 @@
           "kind": "npc",
           "character": "athlete",
           "anchor": "student",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "athlete",
@@ -430,7 +430,7 @@
           "kind": "npc",
           "character": "senior",
           "anchor": "student2",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "senior",
@@ -481,7 +481,7 @@
           "kind": "npc",
           "character": "hehe",
           "anchor": "classmate_a",
-          "label": "对话",
+          "label": "说话",
           "trigger": [
             {
               "speaker": "hehe",
@@ -489,7 +489,7 @@
             },
             {
               "speaker": "hehe",
-              "text": "愿你一直被温柔地接住。"
+              "text": "以后不管开心还是累了，都记得随时找我们。"
             }
           ],
           "idle": [
@@ -504,7 +504,7 @@
           "kind": "npc",
           "character": "ajie",
           "anchor": "classmate_b",
-          "label": "对话",
+          "label": "说话",
           "trigger": [
             {
               "speaker": "ajie",
@@ -512,7 +512,7 @@
             },
             {
               "speaker": "ajie",
-              "text": "生日快乐，愿你永远像十六岁那样敢冲。"
+              "text": "生日快乐！下次聚会谁也别缺席。"
             }
           ],
           "idle": [
@@ -527,7 +527,7 @@
           "kind": "npc",
           "character": "anan",
           "anchor": "classmate_c",
-          "label": "对话",
+          "label": "说话",
           "trigger": [
             {
               "speaker": "anan",
@@ -541,7 +541,7 @@
           "idle": [
             {
               "speaker": "anan",
-              "text": "拍照的时候要笑哦！"
+              "text": "一会儿记得站中间一起拍张照。"
             }
           ]
         },
@@ -550,7 +550,7 @@
           "kind": "npc",
           "character": "classmate_d",
           "anchor": "crowd_0",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "classmate_d",
@@ -563,7 +563,7 @@
           "kind": "npc",
           "character": "classmate_e",
           "anchor": "crowd_1",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "classmate_e",
@@ -576,7 +576,7 @@
           "kind": "npc",
           "character": "classmate_f",
           "anchor": "crowd_2",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "classmate_f",
@@ -589,7 +589,7 @@
           "kind": "npc",
           "character": "senior",
           "anchor": "crowd_3",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "senior",
@@ -621,11 +621,11 @@
           "kind": "npc",
           "character": "librarian",
           "anchor": "librarian",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "librarian",
-              "text": "闭馆前记得关灯哦。书会替你们守着那些话。"
+              "text": "快到闭馆时间了，慢慢找，不着急。"
             }
           ]
         },
@@ -673,7 +673,7 @@
           "kind": "npc",
           "character": "classmate_e",
           "anchor": "reader",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "classmate_e",
@@ -738,7 +738,7 @@
           "kind": "npc",
           "character": "ache",
           "anchor": "ache",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "ache",
@@ -764,7 +764,7 @@
           "kind": "object",
           "anchor": "fortune_wheel",
           "sprite": "wheel_stand",
-          "label": "转盘",
+          "label": "转动",
           "idle": [
             {
               "speaker": "xiaoman",
@@ -782,7 +782,7 @@
           "before": [
             {
               "speaker": "ache",
-              "text": "信要最后读哦——先去转一转那个祝福转盘吧。"
+              "text": "信留到最后再拆吧，先去转转旁边的转盘。"
             }
           ],
           "idle": [
@@ -798,7 +798,7 @@
           "kind": "npc",
           "character": "ache",
           "anchor": "ache",
-          "label": "对话",
+          "label": "说话",
           "idle": [
             {
               "speaker": "ache",
@@ -814,8 +814,8 @@
       "id": "s01",
       "chapter": "c1",
       "scene": "town",
-      "title": "去信箱取回那张折好的便条",
-      "hint": "信箱在家门口小路右边，靠近后按 E。",
+      "title": "看看家门口的信箱",
+      "hint": "信箱就在家门口小路的右边，走过去看看。",
       "trigger": {
         "type": "interact",
         "target": "mailbox"
@@ -1175,10 +1175,10 @@
       "title": "祝福转盘",
       "spins": 3,
       "prizes": [
-        "愿每次出发都有回应",
-        "愿普通的一天也值得纪念",
-        "愿我们总能找到回家的路",
-        "愿早餐和晚风都有人分享"
+        "下次见面一起吃顿好的",
+        "今年拍一张新的合照",
+        "周末睡到自然醒",
+        "常常见面，慢慢聊天"
       ],
       "help": "点击“转一次”，指针停下时指向的就是今天的祝福。"
     }
@@ -1203,7 +1203,7 @@
           "a_stand",
           "b_wave"
         ],
-        "caption": "下雨也没关系，伞够大，路也够长。"
+        "caption": "哪怕遇上下雨，只要并肩走着就不觉得远。"
       },
       {
         "bg": "bg_dusk",
@@ -1211,7 +1211,7 @@
           "a_stand",
           "b_wave"
         ],
-        "caption": "晚风、灯串，还有说不完的话。"
+        "caption": "天快黑下来的时候，身边有你就觉得很安心。"
       }
     ],
     "finale": "生日快乐，{xiaoman}。",

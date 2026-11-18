@@ -136,7 +136,7 @@
    "chapter": "c1",
    "scene": "s02_library",
    "title": "看看桌上摊开的书",
-   "hint": "长桌就在面前，右边是那本没合上的书，走过去看看。",
+   "hint": "顺着过道往前走，靠窗那张长桌边摊开着一本书。",
    "trigger": {
     "type": "interact",
     "target": "open_book"

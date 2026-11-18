@@ -24,6 +24,12 @@ export class GameState {
     const st = this.story.start;
     return { v: 1, scene: st.scene, x: -1, y: -1, facing: 'down', done: [], partial: {}, items: [], wheel: [], ended: false, chapterShown: '', startedAt: Date.now(), savedAt: 0, visuals: {} };
   }
+  get canPersist(): boolean {
+    return this.store !== null;
+  }
+  hasProgress(): boolean {
+    return this.data.ended || this.data.done.length > 0;
+  }
   hasSave(): boolean {
     try { return !!this.store?.getItem(this.key); } catch { return false; }
   }

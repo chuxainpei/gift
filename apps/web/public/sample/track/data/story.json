@@ -155,6 +155,10 @@
     {
      "speaker": "sender",
      "text": "你每次都放慢脚步，陪我走完操场最后一圈。"
+    },
+    {
+     "speaker": "recipient",
+     "text": "便条角落写着：去年秋天。"
     }
    ],
    "reward": [
@@ -182,10 +186,6 @@
     {
      "speaker": "recipient",
      "text": "脚步声叠在一起的时候，忽然希望这条路再长一点。"
-    },
-    {
-     "speaker": "recipient",
-     "text": "便条角落写着：去年秋天"
     }
    ],
    "reward": [

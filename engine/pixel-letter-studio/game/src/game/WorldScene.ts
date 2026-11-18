@@ -227,10 +227,20 @@ export class WorldScene extends Phaser.Scene {
     }
   }
   private openCard(x: number, y: number, delay = 0): void {
-    const paper = this.add.rectangle(x, y - 18, 28, 18, 0xfffaf0).setStrokeStyle(1, 0x8a6a5e).setDepth(y + 2).setAlpha(0);
-    const line1 = this.add.rectangle(x, y - 22, 18, 1, 0xd8a4ac).setDepth(y + 3).setAlpha(0);
-    const line2 = this.add.rectangle(x, y - 18, 14, 1, 0xd8a4ac).setDepth(y + 3).setAlpha(0);
-    this.tweens.add({ targets: [paper, line1, line2], alpha: 1, y: '-=8', duration: 500, delay, ease: 'Sine.easeOut' });
+    const targets = [
+      this.add.rectangle(x, y - 18, 28, 18, 0xfffaf0).setStrokeStyle(1, 0x8a6a5e).setDepth(y + 2).setAlpha(0),
+      this.add.rectangle(x, y - 22, 18, 1, 0xd8a4ac).setDepth(y + 3).setAlpha(0),
+      this.add.rectangle(x, y - 18, 14, 1, 0xd8a4ac).setDepth(y + 3).setAlpha(0),
+    ];
+    this.tweens.add({
+      targets, alpha: 1, y: '-=8', duration: 420, delay, ease: 'Sine.easeOut',
+      onComplete: () => {
+        this.tweens.add({
+          targets, alpha: 0, y: '-=4', duration: 280, delay: 700, ease: 'Sine.easeIn',
+          onComplete: () => targets.forEach((t) => t.destroy()),
+        });
+      },
+    });
   }
   /** Handoff, walk-together and keepsake are rendered here, not inferred from dialogue. */
   async playVisualAction(step: Step): Promise<void> {
@@ -242,6 +252,25 @@ export class WorldScene extends Phaser.Scene {
       const actor = this.actorSprite(va.actor);
       const target = this.actorSprite(va.target);
       if (!cup?.sprite || !actor || !target) return;
+      const otherId = va.actor === this.host.story.player ? va.target : va.actor;
+      const otherIt = otherId ? this.its.find((i) => i.def.character === otherId) ?? null : null;
+      const otherSpr = actor === this.player ? target : actor;
+      if (otherId && Math.hypot(otherSpr.x - this.player.x, otherSpr.y - this.player.y) > 56) {
+        const nearX = cup.rect.x + (this.player.x <= cup.rect.x + 8 ? 28 : -12);
+        const nearY = Math.round(cup.rect.y + 8);
+        if (otherIt?.tile) {
+          const [ox, oy] = otherIt.tile;
+          if (this.solid[oy]?.[ox] !== undefined) this.solid[oy][ox] = 0;
+        }
+        const walkDir = this.dirBetween(otherSpr, { x: nearX, y: nearY });
+        otherSpr.play(`${otherId}-walk-${walkDir}`, true);
+        await this.tweenP({
+          targets: otherSpr, x: nearX, y: nearY, duration: 420, ease: 'Sine.easeOut',
+          onUpdate: () => { otherSpr.setDepth(otherSpr.y); otherIt?.shadow?.setPosition(otherSpr.x, otherSpr.y - 1).setDepth(otherSpr.y - 2); },
+        });
+        otherSpr.anims.stop();
+        if (otherIt) this.relocateNpc(otherIt, nearX, nearY);
+      }
       this.facePair(actor, target);
       const s = cup.sprite;
       const toPlayer = va.target === this.host.story.player;
@@ -290,14 +319,20 @@ export class WorldScene extends Phaser.Scene {
         actor.setDepth(actor.y);
         npcIt?.shadow?.setPosition(actor.x, actor.y - 1).setDepth(actor.y - 2);
       };
+      const actorId = va.actor!;
       const meetX = this.player.x + (actor.x < this.player.x ? -14 : 14);
+      const meetDist = Math.hypot(meetX - actor.x, this.player.y - actor.y);
+      if (meetDist > 2) {
+        const meetDir = this.dirBetween(actor, { x: meetX, y: this.player.y });
+        actor.play(`${actorId}-walk-${meetDir}`, true);
+        await this.tweenP({ targets: actor, x: meetX, y: this.player.y, duration: Math.min(520, Math.max(220, Math.round(meetDist * 2.2))), ease: 'Sine.easeOut', onUpdate: syncActor });
+        actor.anims.stop();
+      }
       this.facePair(actor, this.player);
-      await this.tweenP({ targets: actor, x: meetX, y: this.player.y, duration: Math.min(420, dur), ease: 'Sine.easeOut', onUpdate: syncActor });
       const ax = anchor[0] * T + 8, ay = anchor[1] * T + 12;
       const endPlayerX = ax - 8, endActorX = ax + 12;
       const dir = this.dirBetween({ x: this.player.x, y: this.player.y }, { x: ax, y: ay });
       const playerAnim = `${this.host.story.player}-walk-${dir}`;
-      const actorId = va.actor!;
       const actorAnim = `${actorId}-walk-${dir}`;
       this.player.play(playerAnim, true); actor.play(actorAnim, true);
       const depthTick = () => { this.player.setDepth(this.player.y); this.shadow.setPosition(this.player.x, this.player.y - 1).setDepth(this.player.y - 2); syncActor(); };
@@ -322,7 +357,12 @@ export class WorldScene extends Phaser.Scene {
       await this.tweenP({ targets: env.sprite, scaleX: 1.12, scaleY: 1.12, duration: 220, yoyo: true, ease: 'Sine.easeInOut' });
       this.openCard(cx, cy);
       this.hearts(cx, cy - 14);
-      this.releaseInteractable(va.prop, step.id);
+      if (!this.isPropStillWanted(va.prop, step.id)) {
+        this.clearPropSolid(env);
+        await this.tweenP({ targets: env.sprite, alpha: 0, duration: 260, delay: 320, ease: 'Sine.easeIn' });
+        env.sprite.setVisible(false).setAlpha(1);
+        this.releaseInteractable(va.prop, step.id);
+      }
     }
   }
   /** Restore the visible result after resume: the cup stays with its receiver, the walkers stay at the end. */
@@ -353,9 +393,11 @@ export class WorldScene extends Phaser.Scene {
           else { const actor = this.actorSprite(va.actor); if (actor) actor.setPosition(saved.x, saved.y).setDepth(saved.y); }
         }
       } else if (va.type === 'keepsake') {
+        if (this.isPropStillWanted(va.prop, step.id)) continue;
         const env = this.objectRuntime(va.prop);
         if (env?.sprite) {
-          this.openCard(env.rect.x + env.rect.w / 2, env.top + 6, 0);
+          this.clearPropSolid(env);
+          env.sprite.setVisible(false);
           this.releaseInteractable(va.prop, step.id);
         }
       }
@@ -372,8 +414,15 @@ export class WorldScene extends Phaser.Scene {
     const dw = vw / z, dh = vh / z;
     const bx = W < dw ? -Math.round((dw - W) / 2) : 0;
     const bw = W < dw ? Math.ceil(dw) : W;
-    const by = H < dh ? -Math.round((dh - H) * (vh > vw ? 0.52 : 0.5)) : 0;
-    const bh = H < dh ? Math.ceil(dh) : H;
+    let by = 0, bh = H;
+    if (vh > vw) {
+      const topPad = Math.round(128 / z), bottomPad = Math.round(140 / z);
+      by = -topPad;
+      bh = Math.max(Math.ceil(dh), H + topPad + bottomPad);
+    } else if (H < dh) {
+      by = -Math.round((dh - H) * 0.5);
+      bh = Math.ceil(dh);
+    }
     cam.setBounds(bx, by, bw, bh);
   }
 
@@ -539,13 +588,13 @@ export class WorldScene extends Phaser.Scene {
       if (this.promptText.text !== label) {
         this.promptText.setText(label);
         const g = (this.prompt as any).bgGfx as Phaser.GameObjects.Graphics;
-        const w = Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8), h = this.host.isTouch ? 17 : 15;
+        const w = Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8), h = this.host.isTouch ? 21 : 16;
         (this.prompt as any).boxW = w;
         g.clear(); g.fillStyle(0x6e5450, 1); g.fillRoundedRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2, 4);
         g.fillStyle(0xfdf6e6, 1); g.fillRoundedRect(-w / 2, -h / 2, w, h, 3);
         if (this.host.isTouch) {
-          g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 2, h / 2 - 2, w - 4, 1.5, 1);
-          this.promptText.setPosition(0, -0.5);
+          g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 3, h / 2 - 2.5, w - 6, 1.5, 1);
+          this.promptText.setPosition(0, -1.5);
         } else {
           g.fillStyle(0xe58c9a, 1); g.fillRoundedRect(-w / 2 + 2, -h / 2 + 2, 11, h - 4, 2);
           this.promptText.setPosition(1, 0);
@@ -554,7 +603,7 @@ export class WorldScene extends Phaser.Scene {
       const w = ((this.prompt as any).boxW as number | undefined) ?? (Math.ceil(this.promptText.width) + (this.host.isTouch ? 12 : 8));
       const halfW = Math.ceil(w / 2) + 6;
       const px = Phaser.Math.Clamp(Math.round(best.rect.x + best.rect.w / 2), halfW, Math.max(halfW, this.layout.w * T - halfW));
-      let py = Math.round(Math.min(best.top - 10, this.player.y - 34));
+      let py = Math.round(Math.min(best.top - 11, this.player.y - 35));
       const cam = this.cameras.main;
       const sx = (px - cam.scrollX - cam.centerX) * cam.zoom + cam.centerX;
       const sy = (py - cam.scrollY - cam.centerY) * cam.zoom + cam.centerY;

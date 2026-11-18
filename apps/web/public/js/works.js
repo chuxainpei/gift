@@ -45,15 +45,39 @@ export async function jobView(main, { jobId }) {
     }
     if (!alive) return;
     const finished = JOB_FINISHED.includes(j.state);
+    const isBuilding = ['GENERATING', 'ASSEMBLING', 'VERIFYING', 'RUNNING'].includes(j.state);
     eta.hidden = finished;
     title.innerHTML = JOB_TITLES[j.state] ?? '正在<em>制作</em>';
+    let readyNote = '这份作品目前仅你可见。';
+    if (j.state === 'READY') {
+      if (j.giftId) {
+        try {
+          const gInfo = await api('GET', `/gifts/${j.giftId}`);
+          if (!gInfo.currentVersionId && gInfo.candidateVersionId) {
+            readyNote = '候选作品已准备好，去作品页试玩确认后即可发布。';
+          } else if (gInfo.candidateVersionId && gInfo.candidateVersionId !== gInfo.currentVersionId) {
+            readyNote = '新版本候选已准备好，去作品页试玩并确认发布后才会生效。';
+          } else if (j.kind === 'revision') {
+            readyNote = gInfo.shareState === 'enabled' ? '新版本已准备好并已生效（当前已开启口令分享）。' : '新版本已准备好，目前仅你可见。';
+          } else if (gInfo.shareState === 'enabled') {
+            readyNote = '作品已准备好，当前已开启口令分享。';
+          }
+        } catch {
+          if (j.kind === 'revision') readyNote = '新版本已准备好，去作品页试玩查看吧。';
+        }
+      } else if (j.kind === 'revision') {
+        readyNote = '新版本候选已准备好，去作品页试玩并确认发布后才会生效。';
+      }
+    }
     const note = j.state === 'READY'
-      ? '这份作品目前仅你可见。'
+      ? readyNote
       : j.state === 'QUEUED'
         ? '正在排队，马上开始整理回忆与场景…'
-        : j.state === 'RUNNING'
-          ? '正在把你的原话放进场景、准备专属字库与画面，马上就好…'
-          : '';
+        : j.state === 'VERIFYING'
+          ? '正在做生成后的最终检查，马上就好…'
+          : isBuilding
+            ? '正在把你的原话放进场景、准备专属字库与画面，马上就好…'
+            : '';
     const stageRows = (j.stages && j.stages.length)
       ? j.stages.map((s) => {
           const isFailedStage = j.state === 'FAILED' && (s.state === 'failed' || s.state === 'running' || s.name === j.stage);
@@ -63,7 +87,7 @@ export async function jobView(main, { jobId }) {
           return `<li class="${cls}"><span class="dot">${s.state === 'done' ? '' : '·'}</span><span>${esc(lbl)}${tail}</span></li>`;
         }).join('')
       : !finished
-        ? DEFAULT_STAGES.map((s, idx) => `<li class="${idx === 0 && j.state === 'RUNNING' ? 'running' : 'pending'}"><span class="dot">·</span><span>${esc(s.label)}${idx === 0 && j.state === 'RUNNING' ? ' · 进行中…' : ''}</span></li>`).join('')
+        ? DEFAULT_STAGES.map((s, idx) => `<li class="${idx === 0 && isBuilding ? 'running' : 'pending'}"><span class="dot">·</span><span>${esc(s.label)}${idx === 0 && isBuilding ? ' · 进行中…' : ''}</span></li>`).join('')
         : '';
     const failedStep = j.stage ? (STAGE_LABELS[j.stage] || j.stage) : '';
     const errHead = (j.errorMessage || '制作没有成功，可以重试').replace(/[。！？.!?]+$/u, '');
@@ -88,21 +112,22 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
   const cat = await catalog();
   const caps = cat.capabilities;
   if (!caps.accountBindingEnabled) { container.innerHTML = `<div class="notice">${esc(caps.unavailableReasons.accountBinding || '账户绑定暂不可用')}。作品仍然可以在这个浏览器里试玩，但暂时不能分享或跨设备找回。</div>`; return; }
-  const innerHtml = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">绑定或找回邮箱</h3>${onCancel ? '<button class="btn small" type="button" id="bind-cancel">收起</button>' : ''}</div>${embedded ? '<p class="muted">输入邮箱获取一次性验证码；如果之前绑过邮箱，验证同一邮箱就能一并找回旧作品。</p>' : '<p class="muted">输入邮箱获取一次性验证码，即可跨设备保存作品、开启口令分享；如果之前绑过邮箱，验证同一邮箱就能找回旧作品。</p>'}
-    <form id="bind-form" novalidate style="margin-top:12px">
-      <div class="field"><label for="em">邮箱</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required data-testid="bind-email"></div>
-      <div class="btn-row"><button class="btn" type="button" id="send" data-testid="bind-send">发送验证码</button></div>
-      <div id="code-box" hidden style="margin-top:12px"><div id="devcode"></div><div class="field"><label for="code">6 位验证码</label><input id="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="bind-code"></div><div class="btn-row"><button class="btn primary" type="submit" id="verify" data-testid="bind-verify">确认验证</button></div></div>
+  const uid = uuid().replace(/-/g, '').slice(0, 6);
+  const innerHtml = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h3 style="margin:0">绑定或找回邮箱</h3>${onCancel ? `<button class="btn small" type="button" id="bind-cancel-${uid}">收起</button>` : ''}</div>${embedded ? '<p class="muted">输入邮箱获取一次性验证码；如果之前绑过邮箱，验证同一邮箱就能一并找回旧作品。</p>' : '<p class="muted">输入邮箱获取一次性验证码，即可跨设备保存作品、开启口令分享；如果之前绑过邮箱，验证同一邮箱就能找回旧作品。</p>'}
+    <form id="bind-form-${uid}" novalidate style="margin-top:12px">
+      <div class="field"><label for="em-${uid}">邮箱</label><input id="em-${uid}" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required data-testid="bind-email"></div>
+      <div class="btn-row"><button class="btn" type="button" id="send-${uid}" data-testid="bind-send">发送验证码</button></div>
+      <div id="code-box-${uid}" hidden style="margin-top:12px"><div id="devcode-${uid}"></div><div class="field"><label for="code-${uid}">6 位验证码</label><input id="code-${uid}" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" data-testid="bind-code"></div><div class="btn-row"><button class="btn primary" type="submit" id="verify-${uid}" data-testid="bind-verify">确认验证</button></div></div>
     </form>
-    <div id="bind-err" role="alert"></div>`;
+    <div id="bind-err-${uid}" role="alert"></div>`;
   container.innerHTML = embedded
     ? `<div style="margin-top:14px;padding-top:14px;border-top:2px dashed color-mix(in srgb, var(--px-k2) 35%, transparent)">${innerHtml}</div>`
     : `<div class="card">${innerHtml}</div>`;
-  const emEl = $('#em', container), sendBtn = $('#send', container), codeBox = $('#code-box', container), codeEl = $('#code', container), verifyBtn = $('#verify', container), formEl = $('#bind-form', container);
+  const emEl = $(`#em-${uid}`, container), sendBtn = $(`#send-${uid}`, container), codeBox = $(`#code-box-${uid}`, container), codeEl = $(`#code-${uid}`, container), verifyBtn = $(`#verify-${uid}`, container), formEl = $(`#bind-form-${uid}`, container), errEl = $(`#bind-err-${uid}`, container), devEl = $(`#devcode-${uid}`, container);
   let cdTimer = null, sentEmail = '';
   const clearCd = (label = '发送验证码') => { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } sendBtn.disabled = false; sendBtn.textContent = label; };
   onLeave(() => { if (cdTimer) clearInterval(cdTimer); });
-  $('#bind-cancel', container)?.addEventListener('click', () => {
+  $(`#bind-cancel-${uid}`, container)?.addEventListener('click', () => {
     if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
     container.innerHTML = '';
     onCancel?.();
@@ -110,14 +135,14 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
   emEl.addEventListener('input', () => { if (cdTimer && emEl.value.trim() !== sentEmail) clearCd('发送验证码'); });
   const doSend = async () => {
     const email = emEl.value.trim();
-    $('#bind-err', container).innerHTML = '';
-    if (!email) { emEl.focus(); $('#bind-err', container).innerHTML = '<div class="notice error">请先填写邮箱地址。</div>'; return; }
+    errEl.innerHTML = '';
+    if (!email) { emEl.focus(); errEl.innerHTML = '<div class="notice error">请先填写邮箱地址。</div>'; return; }
     sendBtn.disabled = true; sendBtn.textContent = '正在发送…';
     try {
       const r = await api('POST', '/auth/email/start', { email });
       sentEmail = email;
       codeBox.hidden = false;
-      $('#devcode', container).innerHTML = r.devMode
+      devEl.innerHTML = r.devMode
         ? `<div class="notice dev" data-testid="dev-code">开发模式（未发真实邮件），本次验证码：<b style="font-family:var(--font-mono);font-size:20px">${esc(r.devCode)}</b></div>`
         : '<p class="muted">验证码已发送到邮箱，10 分钟内有效。</p>';
       codeEl.focus();
@@ -131,14 +156,14 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
       }, 1000);
     } catch (er) {
       clearCd('发送验证码');
-      $('#bind-err', container).innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
+      errEl.innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
     }
   };
   const doVerify = async () => {
     const code = codeEl.value.trim();
-    $('#bind-err', container).innerHTML = '';
+    errEl.innerHTML = '';
     if (!/^\d{6}$/.test(code)) {
-      $('#bind-err', container).innerHTML = '<div class="notice error">请输入 6 位数字验证码。</div>';
+      errEl.innerHTML = '<div class="notice error">请输入 6 位数字验证码。</div>';
       codeEl.focus();
       return;
     }
@@ -153,7 +178,7 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
     } catch (er) {
       verifyBtn.disabled = false;
       verifyBtn.textContent = '确认验证';
-      $('#bind-err', container).innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
+      errEl.innerHTML = `<div class="notice error">${esc(er.message)}</div>`;
       codeEl.focus();
       codeEl.select?.();
     }
@@ -257,7 +282,7 @@ export async function workView(main, { giftId }) {
     <p class="progress-note" data-testid="work-state">${stateText}</p>
     <div class="grid2"><div><img src="img/route-free-short.png" alt="" style="width:100%;image-rendering:pixelated;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--px-line)"><p class="muted" style="margin-top:8px">封面只是示意画面；实际进入的场景会按你写下的回忆地点匹配，原话只在游戏里出现。</p></div>
     <div class="card"><dl class="kv"><dt>方案</dt><dd>${g.paid ? '免费短篇 · <b>付费保存版</b>' : '免费短篇'}</dd><dt>保存到</dt><dd>${esc(fmtDay(g.expiresAt) || '—')}</dd><dt>访问</dt><dd>${g.shareState === 'enabled' ? '口令分享中' : '仅你可见'}</dd><dt>当前版本</dt><dd>${v ? `第 ${v.seq} 版` : '—'}</dd></dl>
-      <div class="btn-row" style="margin-top:16px">${g.can.play || g.currentVersionId ? '<button class="btn primary" id="play" data-testid="play-own">试玩这段回忆</button>' : ''}${g.accessState === 'active' ? `<a class="btn" href="${href(`/works/${g.id}`)}#work-share-panel" data-link data-testid="open-share">${g.shareState === 'enabled' ? '管理分享与链接' : '设置口令并分享'}</a>` : ''}</div>
+      <div class="btn-row" style="margin-top:16px">${g.can.play || g.currentVersionId ? '<button class="btn primary" id="play" data-testid="play-own">试玩这段回忆</button>' : ''}${g.accessState === 'active' ? `<a class="btn" href="${href(`/works/${g.id}`)}#work-share-sec" data-link data-testid="open-share">${g.shareState === 'enabled' ? '管理分享与链接' : '设置口令并分享'}</a>` : ''}</div>
       ${making ? `<p style="margin-top:10px"><a href="${href(`/jobs/${g.job.id}`)}" data-link style="text-decoration:underline">有一个新版本正在制作</a></p>` : ''}</div></div>
     ${cand && g.accessState === 'active' ? `<section style="padding:32px 0 0"><h2 style="font-size:var(--fs-m)">候选版本</h2>
       <div class="card" data-testid="candidate-card">
@@ -266,12 +291,12 @@ export async function workView(main, { giftId }) {
         <div class="btn-row"><button class="btn" id="play-cand" data-testid="play-candidate">试玩候选</button><button class="btn primary" id="publish-cand" data-testid="publish-candidate">确认发布这一版</button></div>
         <div id="cand-msg"></div>
       </div></section>` : ''}
-    ${g.accessState === 'active' ? `<section style="padding:32px 0 0"><h2 style="font-size:var(--fs-m)">口令与分享</h2>
+    ${g.accessState === 'active' ? `<section id="work-share-sec" style="padding:32px 0 0;scroll-margin-top:76px"><h2 style="font-size:var(--fs-m)">口令与分享</h2>
       <div class="card" id="work-share-panel" data-testid="work-share-panel">
         <p data-testid="work-share-state"><span class="badge ${g.shareState === 'enabled' ? 'ok' : ''}">${g.shareState === 'enabled' ? '口令分享中' : '仅你可见'}</span> · ${g.hasPassword ? '已设置口令' : '还没有口令'}</p>
         ${!bound ? `<div class="notice" style="margin-top:12px">发布、改口令和分享前需要先绑定邮箱，作品才不会因为换设备而丢失。</div><div id="work-bind"></div>`
-          : `<div class="field" style="margin-top:12px"><label for="work-pw">${g.hasPassword ? '新口令（不改就留空）' : '设置一个口令'} <span class="hint">4–32 个字，比如你们都知道的一个词</span></label><input id="work-pw" type="text" autocomplete="off" maxlength="32" data-testid="work-password"></div>
-        <div class="btn-row">${g.hasPassword || g.shareState === 'enabled' ? `<button class="btn" id="work-pw-save" data-testid="work-save-password">${g.hasPassword ? '保存新口令（旧口令立即失效）' : '设置口令'}</button>` : ''}
+          : `<div class="field" style="margin-top:12px"><label for="work-pw">${g.shareState === 'enabled' ? '更换口令' : g.hasPassword ? '更换口令（直接开启分享可留空沿用旧口令）' : '设置一个口令'} <span class="hint">4–32 个字，比如你们都知道的一个词</span></label><input id="work-pw" type="text" autocomplete="off" maxlength="32" placeholder="${g.shareState === 'enabled' ? '输入 4–32 个字的新口令' : g.hasPassword ? '不改口令可直接点开启口令分享' : '输入 4–32 个字的口令'}" data-testid="work-password"></div>
+        <div class="btn-row">${g.hasPassword || g.shareState === 'enabled' ? `<button class="btn" id="work-pw-save" data-testid="work-save-password" disabled>${g.hasPassword ? '保存新口令（旧口令立即失效）' : '设置口令'}</button>` : ''}
         ${g.shareState === 'enabled' ? '<button class="btn danger" id="work-share-off" data-testid="work-share-stop">停用分享</button>' : `<button class="btn primary" id="work-share-on" data-testid="work-share-enable" ${g.currentVersionId ? '' : 'disabled title="作品发布后才能开启分享"'}>开启口令分享</button>`}</div>
         ${g.shareState === 'enabled' ? `<div style="margin-top:16px;padding-top:14px;border-top:2px dashed color-mix(in srgb, var(--px-k2) 35%, transparent)">
           <p style="margin-bottom:8px"><b>收礼链接</b></p>
@@ -300,10 +325,17 @@ export async function workView(main, { giftId }) {
   const publishCandidate = async (versionId) => {
     const cv = g.versions.find((x) => x.id === versionId);
     if (!cv) return;
-    if (!bound) { toast('请先绑定邮箱，再发布'); $('#work-bind')?.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!bound) {
+      toast('请先绑定邮箱，再发布');
+      $('#work-share-sec')?.scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => document.querySelector('#work-bind [data-testid="bind-email"]')?.focus({ preventScroll: true }), 300);
+      return;
+    }
     const vals = { pw: '', share: g.shareState === 'enabled' };
-    const ok = await dialog(`<h2>确认发布新版本（第 ${cv.seq} 版）？</h2>
+    const willReplaceOld = !g.currentVersionId && !!g.replacesGiftId;
+    const ok = await dialog(`<h2>确认发布${g.currentVersionId ? `新版本（第 ${cv.seq} 版）` : `候选作品（第 ${cv.seq} 版）`}？</h2>
       <p>确认发布后，<b>新打开链接的收礼人</b>会看到这一版；如果对方此刻正在浏览旧版本，也不会被中途打断。</p>
+      ${willReplaceOld ? '<div class="notice" style="margin:10px 0">每位用户同时保留一份免费作品；确认发布后，你之前那份启用中的免费作品会自动停用（已分享的旧链接也会关闭）。</div>' : ''}
       <div class="field"><label for="pub-pw">${g.hasPassword ? '新口令（不改就留空）' : '口令（开启分享需要，4–32 个字）'}</label><input id="pub-pw" type="text" autocomplete="off" maxlength="32" data-testid="publish-password"></div>
       <label class="check"><input type="checkbox" id="pub-share" ${vals.share ? 'checked' : ''} data-testid="publish-enable-share"> 开启口令分享</label>
       <div class="btn-row"><button class="btn primary" data-v="ok" data-testid="publish-confirm">确认发布这一版</button><button class="btn" data-v="no">取消</button></div>`,
@@ -324,6 +356,7 @@ export async function workView(main, { giftId }) {
       await api('POST', `/gifts/${g.id}/publish`, {
         versionId, planHash: g.planHash, expectedCurrentVersionId: g.currentVersionId ?? null,
         ...(vals.pw ? { password: vals.pw } : {}), enableShare: vals.share === true,
+        ...(willReplaceOld ? { confirmReplace: true } : {}),
       }, { headers: { 'idempotency-key': `pub-${versionId}` } });
       track('publish_confirmed', { giftId: g.id, contentKind: 'custom_free' });
       toast(`第 ${cv.seq} 版已发布`);
@@ -335,14 +368,20 @@ export async function workView(main, { giftId }) {
   const workShareLink = `${location.origin}${BASE}/g/${g.id}`;
   $('#work-copy-link')?.addEventListener('click', () => copyText(workShareLink, $('#work-share-link')));
   const shareMsg = (m) => { const el = $('#work-share-msg'); if (el) el.innerHTML = m ? `<div class="notice error">${esc(m)}</div>` : ''; };
-  $('#work-pw-save')?.addEventListener('click', async (e) => {
+  const workPwInput = $('#work-pw');
+  const workPwSaveBtn = $('#work-pw-save');
+  workPwInput?.addEventListener('input', () => {
+    shareMsg('');
+    if (workPwSaveBtn) workPwSaveBtn.disabled = !workPwInput.value.trim();
+  });
+  workPwSaveBtn?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const pw = $('#work-pw').value.trim();
     if ([...pw].length < 4) return shareMsg('口令需要 4–32 个字');
     const prevText = btn.textContent;
     btn.disabled = true; btn.textContent = '正在保存…'; shareMsg('');
     try { await api('POST', `/gifts/${g.id}/password`, { newPassword: pw }); toast('口令已更新，旧口令打开的页面需要重新输入'); workView(main, { giftId }); }
-    catch (er) { btn.disabled = false; btn.textContent = prevText; shareMsg(er.message); }
+    catch (er) { btn.disabled = !workPwInput?.value.trim(); btn.textContent = prevText; shareMsg(er.message); }
   });
   $('#work-share-on')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
@@ -383,13 +422,43 @@ export async function workView(main, { giftId }) {
       go(`/jobs/${r.jobId}`);
     } catch (er) { e.target.disabled = false; $('#rev-msg').innerHTML = `<div class="notice error">${esc(er.message)}</div>`; }
   });
-  $$('[data-restore]').forEach((b) => b.addEventListener('click', async () => { try { await api('POST', `/gifts/${g.id}/restore`, { versionId: b.dataset.restore }, { headers: { 'idempotency-key': uuid() } }); toast('已恢复这一版'); workView(main, { giftId }); } catch (e) { toast(e.message); } }));
-  $('#disable')?.addEventListener('click', async () => { if (!(await confirmDialog('停用这份作品？', '停用后分享链接会立刻打不开，你自己仍然可以管理它。'))) return; await api('POST', `/gifts/${g.id}/disable`, { disabled: true }); workView(main, { giftId }); });
-  $('#enable')?.addEventListener('click', async () => { try { await api('POST', `/gifts/${g.id}/disable`, { disabled: false }); workView(main, { giftId }); } catch (e) { toast(e.message); } });
+  $$('[data-restore]').forEach((b) => b.addEventListener('click', async () => {
+    if (!(await confirmDialog('恢复这个旧版本？', '确认后，新打开链接的收礼人会看到这一版；正在浏览的收礼人不会被中途打断。', '恢复这一版', '取消'))) return;
+    b.disabled = true;
+    const prev = b.textContent;
+    b.textContent = '正在恢复…';
+    try { await api('POST', `/gifts/${g.id}/restore`, { versionId: b.dataset.restore }, { headers: { 'idempotency-key': uuid() } }); toast('已恢复这一版'); workView(main, { giftId }); }
+    catch (e) { b.disabled = false; b.textContent = prev; toast(e.message); }
+  }));
+  $('#disable')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!(await confirmDialog('停用这份作品？', '停用后分享链接会立刻打不开，你自己仍然可以管理它。', '停用作品', '取消'))) return;
+    btn.disabled = true; btn.textContent = '正在停用…';
+    try { await api('POST', `/gifts/${g.id}/disable`, { disabled: true }); toast('作品已停用，分享链接已关闭'); workView(main, { giftId }); }
+    catch (e) { btn.disabled = false; btn.textContent = '停用作品'; toast(e.message); }
+  });
+  $('#enable')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true; btn.textContent = '正在启用…';
+    try { await api('POST', `/gifts/${g.id}/disable`, { disabled: false }); toast('作品已重新启用（当前仅你可见，如需分享请在上方开启口令分享）'); workView(main, { giftId }); }
+    catch (e) { btn.disabled = false; btn.textContent = '重新启用'; toast(e.message); }
+  });
   $('#delete').addEventListener('click', async () => {
-    const v2 = await dialog(`<h2>删除这份作品？</h2><p>作品文件和分享访问会立即删除，无法恢复。草稿会保留，需要的话可以在“我的作品”里单独删除。</p><div class="field"><label for="del-confirm">输入“删除”确认</label><input id="del-confirm" type="text"></div><div class="btn-row"><button class="btn danger" data-v="go">删除</button><button class="btn" data-v="no">取消</button></div>`, { onOpen: (back, close) => { back.querySelector('[data-v=go]').addEventListener('click', (e) => { if (back.querySelector('#del-confirm').value.trim() !== '删除') { e.stopPropagation(); back.querySelector('#del-confirm').focus(); } }, true); } });
+    const v2 = await dialog(`<h2>删除这份作品？</h2><p>作品文件和分享访问会立即删除，无法恢复。草稿会保留，需要的话可以在“我的作品”里单独删除。</p><div class="field"><label for="del-confirm">输入“删除”确认</label><input id="del-confirm" type="text" autocomplete="off" placeholder="请输入：删除"><div class="field-error" id="del-err" role="alert"></div></div><div class="btn-row"><button class="btn danger" data-v="go">删除</button><button class="btn" data-v="no">取消</button></div>`, {
+      onOpen: (back) => {
+        const inp = back.querySelector('#del-confirm');
+        const errEl = back.querySelector('#del-err');
+        inp.addEventListener('input', () => { errEl.textContent = ''; });
+        back.querySelector('[data-v=go]').addEventListener('click', (e) => {
+          if (inp.value.trim() !== '删除') { e.stopPropagation(); errEl.textContent = '请先输入“删除”两个字确认。'; inp.focus(); }
+        }, true);
+      },
+    });
     if (v2 !== 'go') return;
-    try { await api('DELETE', `/gifts/${g.id}`, { confirm: 'DELETE' }, { headers: { 'idempotency-key': uuid() } }); toast('已删除'); go('/works'); } catch (e) { toast(e.message); }
+    const delBtn = $('#delete');
+    if (delBtn) { delBtn.disabled = true; delBtn.textContent = '正在删除…'; }
+    try { await api('DELETE', `/gifts/${g.id}`, { confirm: 'DELETE' }, { headers: { 'idempotency-key': uuid() } }); toast('作品已删除'); go('/works'); }
+    catch (e) { if (delBtn) { delBtn.disabled = false; delBtn.textContent = '删除作品'; } toast(e.message); }
   });
   void s;
 }
@@ -405,10 +474,16 @@ export async function shareView(main, { giftId }) {
   if (g.accessState !== 'active' || !g.currentVersionId) { box.innerHTML = '<div class="notice">这份作品现在不能分享（已停用、过期或还没制作完成）。</div>'; return; }
   box.innerHTML = `<div class="card"><p><b>现在：</b>${g.shareState === 'enabled' ? '<span class="badge ok">口令分享已开启</span>' : '<span class="badge">仅你可见</span>'}</p>
     <p class="muted">开启后，知道链接和口令的人不用注册就能打开这份礼物。收礼人先看到的是一张通用封面，输入口令后才会加载你的原话和照片。我们不会替你给对方发消息；保存到 ${esc(fmtDay(g.expiresAt))}。</p>
-    <div class="field"><label for="pw">${g.hasPassword ? '新口令（不改就留空）' : '设置一个口令'} <span class="hint">4–32 个字，比如你们都知道的一个词</span></label><input id="pw" type="text" autocomplete="off" maxlength="32" data-testid="share-password"></div>
-    <div class="btn-row">${g.shareState === 'enabled' ? '<button class="btn" id="save-pw">保存新口令（旧口令立即失效）</button><button class="btn danger" id="stop" data-testid="share-stop">停用分享</button>' : '<button class="btn primary" id="enable" data-testid="share-enable">开启口令分享</button>'}</div><div id="sh-err" role="alert"></div></div>
+    <div class="field"><label for="pw">${g.shareState === 'enabled' ? '更换口令' : g.hasPassword ? '更换口令（直接开启分享可留空沿用旧口令）' : '设置一个口令'} <span class="hint">4–32 个字，比如你们都知道的一个词</span></label><input id="pw" type="text" autocomplete="off" maxlength="32" placeholder="${g.shareState === 'enabled' ? '输入 4–32 个字的新口令' : g.hasPassword ? '不改口令可直接点开启口令分享' : '输入 4–32 个字的口令'}" data-testid="share-password"></div>
+    <div class="btn-row">${g.shareState === 'enabled' ? '<button class="btn" id="save-pw" disabled>保存新口令（旧口令立即失效）</button><button class="btn danger" id="stop" data-testid="share-stop">停用分享</button>' : '<button class="btn primary" id="enable" data-testid="share-enable">开启口令分享</button>'}</div><div id="sh-err" role="alert"></div></div>
     ${g.shareState === 'enabled' ? `<div class="card" style="margin-top:16px"><h3>发给对方</h3><p class="copybox" id="link" data-testid="share-link">${esc(link)}</p><div class="btn-row" style="margin-top:10px"><button class="btn" id="copy">复制链接</button></div><p class="muted">把上面的链接和口令分开发给对方即可（链接里不包含口令）。</p></div>` : ''}`;
   const err = (m) => { $('#sh-err').innerHTML = m ? `<div class="notice error">${esc(m)}</div>` : ''; };
+  const pwInput = $('#pw');
+  const savePwBtn = $('#save-pw');
+  pwInput?.addEventListener('input', () => {
+    err('');
+    if (savePwBtn) savePwBtn.disabled = !pwInput.value.trim();
+  });
   $('#enable')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const pw = $('#pw').value.trim(); if (!g.hasPassword && [...pw].length < 4) return err('口令需要 4–32 个字');
@@ -417,12 +492,12 @@ export async function shareView(main, { giftId }) {
     try { await api('POST', `/gifts/${g.id}/share`, { enable: true, ...(pw ? { password: pw } : {}) }, { headers: { 'idempotency-key': uuid() } }); track('share_enabled', { giftId: g.id, contentKind: 'custom_free' }); toast('口令分享已开启'); shareView(main, { giftId }); }
     catch (er) { btn.disabled = false; btn.textContent = '开启口令分享'; err(er.message); }
   });
-  $('#save-pw')?.addEventListener('click', async (e) => {
+  savePwBtn?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
     const pw = $('#pw').value.trim(); if ([...pw].length < 4) return err('口令需要 4–32 个字');
     btn.disabled = true; btn.textContent = '正在保存…'; err('');
     try { await api('POST', `/gifts/${g.id}/password`, { newPassword: pw }); toast('口令已更新，旧口令打开的页面需要重新输入'); shareView(main, { giftId }); }
-    catch (er) { btn.disabled = false; btn.textContent = '保存新口令（旧口令立即失效）'; err(er.message); }
+    catch (er) { btn.disabled = !pwInput?.value.trim(); btn.textContent = '保存新口令（旧口令立即失效）'; err(er.message); }
   });
   $('#stop')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
@@ -446,6 +521,20 @@ async function learnVersion(giftId) {
   try { const L = await api('GET', `/gifts/${giftId}/letter`); setVer(giftId, L.versionId); return L.versionId; } catch { return null; }
 }
 
+const DEFAULT_FRAMES = new Set([
+  '这段回忆，我想好好留给你。',
+  '谢谢你，让这些小事都变得值得记住。',
+  '我喜欢现在的你。',
+  '往后的日子，我们慢慢走。',
+  '辛苦了，我在。',
+  '祝你今天开心。',
+  '谢谢你一直在。',
+  '愿我们还有好多下次。',
+  '谢谢你，让这些小事有了位置。',
+  '我喜欢现在的你，也喜欢记得这些事的自己。',
+  '祝你今天也开心。',
+]);
+
 export async function giftCoverView(main, { giftId, refreshed = false }) {
   document.getElementById('topbar').hidden = true; document.getElementById('foot').hidden = true;
   onLeave(() => { document.getElementById('topbar').hidden = false; document.getElementById('foot').hidden = false; });
@@ -456,12 +545,16 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
     if (c.state === 'not_open') toast('送礼人还没有开放分享，可以稍后再试');
     else if (c.state === 'locked') toast('礼物已经开放了，输入口令即可打开');
   }
-  const coverTitle = {
-    not_found: '链接打不开',
-    not_open: '礼物还在准备中',
-    disabled: '礼物暂时收起了',
-    expired: '链接已过保存期',
-  }[c.state] || '暂时打不开';
+  // previously opened here but the authorization changed (password updated / sharing stopped / disabled)
+  const stale = !!(giftId && c.state !== 'unlocked' && openedBefore(giftId));
+  const coverTitle = stale && c.state === 'not_open'
+    ? '分享已收起'
+    : ({
+        not_found: '链接打不开',
+        not_open: '礼物还在准备中',
+        disabled: '礼物暂时收起了',
+        expired: '链接已过保存期',
+      }[c.state] || '暂时打不开');
   const neutral = {
     not_found: '没有找到这份礼物，请核对收到的链接是否完整。',
     not_open: '这份礼物还没有开放，等送礼人开启分享后就能打开。',
@@ -477,22 +570,20 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       onClose: () => { if (c.isOwner) go(`/works/${giftId}`); },
       onFail: () => { const el = $('#u-err'); if (el) el.innerHTML = '<div class="field-error" role="alert">这一版没有加载出来，请回到封面重试。</div>'; } });
   };
-  // previously opened here but the authorization changed (password updated / sharing stopped / disabled)
-  const stale = giftId && c.state !== 'unlocked' && openedBefore(giftId);
   const staleCardText = {
-    not_open: '送礼人已停止分享，这份礼物目前还没有开放。',
+    not_open: '送礼人已收起分享，这份礼物目前暂时无法打开。',
     disabled: '送礼人暂时收起了这份礼物，目前无法继续打开。',
     expired: '这份礼物已经过了保存期，目前无法继续打开。',
   }[c.state];
   const staleNote = stale && c.state === 'locked' ? '<div class="notice" role="alert" data-testid="auth-stale">送礼人更新了口令，请输入新口令重新打开。</div>' : '';
-  const unlockForm = `<form id="unlock" class="card" style="text-align:left"><div class="field"><div class="label-row"><label for="pw" style="margin:0">口令</label><button type="button" class="link-btn" id="pw-toggle" aria-pressed="false">显示口令</button></div><input id="pw" type="password" autocomplete="off" maxlength="32" required data-testid="unlock-password"></div><button class="btn primary" type="submit" style="width:100%" data-testid="unlock-submit">开始</button><div id="u-err" role="alert"></div></form>`;
+  const unlockForm = `<form id="unlock" novalidate class="card" style="text-align:left"><div class="field"><div class="label-row"><label for="pw" style="margin:0">口令</label><button type="button" class="link-btn" id="pw-toggle" aria-pressed="false">显示口令</button></div><input id="pw" type="password" autocomplete="off" maxlength="32" placeholder="输入对方告诉你的口令" required data-testid="unlock-password"></div><button class="btn primary" type="submit" style="width:100%" data-testid="unlock-submit">开始</button><div id="u-err" role="alert"></div></form>`;
   const isAvailable = c.state === 'locked' || c.state === 'unlocked';
+  document.title = isAvailable ? '有一份礼物等你打开 · 我记忆里的可爱的你' : `${coverTitle} · 我记忆里的可爱的你`;
   main.innerHTML = `<div class="wrap gift-cover"><img src="img/share-cover.png"${isAvailable ? '' : ' class="cover-dim"'} alt="" width="640" height="480">
     ${isAvailable ? '<h1 style="font-size:var(--fs-l);margin:20px 0 12px">有一份礼物等你打开</h1>' : `<h1 style="font-size:var(--fs-m);margin:16px 0 12px">${esc(coverTitle)}</h1>`}
     ${staleNote}
     ${c.state === 'locked' ? `<p class="muted">输入对方告诉你的口令。游戏里配有轻柔音乐，点「开始」后才会播放。</p>${unlockForm}`
-      : c.state === 'unlocked' && vid ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
-      : c.state === 'unlocked' ? `<p class="muted">继续之前，请重新输入一次口令。</p>${unlockForm}`
+      : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
       : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || neutral[c.state] || '暂时打不开。')}</p>${c.state === 'not_open' ? '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>' : ''}</div>`}
     ${c.isOwner ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
   $('#pw-toggle')?.addEventListener('click', (e) => {
@@ -544,15 +635,22 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
           else blocks[blocks.length - 2] = prevLines.slice(0, -1).join('\n').trim();
         }
       }
+      const bodyBlocks = blocks.filter((p, idx) => {
+        if (idx === 0 && toClean && normHead(p) === toClean) return false;
+        if (idx === blocks.length - 1 && idx > 0 && fromClean && normTail(p) === fromClean) return false;
+        return true;
+      });
+      const isDefaultLetter = bodyBlocks.length === 1 && DEFAULT_FRAMES.has(bodyBlocks[0].trim());
       const letterParas = blocks.map((p, idx) => {
         const isSignOff = idx === blocks.length - 1 && idx > 0 && fromClean && normTail(p) === fromClean;
         return `<p${isSignOff ? ' style="text-align:right;margin-bottom:0"' : ''}>${esc(p).replace(/\n/g, '<br>')}</p>`;
       }).join('');
       main.innerHTML = `<div class="wrap gift-cover" data-testid="direct-letter" data-version-id="${esc(L.versionId)}"><div class="letter-paper">
-        <div class="muted" style="letter-spacing:.14em;font-size:12px;margin-bottom:14px">写在最后的一封信</div>
+        <div class="muted" style="letter-spacing:.14em;font-size:12px;margin-bottom:${isDefaultLetter ? '6px' : '14px'}">写在最后的一封信</div>
+        ${isDefaultLetter ? '<div class="muted" style="font-size:13px;margin-bottom:14px">（默认收尾寄语 · 对方亲手写下的回忆原话保存在场景与相册里）</div>' : ''}
         <div class="letter-paper-body">${letterParas}</div>
       </div>
-      <p class="muted" style="margin-top:20px;text-align:center">这封信放在这段回忆的终点。想亲自走过去看一看，可以直接进入回忆场景。</p>
+      <p class="muted" style="margin-top:20px;text-align:center">对方为你写下的那段具体回忆与相册，都藏在场景里；点下方按钮就能亲自走进去看看。</p>
       <div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" id="letter-play" data-testid="letter-play">走进这段回忆</button><button class="btn" type="button" id="back-cover" data-testid="back-to-cover">回到封面</button></div></div>`;
       $('#letter-play').addEventListener('click', () => open(L.versionId || vid));
       $('#back-cover').addEventListener('click', () => giftCoverView(main, { giftId }));
@@ -568,6 +666,11 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   });
   $('#unlock')?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!$('#pw')?.value.trim()) {
+      $('#u-err').innerHTML = '<div class="field-error" role="alert" data-testid="unlock-error">请先输入对方告诉你的口令。</div>';
+      $('#pw')?.focus();
+      return;
+    }
     const b = e.submitter || e.target.querySelector('[data-testid="unlock-submit"]');
     if (b) { b.disabled = true; b.textContent = '正在打开…'; }
     $('#u-err').innerHTML = '';
@@ -589,7 +692,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
 
 // ============================================================ paid version (manual QR transfer; never simulated)
 const STATUS_TEXT = { UNPAID: '待付款', PENDING_REVIEW: '已提交，等待人工核对', PAID: '已确认收款', REJECTED: '未核对到转账', EXPIRED: '已超时', CANCELED: '已取消' };
-const REFUND_TEXT = { NONE: '', REFUND_PENDING: '退款申请处理中', REFUNDED: '已标记退款', REFUND_REJECTED: '退款申请未通过' };
+const REFUND_TEXT = { NONE: '', REFUND_PENDING: '退款申请处理中', REFUNDED: '已原路退款', REFUND_REJECTED: '退款申请未通过' };
 const supportLine = (cat) => (cat.support?.contact ? `请联系 ${esc(cat.support.contact)} 并附上订单号。` : '请发邮件至 bran@pkusi.com 并附上 6 位订单号，我们会人工核对处理。');
 
 async function paidSection(box, g, s, refresh) {
@@ -600,7 +703,7 @@ async function paidSection(box, g, s, refresh) {
   if (g.paid) {
     const aliasFull = g.slug ? (g.addresses.alias.startsWith('/') ? location.origin + g.addresses.alias : g.addresses.alias) : '';
     const subFull = g.slug && g.addresses.subdomain ? g.addresses.subdomain : '';
-    box.innerHTML = `<h2 style="font-size:var(--fs-m)">独立地址</h2><div class="card" data-testid="paid-box"><p><span class="badge ok">付费保存版</span> 已确认收款，保存到 ${esc(fmtDay(g.expiresAt))}。</p>
+    box.innerHTML = `<h2 style="font-size:var(--fs-m)">独立地址</h2><div class="card" data-testid="paid-box"><p><span class="badge ok">付费保存版</span> 已确认收款，保存到 ${esc(fmtDay(g.expiresAt))}。${g.paidOrderId ? ` <a href="${href(`/orders/${g.paidOrderId}`)}" data-link data-testid="view-paid-order" style="text-decoration:underline;margin-left:6px">查看订单 / 申请退款</a>` : ''}</p>
       ${g.slug ? `<p>收礼人也可以从这里打开（同样需要口令）：</p>
         <p class="copybox" id="alias-url-box" data-testid="alias-url">${esc(aliasFull)}</p>
         <div class="btn-row" style="margin:10px 0 18px"><button class="btn small" type="button" id="copy-alias">复制独立地址</button></div>
@@ -648,15 +751,46 @@ async function paidSection(box, g, s, refresh) {
     box.innerHTML = `<h2 style="font-size:var(--fs-m)">付费保存版</h2><div class="notice">有一笔订单 <b>${esc(g.openOrder.reference)}</b>：${esc(STATUS_TEXT[g.openOrder.paymentStatus] || g.openOrder.paymentStatus)}。 <a href="${href(`/orders/${g.openOrder.id}`)}" data-link data-testid="open-order">查看订单</a></div>`;
     return;
   }
+  let lastOrderHtml = '';
+  try {
+    const ol = await api('GET', '/orders');
+    const last = (ol.items || []).find((o) => o.giftId === g.id && (o.refundStatus === 'REFUNDED' || ['REJECTED', 'EXPIRED'].includes(o.paymentStatus)));
+    if (last) {
+      const lastLabel = last.refundStatus === 'REFUNDED' ? REFUND_TEXT.REFUNDED : (STATUS_TEXT[last.paymentStatus] || last.paymentStatus);
+      lastOrderHtml = `<div class="notice" style="margin-bottom:14px" data-testid="last-order-note">上次订单 <b>${esc(last.reference)}</b>（${esc(lastLabel)}）· <a href="${href(`/orders/${last.id}`)}" data-link>查看详情 →</a></div>`;
+    }
+  } catch { /* ignore */ }
   if (!caps.paymentEnabled || !prod?.enabled || !g.can.buyPaid) {
-    box.innerHTML = g.accessState === 'active' && g.currentVersionId ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2><p class="muted" data-testid="paid-closed">付费保存版（独立地址 + 保存一年）暂未开放购买。</p>` : '';
+    box.innerHTML = g.accessState === 'active' && g.currentVersionId
+      ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}<p class="muted" data-testid="paid-closed">付费保存版（独立地址 + 保存一年）暂未开放购买。</p>`
+      : lastOrderHtml ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}` : '';
     return;
   }
-  box.innerHTML = `<h2 style="font-size:var(--fs-m)">付费保存版</h2><div class="card" data-testid="paid-offer"><p><b>${esc(prod.title)}</b> · <b>${esc(`¥${(prod.priceMinor / 100).toFixed(2)}`)}</b></p>
+  const hasWorkBind = !!document.getElementById('work-bind');
+  box.innerHTML = `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}<div class="card" data-testid="paid-offer"><p><b>${esc(prod.title)}</b> · <b>${esc(`¥${(prod.priceMinor / 100).toFixed(2)}`)}</b></p>
     <p>包含：</p><ul>${prod.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p>不包含：</p><ul class="muted">${prod.excludes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
     <div class="notice">付款方式是扫码转账，由人工核对后确认，可能需要一些时间（通常当天，最长 72 小时）。核对完成之前这份作品保持现在的状态。</div>
-    ${s.kind !== 'account' ? '<p class="muted">购买前需要先绑定邮箱，这样付费作品不会因为换设备而丢失。</p><div id="paid-bind"></div>' : '<div class="btn-row"><button class="btn primary" id="buy" data-testid="buy-paid">去付款确认</button></div>'}<div id="buy-err" role="alert"></div></div>`;
-  if (s.kind !== 'account') { bindAccount($('#paid-bind'), { embedded: true, onDone: refresh }); return; }
+    ${s.kind !== 'account'
+      ? (hasWorkBind
+          ? `<p class="muted">购买前需要先绑定邮箱，这样付费作品不会因为换设备而丢失。</p><div class="btn-row"><a class="btn" href="${href(`/works/${g.id}`)}#work-share-sec" data-link id="paid-goto-bind">先去上方绑定邮箱</a></div>`
+          : '<p class="muted">购买前需要先绑定邮箱，这样付费作品不会因为换设备而丢失。</p><div id="paid-bind"></div>')
+      : '<div class="btn-row"><button class="btn primary" id="buy" data-testid="buy-paid">去付款确认</button></div>'}<div id="buy-err" role="alert"></div></div>`;
+  if (s.kind !== 'account') {
+    if (hasWorkBind) {
+      $('#paid-goto-bind', box)?.addEventListener('click', (e) => {
+        const sec = document.getElementById('work-share-sec');
+        if (sec) {
+          e.preventDefault();
+          history.replaceState({}, '', `${location.pathname}${location.search}#work-share-sec`);
+          sec.scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => document.querySelector('#work-bind [data-testid="bind-email"]')?.focus({ preventScroll: true }), 300);
+        }
+      });
+    } else {
+      bindAccount($('#paid-bind', box), { embedded: true, onDone: refresh });
+    }
+    return;
+  }
   $('#buy').addEventListener('click', async (e) => {
     e.target.disabled = true;
     try { const q = await api('POST', '/quotes', { giftId: g.id, productId: 'paid_gift' }); track('checkout_created', { giftId: g.id, contentKind: 'paid' }); go(`/checkout/${q.id}`); }
@@ -694,8 +828,17 @@ export async function orderView(main, { orderId }) {
   let timer = null; onLeave(() => clearTimeout(timer));
   const st = o.paymentStatus;
   const chNames = o.channels?.length ? o.channels.map((c) => c.shortLabel || c.label).join('/') : '对应支付软件';
-  const claimBtnText = o.channels?.length ? `我已用${o.channels.map((c) => c.shortLabel || c.label).join('或')}付款` : '我已付款';
+  const claimBtnRefs = o.channels?.length ? o.channels.map((c) => `「我已用${c.shortLabel || c.label}付款」`).join('或') : '「我已付款」';
   const rNote = (o.reviewNote || '').trim().replace(/[。！？.!?]+$/u, '');
+  const refundNoticeHtml = o.refundStatus === 'REFUND_PENDING'
+    ? '<div class="notice" style="margin-top:14px">退款申请处理中。运营人员核对后会通过原转账渠道手动退回，处理结果会更新在本页。</div>'
+    : o.refundStatus === 'REFUNDED'
+      ? '<div class="notice" style="margin-top:14px">款项已通过原转账渠道手动退回；独立地址已释放，作品已恢复为原免费保存期限。</div>'
+      : o.refundStatus === 'REFUND_REJECTED'
+        ? `<div class="notice" style="margin-top:14px">这次退款申请未通过。${rNote ? `说明：${esc(rNote)}。` : ''}如有疑问，${supportLine(cat)}</div>`
+        : o.can.refundRequest
+          ? '<p class="muted" style="margin-top:14px">如需退款，可提交申请由运营人员人工处理（款项通过原转账渠道手动退回）。</p><div class="btn-row" style="margin-top:8px"><button class="btn small" type="button" id="refund" data-testid="order-refund">申请退款</button></div>'
+          : '';
   const body = {
     UNPAID: `<div class="card"><p style="font-size:var(--fs-m)">请转账 <b style="font-size:28px" data-testid="order-amount">${esc(o.amountText)}</b></p>
       <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0 14px"><span>转账备注写：</span><b class="copybox" style="display:inline-block;font-size:var(--fs-m);letter-spacing:2px;padding:6px 12px" data-testid="order-reference">${esc(o.reference)}</b><button class="btn small" type="button" id="copy-ref">复制订单号</button></div>
@@ -704,16 +847,16 @@ export async function orderView(main, { orderId }) {
       <div class="notice" style="margin-top:16px"><b>手机操作提示：</b>请先点上方「复制订单号」，长按或截图保存收款码到相册，打开${esc(chNames)}「扫一扫 → 相册」转账，并在备注粘贴订单号。</div>
       <p class="muted">请在 ${esc(fmtDate(o.payExpiresAt))} 之前付款并点下方按钮；超时订单会自动关闭（已转账的仍可联系我们核对）。</p>
       <div class="btn-row" style="margin-top:14px">${o.channels.map((c) => `<button class="btn primary" data-claim="${c.channel}" data-testid="claim-${c.channel}">我已用${esc(c.shortLabel || c.label)}付款</button>`).join('')}<button class="btn" id="cancel" data-testid="order-cancel">取消订单</button></div></div>`,
-    PENDING_REVIEW: `<div class="card"><p data-testid="order-pending"><b>付款信息已收到，正在等待运营人员核对。</b>运营人员会在收款记录里核对金额 <b>${esc(o.amountText)}</b> 和备注 <b>${esc(o.reference)}</b>，确认后这里会自动更新（通常当天，最长 72 小时）。</p><p class="muted">提交时间 ${esc(fmtDate(o.claimedAt))} · 最长核对到 ${esc(fmtDate(o.reviewExpiresAt))}。不需要重复付款。</p><div class="btn-row" style="margin-top:12px"><button class="btn small" type="button" id="order-refresh" data-testid="order-refresh">刷新状态</button><button class="btn small" type="button" id="copy-ref">复制订单号</button></div><p class="copybox" id="ref-fallback" hidden>${esc(o.reference)}</p></div>`,
-    PAID: `<div class="card"><p data-testid="order-paid">实付金额 <b>${esc(o.amountText)}</b> · 确认于 ${esc(fmtDate(o.paidAt))}</p><div class="btn-row" style="margin-top:12px"><a class="btn primary" href="${href(`/works/${o.giftId}`)}" data-link>去设置独立地址</a></div>
-      ${o.refundStatus !== 'NONE' ? `<div class="notice" style="margin-top:14px">${esc(REFUND_TEXT[o.refundStatus])}。退款由运营人员通过原转账渠道手动退回，本系统不会自动转账。</div>` : o.can.refundRequest ? '<p class="muted" style="margin-top:14px">如需退款，可提交申请由运营人员人工处理（款项通过原转账渠道手动退回）。</p><div class="btn-row" style="margin-top:8px"><button class="btn small" type="button" id="refund">申请退款</button></div>' : ''}</div>`,
+    PENDING_REVIEW: `<div class="card"><p data-testid="order-pending"><b>付款信息已收到，正在等待运营人员核对。</b>运营人员会在收款记录里核对金额 <b>${esc(o.amountText)}</b> 和备注 <b>${esc(o.reference)}</b>，确认后这里会自动更新（通常当天，最长 72 小时）。</p><p class="muted">提交时间 ${esc(fmtDate(o.claimedAt))} · 最长核对到 ${esc(fmtDate(o.reviewExpiresAt))}。如果已完成转账，不需要重复付款。</p><div class="btn-row" style="margin-top:12px"><button class="btn small" type="button" id="order-refresh" data-testid="order-refresh">刷新状态</button><button class="btn small" type="button" id="copy-ref">复制订单号</button></div><p class="copybox" id="ref-fallback" hidden>${esc(o.reference)}</p>${o.channels?.length ? `<details style="margin-top:14px;padding-top:12px;border-top:2px dashed var(--border)"><summary class="muted" style="cursor:pointer">还没完成扫码转账？展开查看收款码</summary><p class="muted" style="margin:10px 0">请转账 <b>${esc(o.amountText)}</b> 并在转账备注里写上订单号 <b>${esc(o.reference)}</b>：</p><div class="grid2" style="margin-top:10px">${o.channels.map((c) => `<figure style="margin:0;text-align:center"><img src="${esc(c.qrUrl)}" alt="${esc(c.label)}收款码" style="width:100%;max-width:220px;border:2px solid var(--px-line);background:#fff"><figcaption style="margin-top:6px">${esc(c.label)}</figcaption></figure>`).join('')}</div></details>` : ''}<p class="muted" style="margin-top:10px">如误点提交或需撤回订单，${supportLine(cat)}</p></div>`,
+    PAID: `<div class="card"><p data-testid="order-paid">实付金额 <b>${esc(o.amountText)}</b> · 确认于 ${esc(fmtDate(o.paidAt))}</p><div class="btn-row" style="margin-top:12px">${o.refundStatus === 'REFUNDED' ? `<a class="btn" href="${href(`/works/${o.giftId}`)}" data-link>返回作品管理</a>` : `<a class="btn primary" href="${href(`/works/${o.giftId}`)}" data-link>去设置独立地址</a>`}</div>
+      ${refundNoticeHtml}</div>`,
     REJECTED: `<div class="notice error" data-testid="order-rejected"><b>没有核对到这笔转账。</b>${rNote ? `${esc(rNote)}。` : ''}如果你确实已经付款，${supportLine(cat)}</div><div class="btn-row"><a class="btn primary" href="${href(`/works/${o.giftId}`)}" data-link>返回作品页（可重新下单）</a><button class="btn" type="button" id="copy-ref">复制订单号</button></div><p class="copybox" id="ref-fallback" hidden>${esc(o.reference)}</p>`,
     EXPIRED: `<div class="notice" data-testid="order-expired">${o.claimedAt ? '核对超过了等待时间。你的付款记录还在，运营人员仍可以核对确认；' : '订单超过付款时间已关闭。如果你已经转账，请不要重复付款；'}${supportLine(cat)}</div><div class="btn-row"><a class="btn primary" href="${href(`/works/${o.giftId}`)}" data-link>返回作品页（可重新下单）</a><button class="btn" type="button" id="copy-ref">复制订单号</button></div><p class="copybox" id="ref-fallback" hidden>${esc(o.reference)}</p>`,
     CANCELED: `<div class="notice" data-testid="order-canceled">这笔订单尚未完成付款，现已关闭。如果还想升级付费保存版，可以返回作品页重新下单。</div><div class="btn-row"><a class="btn primary" href="${href(`/works/${o.giftId}`)}" data-link>返回作品页（可重新下单）</a><button class="btn" type="button" id="copy-ref">复制订单号</button></div><p class="copybox" id="ref-fallback" hidden>${esc(o.reference)}</p>`,
   }[st] || '';
   main.innerHTML = `<div class="wrap app" style="max-width:720px"><p><a href="${href(`/works/${o.giftId}`)}" data-link>← 作品管理</a></p><span class="chip">订单</span><h1>订单 <em>${esc(o.reference)}</em></h1>
     <p class="progress-note" data-testid="order-status" data-status="${esc(st)}">${esc(STATUS_TEXT[st] || st)}${o.refundStatus && o.refundStatus !== 'NONE' ? ` · ${esc(REFUND_TEXT[o.refundStatus])}` : ''}</p>
-    ${st === 'UNPAID' ? `<div class="notice"><b>人工核对说明：</b>转账后由运营人员核对金额与备注订单号，确认后自动生效（通常当天，最长 72 小时）。点下方「${esc(claimBtnText)}」仅提交核对，核对完成才算到账。</div>` : ''}${body}<div id="o-err" role="alert"></div></div>`;
+    ${st === 'UNPAID' ? `<div class="notice"><b>人工核对说明：</b>转账后由运营人员核对金额与备注订单号，确认后自动生效（通常当天，最长 72 小时）。点下方${esc(claimBtnRefs)}仅提交核对，核对完成才算到账。</div>` : ''}${body}<div id="o-err" role="alert"></div></div>`;
   $('#copy-ref')?.addEventListener('click', () => copyText(o.reference, $('[data-testid="order-reference"]') || $('#ref-fallback')));
   $('#order-refresh')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
@@ -730,11 +873,23 @@ export async function orderView(main, { orderId }) {
   }));
   $('#cancel')?.addEventListener('click', async (e) => {
     const btn = e.currentTarget;
-    if (!(await confirmDialog('取消这笔订单？', `如果你已经转账，请不要取消，回到页面点「${claimBtnText}」提交核对。`))) return;
+    if (!(await confirmDialog('取消这笔订单？', `如果你已经转账，请不要取消，回到页面点${claimBtnRefs}提交核对。`))) return;
     btn.disabled = true;
     try { await api('POST', `/orders/${o.id}/cancel`, {}); orderView(main, { orderId }); } catch (er) { btn.disabled = false; err(er.message); }
   });
-  $('#refund')?.addEventListener('click', async () => { if (!(await confirmDialog('申请退款？', '运营人员会人工处理；退款后独立地址会取消，保存期恢复为免费作品的期限。'))) return; try { await api('POST', `/orders/${o.id}/refund-request`, { reasonCode: 'buyer_request' }, { headers: { 'idempotency-key': uuid() } }); orderView(main, { orderId }); } catch (e) { err(e.message); } });
+  $('#refund')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!(await confirmDialog('申请退款？', '运营人员会人工处理；退款后独立地址会取消，保存期恢复为免费作品的期限。', '提交退款申请', '取消'))) return;
+    btn.disabled = true; btn.textContent = '正在提交…';
+    try {
+      await api('POST', `/orders/${o.id}/refund-request`, { reasonCode: 'buyer_request' }, { headers: { 'idempotency-key': uuid() } });
+      toast('已提交退款申请');
+      orderView(main, { orderId });
+    } catch (er) {
+      btn.disabled = false; btn.textContent = '申请退款';
+      err(er.message);
+    }
+  });
   if (st === 'PENDING_REVIEW') timer = setTimeout(() => { if (document.visibilityState === 'visible' && location.pathname.endsWith(o.id)) orderView(main, { orderId }); }, 15000);
 }
 
@@ -748,25 +903,27 @@ export async function opsView(main) {
   const call = (m, p, body, { raw = false } = {}) => fetch(`${BASE}/api/v1${p}`, { method: m, headers: { authorization: `Bearer ${tok}`, ...(body !== undefined && !raw ? { 'content-type': 'application/json' } : {}) }, body: body === undefined ? undefined : raw ? body : JSON.stringify(body) })
     .then(async (r) => { const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error?.message), { status: r.status }); return j.data; });
   const filter = sessionStorage.getItem('gift:ops:f') || 'PENDING_REVIEW';
-  const th = (hs) => `<thead><tr>${hs.map((h) => `<th style="text-align:left;padding:6px;border-bottom:1px solid var(--border)">${h}</th>`).join('')}</tr></thead>`;
+  const th = (hs) => `<thead><tr>${hs.map((h) => `<th>${h}</th>`).join('')}</tr></thead>`;
   try {
     const [orders, qr, jobs, met] = await Promise.all([call('GET', `/ops/orders${filter === 'all' ? '' : `?status=${filter}`}`), call('GET', '/ops/payqr'), call('GET', '/ops/jobs'), call('GET', '/ops/metrics')]);
     main.innerHTML = `<div class="wrap app"><h1 style="font-size:28px">运营台</h1><p class="muted">只显示状态、金额、订单号与失败阶段；不显示用户原话、照片或口令。</p>
       <section><h2 style="font-size:var(--fs-m)">转账订单（人工核对）</h2>
         <div class="notice ${qr.payment.enabled ? 'ok' : ''}">${qr.payment.enabled ? `付费版已开放 · 价格 ${esc(orders.price)} · 收款码：${qr.payment.channels.map((c) => ({ wechat: '微信', alipay: '支付宝' }[c])).join('、')}` : esc(qr.payment.reason)}</div>
         <p class="muted">核对方法：在微信/支付宝收款记录里找到<b>备注里的订单号</b>和<b>完全一致的金额</b>，再点「确认到账」。系统不会自动确认任何订单；退款只记录状态，钱要你在微信/支付宝里手动退回。</p>
-        <div class="btn-row">${[['PENDING_REVIEW', '待核对'], ['UNPAID', '待付款'], ['EXPIRED', '已超时'], ['PAID', '已确认'], ['REJECTED', '已拒绝'], ['all', '全部']].map(([k, l]) => `<button class="btn small ${filter === k ? 'primary' : ''}" data-f="${k}">${l}</button>`).join('')}
+        <div class="btn-row">${[['PENDING_REVIEW', '待核对'], ['UNPAID', '待付款'], ['EXPIRED', '已超时'], ['PAID', '已确认'], ['REJECTED', '已拒绝'], ['CANCELED', '已取消'], ['all', '全部']].map(([k, l]) => `<button class="btn small ${filter === k ? 'primary' : ''}" data-f="${k}">${l}</button>`).join('')}
           <form id="refq" style="display:flex;gap:8px"><input id="ref" type="text" placeholder="订单号" maxlength="6" style="width:110px;text-transform:uppercase" data-testid="ops-ref"><button class="btn small">查找</button></form></div>
-        <div class="card" style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--fs-s)" data-testid="ops-orders">${th(['订单号', '金额', '状态', '渠道', '下单', '提交付款', '买家', ''])}<tbody>
-        ${orders.items.length ? orders.items.map((o) => `<tr><td style="padding:6px;font-family:var(--mono);font-size:16px"><b>${esc(o.reference)}</b></td><td><b>${esc(o.amountText)}</b></td><td>${esc(STATUS_TEXT[o.paymentStatus] || o.paymentStatus)}${o.refundStatus !== 'NONE' ? `<br><span class="muted">${esc(REFUND_TEXT[o.refundStatus])}</span>` : ''}</td><td>${esc({ wechat: '微信', alipay: '支付宝' }[o.claimedChannel] || '')}</td><td>${esc(fmtDate(o.createdAt))}</td><td>${esc(fmtDate(o.claimedAt))}</td><td>${esc(o.ownerEmail || '')}</td>
+        <p class="muted mobile-only" style="margin-bottom:8px">左右滑动表格可查看完整列与操作按钮</p>
+        <div class="card" style="overflow-x:auto;max-width:100%"><table class="ops-table" data-testid="ops-orders">${th(['订单号', '金额', '状态', '渠道', '下单', '提交付款', '买家', ''])}<tbody>
+        ${orders.items.length ? orders.items.map((o) => `<tr><td style="font-family:var(--mono);font-size:16px"><b>${esc(o.reference)}</b></td><td><b>${esc(o.amountText)}</b></td><td>${esc(STATUS_TEXT[o.paymentStatus] || o.paymentStatus)}${o.refundStatus !== 'NONE' ? `<br><span class="muted">${esc(REFUND_TEXT[o.refundStatus])}</span>` : ''}</td><td>${esc({ wechat: '微信', alipay: '支付宝' }[o.claimedChannel] || '')}</td><td>${esc(fmtDate(o.createdAt))}</td><td>${esc(fmtDate(o.claimedAt))}</td><td>${esc(o.ownerEmail || '')}</td>
           <td><div class="btn-row">${o.paymentStatus !== 'PAID' && o.paymentStatus !== 'CANCELED' ? `<button class="btn small primary" data-confirm="${o.id}" data-ref="${esc(o.reference)}" data-amt="${esc(o.amountText)}" data-testid="ops-confirm-${esc(o.reference)}">确认到账</button>` : ''}${['UNPAID', 'PENDING_REVIEW', 'EXPIRED'].includes(o.paymentStatus) ? `<button class="btn small" data-reject="${o.id}">拒绝</button>` : ''}${o.paymentStatus === 'PAID' && o.refundStatus !== 'REFUNDED' ? `<button class="btn small" data-refund="${o.id}" data-ref="${esc(o.reference)}">标记已退款</button>` : ''}${o.refundStatus === 'REFUND_PENDING' ? `<button class="btn small ghost" data-refund-no="${o.id}">驳回退款申请</button>` : ''}</div></td></tr>`).join('') : '<tr><td colspan="8" style="padding:12px" class="muted">没有订单</td></tr>'}</tbody></table></div></section>
       <section style="padding-top:24px"><h2 style="font-size:var(--fs-m)">收款二维码</h2><div class="grid2">${['wechat', 'alipay'].map((c) => `<div class="card"><h3>${{ wechat: '微信支付', alipay: '支付宝' }[c]}</h3>${qr.channels[c].present ? `<img data-qr="${c}" alt="" style="max-width:200px;border:1px solid var(--border)"><p class="muted">${esc(qr.channels[c].file)} · ${Math.round(qr.channels[c].bytes / 1024)} KB · ${esc(fmtDate(qr.channels[c].updatedAt))}</p>` : '<p class="muted">未上传</p>'}
         <div class="btn-row"><label class="btn small">上传 PNG/JPEG<input type="file" accept="image/png,image/jpeg" data-up="${c}" hidden></label>${qr.channels[c].present ? `<button class="btn small ghost" data-rm="${c}">移除</button>` : ''}</div></div>`).join('')}</div>
         <p class="muted">也可以直接把文件放到服务器 ${esc(qr.dir)}/wechat.png 或 alipay.jpg。</p></section>
       <section style="padding-top:24px"><h2 style="font-size:var(--fs-m)">制作任务</h2>
       <p>有效试玩（排除内部测试）：${met.effectivePlaySessions} 次 / ${met.effectivePlayers} 人 · 公共样例 ${met.byContentKind.public_sample} · 自制 ${met.byContentKind.custom_free} · 付费 ${met.byContentKind.paid}</p>
-      <div class="card" style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:var(--fs-s)">${th(['任务', '状态', '阶段', '尝试', '错误', 'AI 调用 / 费用', '更新', ''])}<tbody>
-      ${jobs.items.map((j) => `<tr><td style="padding:6px">${esc(j.id)}</td><td>${esc(j.state)}</td><td>${esc(j.stage || '')}</td><td>${j.attempt}</td><td>${esc(j.errorCode || '')}</td><td>${j.costs.aiCalls ?? 0} / ¥${((j.costs.amountMinor ?? 0) / 100).toFixed(2)}</td><td>${esc(fmtDate(j.updatedAt))}</td><td>${j.state === 'FAILED' && j.retryable ? `<button class="btn small" data-r="${j.id}">重试</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>
+      <p class="muted mobile-only" style="margin-bottom:8px">左右滑动表格可查看完整列与操作按钮</p>
+      <div class="card" style="overflow-x:auto;max-width:100%"><table class="ops-table">${th(['任务', '状态', '阶段', '尝试', '错误', 'AI 调用 / 费用', '更新', ''])}<tbody>
+      ${jobs.items.map((j) => `<tr><td>${esc(j.id)}</td><td>${esc(j.state)}</td><td>${esc(j.stage || '')}</td><td>${j.attempt}</td><td>${esc(j.errorCode || '')}</td><td>${j.costs.aiCalls ?? 0} / ¥${((j.costs.amountMinor ?? 0) / 100).toFixed(2)}</td><td>${esc(fmtDate(j.updatedAt))}</td><td>${j.state === 'FAILED' && j.retryable ? `<button class="btn small" data-r="${j.id}">重试</button>` : ''}</td></tr>`).join('')}</tbody></table></div></section>
       <button class="btn small ghost" id="out" style="margin-top:16px">退出运营台</button></div>`;
     const again = () => opsView(main);
     $$('[data-f]').forEach((b) => b.addEventListener('click', () => { sessionStorage.setItem('gift:ops:f', b.dataset.f); again(); }));

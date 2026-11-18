@@ -304,7 +304,7 @@ def track():
     L.anchor('track_letter', 28, 18)       # letter table outside the south bend (the story supplies the sprite)
     L.anchor('track_sign', 3, 19)
     # answer-to-game walk-together: start and end are close enough that both people stay on screen
-    L.anchor('walk_companion', 28, 12); L.anchor('walk_end', 31, 12)
+    L.anchor('walk_companion', 28, 12); L.anchor('walk_end', 31, 8)
     L.spawn('from_gate', 3, 11, 'right')
     L.spawn('walk_start', 29, 13, 'up')
     L.spawn('at_finish', 31, 13, 'up')
@@ -347,19 +347,15 @@ def memory_path():
     """One long memory path for the 3-beat answer sample: handoff -> walk -> keepsake -> photo/letter."""
     L = Layout('memory_path', 54, 24, 'g')
     L.g(0, 11, 54, 3, 'p')
-    L.g(8, 8, 8, 3, 'p'); L.g(20, 8, 8, 3, 'p'); L.g(32, 8, 8, 3, 'p'); L.g(44, 8, 6, 3, 'p')
+    L.g(8, 8, 8, 3, 'p'); L.g(20, 8, 8, 3, 'p'); L.g(32, 8, 8, 3, 'p'); L.g(42, 8, 10, 3, 'p')
     for (x, y, k) in ((2, 3, 'tree_a'), (10, 3, 'tree_b'), (18, 3, 'tree_c'), (28, 3, 'tree_a'), (38, 3, 'tree_b'), (48, 3, 'tree_c'),
                       (3, 18, 'tree_b'), (12, 19, 'tree_c'), (23, 18, 'tree_a'), (34, 19, 'tree_b'), (46, 18, 'tree_c')):
         L.prop(k, x, y)
-    for (x, y) in ((7, 9), (19, 9), (31, 9), (43, 9)):
+    for (x, y) in ((7, 9), (19, 9), (31, 9), (41, 9)):
         L.prop('bench', x, y)
     L.prop('mailbox', 6, 12)
-    L.prop('finish_tape', 35, 8)
-    L.prop('keepsake_table', 43, 8)
-    L.prop('album_table', 47, 8)
-    L.prop('letter_table', 50, 8)
     L.anchor('beat_giver', 12, 10); L.anchor('cup_spot', 13, 11); L.anchor('beat_receiver', 15, 10)
-    L.anchor('walk_companion', 22, 10); L.anchor('walk_start', 23, 11); L.anchor('walk_end', 33, 11); L.anchor('finish_line', 35, 10)
+    L.anchor('walk_companion', 22, 10); L.anchor('walk_start', 23, 11); L.anchor('finish_line', 33, 10); L.anchor('walk_end', 37, 11)
     L.anchor('keepsake', 43, 10); L.anchor('photo_frame', 47, 10); L.anchor('final_letter', 50, 10)
     L.spawn('start', 4, 12, 'right')
     L.mood = 'day'

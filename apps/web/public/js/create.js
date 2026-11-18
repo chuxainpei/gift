@@ -3,7 +3,7 @@ import { DraftStore } from './draft-store.js';
 
 const CATS = [['library', '图书馆'], ['campus', '教室或校园'], ['park', '公园'], ['home', '家里'], ['street', '路上'], ['cafe', '吃饭或咖啡'], ['online', '网上'], ['other', '其他']];
 const catLabel = (c) => CATS.find((x) => x[0] === c)?.[1] ?? '其他';
-const srcLabel = (m, d) => m.source?.kind === 'text' ? `来自粘贴文字第 ${(m.source.paragraphIndex ?? 0) + 1} 段` : m.source?.kind === 'question' ? `来自问题 ${m.source.referenceId}` : m.source?.kind === 'photo_caption' ? '来自照片说明' : '你手动写下';
+const srcLabel = (m, d) => m.source?.kind === 'text' ? `来自粘贴文字第 ${(m.source.paragraphIndex ?? 0) + 1} 段` : m.source?.kind === 'question' ? '来自引导问题' : m.source?.kind === 'photo_caption' ? '来自照片说明' : '你手动写下';
 const STEPS = [['capture', '采集回忆'], ['memories', '整理记忆卡'], ['style', '布景与人物'], ['review', '确认并生成']];
 const memId = () => `mem_${uuid().replace(/-/g, '').slice(0, 16)}`;
 /** the route's scene names come from the server catalog, never hardcoded here */
@@ -137,6 +137,7 @@ function shell(main, draft, step, inner) {
   </div></div>`;
   const pvEl = $('#preview'), pvBtn = $('#pv-toggle'), pvBack = $('#pv-backdrop');
   const setPvOpen = (open) => {
+    if (open) $$('#toast .toast:not([data-has-action])').forEach((x) => x.remove());
     pvEl.classList.toggle('open', open);
     if (pvBack) pvBack.hidden = !open;
     if (pvBtn) { pvBtn.setAttribute('aria-expanded', String(open)); pvBtn.textContent = open ? '收起预览' : '预览'; }
@@ -296,7 +297,7 @@ function questionsPanel(p, store, qb) {
   const visible = (q) => q.id !== 'Q04' && (!q.condition || (q.condition.requires === 'hasMemory' && (store.view.memories || []).length));
   const qHtml = (q) => {
     const a = answerOf(q.id); const vals = a?.state === 'answered' ? [].concat(a.value?.optionId ? 'write_own' : a.value) : [];
-    return `<div class="q card" data-q="${q.id}"><div class="muted">${q.core ? '核心问题' : '可选问题'} · ${q.id}${q.multi ? (q.id === 'Q29' ? ' · 可多选' : ' · 最多选 3 项') : ''}</div>
+    return `<div class="q card" data-q="${q.id}"><div class="muted">${q.core ? '核心问题' : '可选问题'}${q.multi ? (q.id === 'Q29' ? ' · 可多选' : ' · 最多选 3 项') : ''}</div>
       <h3>${esc(q.text)}</h3>
       <div class="opts" role="group" aria-label="${esc(q.text)}">${q.options.map((o) => `<button type="button" class="opt" data-opt="${o.id}" aria-pressed="${vals.includes(o.id)}">${esc(o.label)}</button>`).join('')}</div>
       <div class="opts">${!q.multi ? `<button type="button" class="opt sub" data-own aria-pressed="${vals.includes('write_own')}">自己写</button>` : ''}<button type="button" class="opt sub" data-skip="not_sure" aria-pressed="${a?.state === 'skipped' && a.value === 'not_sure'}">记不清/不适用</button><button type="button" class="opt sub" data-skip="later" aria-pressed="${a?.state === 'skipped' && a.value === 'later'}">稍后再填</button></div>
@@ -314,7 +315,7 @@ function questionsPanel(p, store, qb) {
     const core = CORE_ORDER.map((id) => qs.find((q) => q.id === id)).filter(Boolean);
     if (!all) {
       const q = core[Math.min(idx, core.length - 1)];
-      p.innerHTML = `<p class="muted">第 ${Math.min(idx, core.length - 1) + 1} / ${core.length} 题 · 都可以跳过（“从哪里开始回忆”已经由入口选好了）</p>${qHtml(q)}
+      p.innerHTML = `<p class="muted">第 ${Math.min(idx, core.length - 1) + 1} / ${core.length} 题 · 都可以跳过</p>${qHtml(q)}
         <div class="btn-row"><button class="btn small" type="button" data-prev ${idx === 0 ? 'disabled' : ''}>上一题</button><button class="btn small" type="button" data-next data-testid="q-next">${idx >= core.length - 1 ? '完成' : '下一题'}</button><button class="btn small ghost" type="button" data-all>浏览全部 30 题</button></div>`;
     } else {
       const ch = qb.chapters;
@@ -363,6 +364,30 @@ function questionsPanel(p, store, qb) {
   paint();
 }
 
+function needsCoreCaptureGuide(store) {
+  const v = store.view;
+  const hasNames = !!(v.names?.recipient?.trim() && v.names?.sender?.trim());
+  const hasMem = (v.memories || []).some((m) => m.originalText?.trim());
+  return !(hasNames && hasMem);
+}
+function coreCaptureGuideHtml(store) {
+  return `<p class="muted" data-core-guide style="margin-bottom:10px"${needsCoreCaptureGuide(store) ? '' : ' hidden'}>别忘了也在上方填好双方称呼和那件小事的原话。<a href="#n-recipient" data-goto-top-fields style="text-decoration:underline;margin-left:4px">去填写 ↑</a></p>`;
+}
+function bindCoreCaptureGuide(p, store) {
+  p.querySelector('[data-goto-top-fields]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = !$('#n-recipient')?.value.trim() ? $('#n-recipient') : !$('#n-sender')?.value.trim() ? $('#n-sender') : $('#detail');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => target.focus({ preventScroll: true }), 300);
+    }
+  });
+  store.onChange(() => {
+    const g = p.querySelector('[data-core-guide]');
+    if (g) g.hidden = !needsCoreCaptureGuide(store);
+  });
+}
+
 // ---- photos
 function photoPanel(p, store, cat) {
   currentStore = store;
@@ -371,13 +396,14 @@ function photoPanel(p, store, cat) {
     store.draft.assets = d.assets;
     const assets = d.assets;
     const memories = store.view.memories || [];
-    p.innerHTML = `<div class="card"><h3>先选这张照片的用途</h3>
+    p.innerHTML = `${coreCaptureGuideHtml(store)}<div class="card"><h3>先选这张照片的用途</h3>
       <div class="opts" role="radiogroup">${[['memory_photo', '回忆照片'], ['character_reference', '角色参考'], ['place_reference', '地点/物件参考']].map(([k, l], i) => `<label class="check" style="min-height:44px"><input type="radio" name="purpose" value="${k}" ${i === 0 ? 'checked' : ''}> ${l}</label>`).join('')}</div>
       <p class="muted" id="purpose-note"></p>
       <div class="field"><label>上传图片 <span class="hint">JPEG / PNG / WebP，小于 10 MB</span></label><div class="btn-row" style="margin:6px 0 0;gap:12px"><label class="btn small file-btn">选择图片<input id="file" type="file" accept="image/jpeg,image/png,image/webp" data-testid="photo-input"></label><span class="muted" id="file-picked-note">可从手机相册或电脑选取</span></div></div>
       <div id="up-err" role="alert"></div>
       <p class="muted">没法打开相册或不想放照片？也完全可以只用文字：没有上传照片时，相册会使用一张对应的像素插画，并保留你的原话说明。</p></div>
       <div class="uploads${assets.length ? ' card' : ''}" id="uploads" style="margin-top:16px">${assets.map((a) => assetRow(a, memories)).join('') || '<p class="muted" style="padding:4px 0">还没有照片。</p>'}</div>`;
+    bindCoreCaptureGuide(p, store);
     const note = () => { const v = p.querySelector('[name=purpose]:checked').value; $('#purpose-note').textContent = v === 'memory_photo' ? '免费短篇最多 1 张回忆照片，会放进游戏相册；需要你补一句说明并调整裁切。' : v === 'character_reference' ? '角色参考会先保存在草稿里，完整礼物制作时才使用；免费短篇不会调用照片 AI，人物仍是你手选的模板人物。' : '地点/物件参考只帮你回忆和整理，首版不会照着照片还原地图。'; };
     p.querySelectorAll('[name=purpose]').forEach((r) => r.addEventListener('change', note)); note();
     $('#file').addEventListener('change', (e) => {
@@ -448,7 +474,8 @@ function assetRow(a, memories) {
   const purpose = { memory_photo: '回忆照片', character_reference: '角色参考', place_reference: '地点/物件参考' }[a.purpose];
   const st = { uploading: '上传未完成', processing: '处理中', ready: '已就绪', rejected: '未通过' }[a.state];
   const used = memories.find((m) => m.photoAssetId === a.id);
-  return `<div class="up" data-asset="${a.id}"><div>${a.previewUrl ? `<img class="thumb" src="${esc(a.previewUrl)}" alt="已上传的照片">` : '<div class="thumb"></div>'}</div><div>
+  const hasCropBox = a.state === 'ready' && a.purpose === 'memory_photo';
+  return `<div class="up${hasCropBox ? ' has-cropbox' : ''}" data-asset="${a.id}"><div class="up-thumb">${photoThumbHtml(a, '已上传的照片')}</div><div>
     <div><span class="badge">${purpose}</span> <span class="badge ${a.state === 'ready' ? 'ok' : a.state === 'rejected' ? 'warn' : ''}">${st}</span></div>
     ${a.state === 'rejected' ? `<p class="field-error">${esc(a.rejectReason === 'heic' ? '这张是 HEIC 格式，暂不支持' : '这张图片没有通过检查')}</p>` : ''}
     ${a.state === 'ready' && a.purpose === 'memory_photo' ? `<div class="cropbox" data-crop style="margin:10px 0"><img src="${esc(a.previewUrl)}" alt="裁切预览"></div>
@@ -484,7 +511,16 @@ function bindAsset(row, a) {
   const zi = row.querySelector('[data-z]'), xi = row.querySelector('[data-x]'), yi = row.querySelector('[data-y]');
   zi.value = z; xi.value = cx; yi.value = cy;
   const rect = () => { const w = maxW / z, h = maxH / z; const x = Math.min(1 - w, Math.max(0, cx - w / 2)), y = Math.min(1 - h, Math.max(0, cy - h / 2)); return { x, y, w, h }; };
-  const draw = () => { const r = rect(); const bw = box.clientWidth || 320; const scale = bw / (r.w * (a.width || 1)); img.style.width = `${(a.width || 1) * scale}px`; img.style.left = `${-r.x * (a.width || 1) * scale}px`; img.style.top = `${-r.y * (a.height || 1) * scale}px`; };
+  const draw = () => {
+    const r = rect();
+    const bw = box.clientWidth || 320;
+    const scale = bw / (r.w * (a.width || 1));
+    img.style.width = `${(a.width || 1) * scale}px`;
+    img.style.left = `${-r.x * (a.width || 1) * scale}px`;
+    img.style.top = `${-r.y * (a.height || 1) * scale}px`;
+    const thWrap = row.querySelector('.up-thumb');
+    if (thWrap) thWrap.innerHTML = photoThumbHtml({ ...a, crop: r }, '已上传的照片');
+  };
   img.complete ? draw() : img.addEventListener('load', draw);
   const syncAssetPatch = async (patch) => {
     try {
@@ -516,11 +552,12 @@ function textPanel(p, store) {
   const src = () => (store.view.sourceTexts || [])[0];
   const paint = () => {
     const s = src();
-    p.innerHTML = `<div class="card"><h3>粘贴或上传已经写好的文字</h3>
+    p.innerHTML = `${coreCaptureGuideHtml(store)}<div class="card"><h3>粘贴或上传已经写好的文字</h3>
       <div class="field"><label for="srctext">原文 <span class="hint">按空行分段，原文会完整保留</span> <span class="count" id="src-count"></span></label><textarea id="srctext" style="min-height:180px" data-testid="source-text">${esc(s?.text ?? '')}</textarea></div>
       <div class="btn-row"><label class="btn small" style="margin:0">上传 TXT / MD<input type="file" accept=".txt,.md,text/plain,text/markdown" hidden id="srcfile"></label><button class="btn small primary" type="button" id="split" data-testid="split">按空行分段</button></div>
       <div id="src-err" role="alert"></div><p class="muted" style="margin-top:8px">只按空行和明确的日期格式分段，不会“读懂”或改写你的文字。Markdown 当作普通文字显示，不加载其中的图片或链接。</p></div>
       <div id="paras" style="margin-top:16px">${s ? s.paragraphs.map((pp) => paraHtml(pp, store.view)).join('') : ''}</div>`;
+    bindCoreCaptureGuide(p, store);
     const ta = $('#srctext'); const cnt = () => { const n = cp(ta.value); $('#src-count').textContent = `${n}/8000`; $('#src-count').style.color = n > 8000 ? 'var(--error)' : ''; }; cnt(); ta.addEventListener('input', cnt);
     $('#srcfile').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;

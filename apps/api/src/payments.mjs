@@ -83,16 +83,16 @@ export function registerPayments({ on, repo, config, mailer, h }) {
   function orderView(o, { admin = false } = {}) {
     const st = paymentState(config);
     const open = ['UNPAID', 'PENDING_REVIEW'].includes(o.paymentStatus);
-    const claimBtnLabel = st.channels.length ? `我已用${st.channels.map((c) => SHORT[c]).join('或')}付款` : '我已付款';
+    const claimBtnRefs = st.channels.length ? st.channels.map((c) => `「我已用${SHORT[c]}付款」`).join('或') : '「我已付款」';
     const v = {
       id: o.id, quoteId: o.quoteId, giftId: o.giftId, productId: o.productId, reference: o.reference, amountMinor: o.amountMinor, currency: o.currency, amountText: yuan(o.amountMinor),
       channel: o.channel, paymentStatus: o.paymentStatus, refundStatus: o.refundStatus, claimedChannel: o.claimedChannel, claimedAt: o.claimedAt, paidAt: o.paidAt,
       payExpiresAt: o.payExpiresAt, reviewExpiresAt: o.reviewExpiresAt, reviewedAt: o.reviewedAt, canceledAt: o.canceledAt, refundRequestedAt: o.refundRequestedAt, refundedAt: o.refundedAt, createdAt: o.createdAt,
-      reviewNote: ['REJECTED'].includes(o.paymentStatus) || admin ? o.reviewNote : null,
+      reviewNote: ['REJECTED'].includes(o.paymentStatus) || o.refundStatus === 'REFUND_REJECTED' || admin ? o.reviewNote : null,
       manualReview: true,
-      notice: `转账后由运营人员在收款记录里核对金额与备注订单号，确认后自动生效（通常当天，最长 72 小时）。点「${claimBtnLabel}」仅提交核对，核对完成才算到账。`,
+      notice: `转账后由运营人员人工核对金额与备注订单号，确认后自动生效（通常当天，最长 72 小时）。点${claimBtnRefs}仅提交核对，核对完成才算到账。`,
       channels: open ? st.channels.map((c) => ({ channel: c, label: PAY_CHANNELS[c], shortLabel: SHORT[c], qrUrl: `${B}/api/v1/orders/${o.id}/qr/${c}` })) : [],
-      instructions: open ? [`用${st.channels.map((c) => SHORT[c]).join('或')}扫码，金额填写 ${yuan(o.amountMinor)}（必须一致）`, `在转账备注 / 留言里写上订单号 ${o.reference}`, `转账完成后回到本页，点下方「${claimBtnLabel}」`] : [],
+      instructions: open ? [`用${st.channels.map((c) => SHORT[c]).join('或')}扫码，金额填写 ${yuan(o.amountMinor)}（必须一致）`, `在转账备注 / 留言里写上订单号 ${o.reference}`, `转账完成后回到本页，点下方${claimBtnRefs}`] : [],
       can: { claim: o.paymentStatus === 'UNPAID', cancel: o.paymentStatus === 'UNPAID', refundRequest: o.paymentStatus === 'PAID' && o.refundStatus === 'NONE' },
     };
     if (admin) { v.ownerId = o.ownerId; v.log = repo.orderLog(o.id); const a = repo.actor(o.ownerId); v.ownerEmail = a?.email ? a.email.replace(/^(.).*?(@.*)$/, '$1***$2') : null; }
