@@ -51,7 +51,7 @@
    "id": "c2",
    "period": "同一天",
    "title": "最后一块饼干",
-   "goal": "带走书边那块饼干，再读最后那封信。"
+   "goal": "带走书边那块饼干，再读一遍结尾信。"
   }
  ],
  "items": [
@@ -186,7 +186,7 @@
    "id": "s03",
    "chapter": "c2",
    "scene": "s02_library",
-   "title": "读完最后一封信",
+   "title": "读结尾信",
    "hint": "长桌另一头还压着一封信，走过去看看。",
    "trigger": {
     "type": "interact",

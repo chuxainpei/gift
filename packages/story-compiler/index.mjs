@@ -169,10 +169,10 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
         ? `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}`
         : '收好书页边的那张小卡';
     const c2Goal = isCookie
-      ? sys('chapters[c2].goal', '带走书边那块饼干，再读最后那封信。')
+      ? sys('chapters[c2].goal', '带走书边那块饼干，再读一遍结尾信。')
       : objectLabel
-        ? sys('chapters[c2].goal', `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}，再读最后那封信。`)
-        : sys('chapters[c2].goal', '收好书页边的那张小卡，再读最后那封信。');
+        ? sys('chapters[c2].goal', `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}，再读一遍结尾信。`)
+        : sys('chapters[c2].goal', '收好书页边的那张小卡，再读一遍结尾信。');
     const lines1 = [
       { speaker: 'recipient', text: sys('steps[s01].lines[0]', '靠窗的长桌上摊着一本书，书页里夹着{sender}留给我的便条。') },
       ...memoryLines('steps[s01].lines.memory', 'sender'),
@@ -210,7 +210,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       steps: [
         { id: 's01', chapter: 'c1', scene: S, title: '看看桌上摊开的书', hint: '顺着过道往前走，靠窗那张长桌边摊开着一本书。', trigger: { type: 'interact', target: 'open_book' }, lines: lines1, reward: ['note'] },
         { id: 's02', chapter: 'c2', scene: S, title: s02Title, hint: '就在摊开的书旁边，走过去看看。', trigger: { type: 'interact', target: keepId }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
-        { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '长桌另一头还压着一封信，走过去看看。', trigger: { type: 'interact', target: 'library_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
+        { id: 's03', chapter: 'c2', scene: S, title: '读结尾信', hint: '长桌另一头还压着一封信，走过去看看。', trigger: { type: 'interact', target: 'library_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
       ],
       albumTheme: 'library',
       itemDesc: '{sender}夹在书页里的便条。',
@@ -234,7 +234,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       start: { scene: S, spawn: 'from_gate' },
       chapters: [
         { id: 'c1', period: periodText('最后一圈'), title: '操场边的跑道', goal: sys('chapters[c1].goal', '跑道边有人在等你，走过去说句话。') },
-        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '走到东边的终点线，再读长椅上的信。') },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '走到东边的终点线，再读一遍结尾信。') },
       ],
       scenes: [{
         id: S, name: '操场 · 最后一圈', layout: 'track', music: 'theme', exits: [],
@@ -247,7 +247,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       steps: [
         { id: 's01', chapter: 'c1', scene: S, title: '走过去，和{sender}说句话', hint: '沿着跑道往北走，{sender}就在跑道边等你。', trigger: { type: 'interact', target: 'sender_track' }, lines: lines1, reward: ['note'] },
         { id: 's02', chapter: 'c2', scene: S, title: '走完最后一小段', hint: '终点线在东边的直道上，那面小旗就是。', trigger: { type: 'interact', target: 'finish_line' }, requires: ['s01'], lines: lines2, reward: ['memory_01'] },
-        { id: 's03', chapter: 'c2', scene: S, title: '读完最后一封信', hint: '信在跑道外侧的长椅旁边。', trigger: { type: 'interact', target: 'track_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '长椅旁的桌上放着一封信，信封上写着：给{recipient}。' }] },
+        { id: 's03', chapter: 'c2', scene: S, title: '读结尾信', hint: '信在跑道外侧的长椅旁边。', trigger: { type: 'interact', target: 'track_letter' }, requires: ['s02'], lines: [{ speaker: 'recipient', text: '长椅旁的桌上放着一封信，信封上写着：给{recipient}。' }] },
       ],
       albumTheme: 'track',
       itemDesc: '{sender}在跑道边递过来的便条。',
@@ -272,7 +272,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       start: { scene: S1, spawn: 'start' },
       chapters: [
         { id: 'c1', period: periodText('那天之前'), title: '家门口的信箱', goal: sys('chapters[c1].goal', '打开信箱，读一读{sender}留下的便条。') },
-        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', objectLabel && hasShortObj ? `找到长椅旁的${escUser(objectLabel)}，再读完最后的信。` : '找到长椅旁的那件纪念物，再读完最后的信。') },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', objectLabel && hasShortObj ? `找到长椅旁的${escUser(objectLabel)}，再读一遍结尾信。` : '找到长椅旁的那件纪念物，再读一遍结尾信。') },
       ],
       scenes: [
         {
@@ -300,7 +300,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
         { id: 's01', chapter: 'c1', scene: S1, title: '看看家门口的信箱', hint: '信箱就在家门口小路的右边，走过去看看。', trigger: { type: 'interact', target: 'mailbox' }, lines: open1, reward: ['note'] },
         { id: 's02', chapter: 'c1', scene: S1, title: '沿着东边的小路去公园', hint: '顺着中间的大路一直向东，过桥就是公园。', trigger: { type: 'enter', target: S2 } },
         { id: 's03', chapter: 'c2', scene: S2, title: objectLabel ? `看看长椅旁的${escUser(cps(objectLabel).slice(0, 10).join(''))}` : '看看长椅旁的小盒子', hint: '长椅就在小路左边，走过去看看。', trigger: { type: 'interact', target: 'keepsake' }, lines: keepsake, reward: ['memory_01'] },
-        { id: 's04', chapter: 'c2', scene: S2, title: '读完最后一封信', hint: '信放在池塘边的小桌上。', trigger: { type: 'interact', target: 'final_letter' }, requires: ['s03'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
+        { id: 's04', chapter: 'c2', scene: S2, title: '读结尾信', hint: '信放在池塘边的小桌上。', trigger: { type: 'interact', target: 'final_letter' }, requires: ['s03'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }] },
       ],
       albumTheme: ALBUM_THEME_BY_CATEGORY[memory.sceneCategory] ?? 'bench',
       itemDesc: '{sender}留在信箱里的便条。',

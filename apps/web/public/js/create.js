@@ -149,7 +149,7 @@ function shell(main, draft, step, inner) {
   document.addEventListener('keydown', onEsc);
   const store = new DraftStore(draft, $('#save-state'));
   onLeave(async () => { document.removeEventListener('keydown', onEsc); await store.flush(); store.destroy(); });
-  const paint = () => { pvEl.innerHTML = previewHtml(store.view); };
+  const paint = () => { pvEl.innerHTML = previewHtml(store.view, step); };
   store.onChange(paint); paint();
   return store;
 }
@@ -157,7 +157,7 @@ function readyCount(d) {
   const ns = namesOf(d);
   return (d.memories || []).filter((m) => m.confirmed && m.originalText?.trim() && !isGenericDetail(m.originalText, ns)).length;
 }
-function previewHtml(d) {
+function previewHtml(d, step) {
   const n = readyCount(d);
   const mem = (d.memories || []).filter((m) => m.originalText?.trim());
   const hasConfirmedGeneric = !n && mem.some((m) => m.confirmed);
@@ -165,7 +165,7 @@ function previewHtml(d) {
   const unsaved = rawDetail && !mem.some((m) => m.originalText.trim() === rawDetail) ? rawDetail : '';
   const unsavedObj = document.querySelector('#obj')?.value?.trim() || '';
   return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0">预览 <span class="muted" style="font-weight:400">只显示你写下的内容</span></h3><button type="button" class="btn small mobile-only" data-pv-close>收起</button></div>
-    <p class="progress-note" data-testid="ready-note">${n ? `已收集 ${n} 段回忆，可以试玩` : hasConfirmedGeneric ? '已勾选的记忆卡还缺一点具体细节（在“整理记忆卡”里补充）' : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : unsaved ? '刚写下一段回忆，点下一步会自动收进记忆卡' : '再写一句你记得的小事，就能放进这张地图。'}</p>
+    <p class="progress-note" data-testid="ready-note">${n ? (step === 'review' ? `已收集 ${n} 段回忆，可以生成免费短篇了` : `已收集 ${n} 段回忆，可以去确认并生成`) : hasConfirmedGeneric ? '已勾选的记忆卡还缺一点具体细节（在“整理记忆卡”里补充）' : mem.length ? '记忆卡还没确认（在“整理记忆卡”里确认）' : unsaved ? '刚写下一段回忆，点下一步会自动收进记忆卡' : '再写一句你记得的小事，就能放进这张地图。'}</p>
     <div class="pv-card"><div class="src">称呼</div>${d.names?.recipient ? `给 <b>${esc(d.names.recipient)}</b>` : '<span class="muted">对方的称呼还没填</span>'} · ${d.names?.sender ? `来自 <b>${esc(d.names.sender)}</b>` : '<span class="muted">你的称呼还没填</span>'}</div>
     ${mem.map((m) => `<div class="pv-card"><div class="src">${esc(srcLabel(m))} · ${m.confirmed ? '已确认' : '未确认'}</div>“${esc(m.originalText)}”${m.objectLabel ? `<div class="src">物件：${esc(m.objectLabel)}</div>` : ''}</div>`).join('')}
     ${unsaved ? `<div class="pv-card"><div class="src">刚写下（点下一步自动收进记忆卡）</div>“${esc(unsaved)}”${unsavedObj ? `<div class="src">物件：${esc(unsavedObj)}</div>` : ''}</div>` : ''}
@@ -202,7 +202,7 @@ export async function captureView(main, { draftId }) {
     <div class="btn-row desk-only" style="margin-top:24px"><a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-step-to="/create/${draft.id}/memories" data-link data-testid="next-memories">下一步：整理记忆卡</a></div>`);
   bottomCta(main, `<a class="btn primary" href="${href(`/create/${draft.id}/memories`)}" data-step-to="/create/${draft.id}/memories" data-link>下一步：整理记忆卡</a>`);
   const v = () => store.view;
-  const refreshPreview = () => { const pv = $('#preview'); if (pv) pv.innerHTML = previewHtml(v()); };
+  const refreshPreview = () => { const pv = $('#preview'); if (pv) pv.innerHTML = previewHtml(v(), 'capture'); };
   // names
   const nr = $('#n-recipient'), ns = $('#n-sender'), detailEl = $('#detail'), objEl = $('#obj'), unsavedNote = $('#unsaved-detail-note');
   nr.value = v().names?.recipient ?? ''; ns.value = v().names?.sender ?? '';
@@ -295,6 +295,7 @@ function questionsPanel(p, store, qb) {
   const answerOf = (qid) => (store.view.answers || []).find((a) => a.questionId === qid);
   const setAnswer = (qid, a) => { const list = (store.view.answers || []).filter((x) => x.questionId !== qid); if (a) list.push({ questionId: qid, ...a }); store.set({ answers: list }); };
   const visible = (q) => q.id !== 'Q04' && (!q.condition || (q.condition.requires === 'hasMemory' && (store.view.memories || []).length));
+  const coreQs = () => CORE_ORDER.map((id) => qb.questions.filter(visible).find((q) => q.id === id)).filter(Boolean);
   const qHtml = (q) => {
     const a = answerOf(q.id); const vals = a?.state === 'answered' ? [].concat(a.value?.optionId ? 'write_own' : a.value) : [];
     return `<div class="q card" data-q="${q.id}"><div class="muted">${q.core ? '核心问题' : '可选问题'}${q.multi ? (q.id === 'Q29' ? ' · 可多选' : ' · 最多选 3 项') : ''}</div>
@@ -316,7 +317,7 @@ function questionsPanel(p, store, qb) {
     if (!all) {
       const q = core[Math.min(idx, core.length - 1)];
       p.innerHTML = `<p class="muted">第 ${Math.min(idx, core.length - 1) + 1} / ${core.length} 题 · 都可以跳过</p>${qHtml(q)}
-        <div class="btn-row"><button class="btn small" type="button" data-prev ${idx === 0 ? 'disabled' : ''}>上一题</button><button class="btn small" type="button" data-next data-testid="q-next">${idx >= core.length - 1 ? '完成' : '下一题'}</button><button class="btn small ghost" type="button" data-all>浏览全部 30 题</button></div>`;
+        <div class="btn-row"><button class="btn small" type="button" data-prev ${idx === 0 ? 'disabled' : ''}>上一题</button><button class="btn small" type="button" data-next data-testid="q-next">${idx >= core.length - 1 ? '完成，去整理记忆卡' : '下一题'}</button><button class="btn small ghost" type="button" data-all>浏览全部 30 题</button></div>`;
     } else {
       const ch = qb.chapters;
       const isOpen = (id) => (openChapters.size ? openChapters.has(id) : id === 'A');
@@ -326,7 +327,19 @@ function questionsPanel(p, store, qb) {
   };
   const bind = () => {
     p.querySelector('[data-prev]')?.addEventListener('click', () => { idx = Math.max(0, idx - 1); paint(); });
-    p.querySelector('[data-next]')?.addEventListener('click', () => { if (idx >= CORE_ORDER.length - 1) toast('快速问题完成。可以去整理记忆卡了'); idx = Math.min(CORE_ORDER.length - 1, idx + 1); paint(); });
+    p.querySelector('[data-next]')?.addEventListener('click', async (e) => {
+      // 最后一题：真的走出去，而不是弹一句提示又把按钮留在原地
+      const core = coreQs();
+      if (idx >= core.length - 1) {
+        e.currentTarget.disabled = true;
+        toast('快速问题完成，去整理记忆卡吧');
+        await store.flush().catch(() => { /* 保存失败时 pending 会留在本地，仍然可以往下走 */ });
+        go(`/create/${store.draft.id}/memories`);
+        return;
+      }
+      idx = Math.min(core.length - 1, idx + 1);
+      paint();
+    });
     p.querySelector('[data-all]')?.addEventListener('click', () => { all = true; paint(); });
     p.querySelector('[data-core]')?.addEventListener('click', () => { all = false; paint(); });
     for (const box of $$('[data-q]', p)) {

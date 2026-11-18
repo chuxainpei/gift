@@ -538,6 +538,9 @@ async function learnVersion(giftId) {
   try { const L = await api('GET', `/gifts/${giftId}/letter`); setVer(giftId, L.versionId); return L.versionId; } catch { return null; }
 }
 
+// 链接被截断 / 作品已删除时给收礼人的同一句话：封面卡片、stale 兜底、接口 404 兜底都复用这一句
+const NOT_FOUND_TEXT = '链接可能被截断了，请让送礼人把整条链接再发一次。';
+
 const DEFAULT_FRAMES = new Set([
   '你说的这件小事，我一直记着。',
   '这段回忆，我想好好留给你。',
@@ -558,7 +561,16 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   onLeave(() => { document.getElementById('topbar').hidden = false; document.getElementById('foot').hidden = false; });
   let c;
   if (!giftId) c = { state: 'not_found', isOwner: false };
-  else try { c = await api('GET', `/gifts/${giftId}/cover`); } catch (e) { main.innerHTML = `<div class="wrap gift-cover"><h1 style="font-size:28px">暂时打不开</h1><p class="muted">${esc(e.message)}</p><button class="btn" id="cv-retry">重试</button></div>`; $('#cv-retry').addEventListener('click', () => giftCoverView(main, { giftId })); return; }
+  else try { c = await api('GET', `/gifts/${giftId}/cover`); } catch (e) {
+    // 链接被截断 / 作品已删除时接口直接 404，这是收礼人最常见的断点：同样要给一句可执行的下一步，而不是只有一句结论
+    const gone = e?.status === 404 || e?.status === 410;
+    const title = gone ? '链接打不开' : '暂时打不开';
+    const msg = gone ? NOT_FOUND_TEXT : e.message;
+    document.title = `${title} · 我记忆里的可爱的你`;
+    main.innerHTML = `<div class="wrap gift-cover"><h1 style="font-size:28px">${esc(title)}</h1><p class="muted">${esc(msg)}</p><div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" id="cv-retry">重试</button>${gone ? `<a class="btn" href="${href('/')}" data-link data-testid="cover-home">看看这是什么</a>` : ''}</div></div>`;
+    $('#cv-retry').addEventListener('click', () => giftCoverView(main, { giftId }));
+    return;
+  }
   // 作者自己打开这份礼物时，所有状态都要用第二人称：作者就是设口令、收起分享的那个人，
   // 不能让他读到「输入对方告诉你的口令」「送礼人已收起分享」这类指代自己的第三人称
   const isOwner = !!c.isOwner;
@@ -572,8 +584,8 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   const ownerNotOpen = !!(isOwner && c.state === 'not_open' && !stale);
   // 作者在 locked 态下把「返回作品管理」放到表单里，底部就不再重复一条同样的链接
   const ownerBackInline = isOwner && c.state === 'locked';
-  // 收礼人点进来的过期 / 停用链接到这里就断了，得给一句可执行的下一步，而不是只有一句结论
-  const deadEnd = c.state === 'expired' || c.state === 'disabled';
+  // 收礼人点进来的过期 / 停用 / 不存在的链接到这里就断了，得给一句可执行的下一步，而不是只有一句结论
+  const deadEnd = ['expired', 'disabled', 'not_found'].includes(c.state);
   const recedeHint = '<p class="muted" style="margin:8px 0 0">如果这是刚收到的链接，可以问问送礼人有没有新的链接。</p>';
   const coverTitle = stale && c.state === 'not_open'
     ? '分享已收起'
@@ -586,7 +598,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
         expired: '链接已过保存期',
       }[c.state] || '暂时打不开');
   const neutral = {
-    not_found: '没有找到这份礼物，请核对收到的链接是否完整。',
+    not_found: NOT_FOUND_TEXT,
     not_open: '这份礼物还没有开放，等送礼人开启分享后就能打开。',
     disabled: isOwner
       ? '你已经停用了这份礼物，回到作品管理可以重新启用；已经分享出去的链接也会一起恢复。'
@@ -614,7 +626,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
     : {
         not_open: '送礼人已收起分享，这份礼物目前暂时无法打开。',
         disabled: '送礼人暂时收起了这份礼物，目前无法继续打开。',
-      })[c.state] || '这份礼物已经过了保存期，目前无法继续打开。';
+      })[c.state] || (c.state === 'not_found' ? NOT_FOUND_TEXT : '这份礼物已经过了保存期，目前无法继续打开。');
   const staleNote = stale && c.state === 'locked'
     ? `<div class="notice" role="alert" data-testid="auth-stale">${isOwner ? '你更新了口令，旧口令打开的页面需要重新输入。' : '送礼人更新了口令，请输入新口令重新打开。'}</div>`
     : '';
@@ -629,13 +641,13 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
         : '输入对方告诉你的口令。游戏里配有轻柔音乐，点「开始」后才会播放。'}</p>${unlockForm}${isOwner
         ? `<div class="btn-row" style="justify-content:center;margin-top:10px"><a class="btn" href="${href(`/works/${giftId}`)}" data-link data-testid="cover-back-works">返回作品管理</a></div>`
         : ''}`
-      : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
+      : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
       : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || (ownerNotOpen ? ownerNotOpenText : neutral[c.state]) || '暂时打不开。')}</p>${c.state === 'not_open' ? (ownerNotOpen
           ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn primary" href="${href(`/works/${giftId}`)}#work-share-sec" data-link data-testid="cover-go-share">去开启分享</a><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>`
           : '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>') : deadEnd
           ? (isOwner
               ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn" href="${href('/works')}" data-link data-testid="cover-back-works">回到我的作品</a></div>`
-              : `${recedeHint}<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn" href="${href('/')}" data-link data-testid="cover-home">看看这是什么</a></div>`)
+              : `${c.state === 'not_found' ? '' : recedeHint}<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn" href="${href('/')}" data-link data-testid="cover-home">看看这是什么</a></div>`)
           : ''}</div>`}
     ${isOwner && !ownerBackInline ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
   $('#pw-toggle')?.addEventListener('click', (e) => {
@@ -698,7 +710,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
         return `<p${isSignOff ? ' style="text-align:right;margin-bottom:0"' : ''}>${esc(p).replace(/\n/g, '<br>')}</p>`;
       }).join('');
       main.innerHTML = `<div class="wrap gift-cover" data-testid="direct-letter" data-version-id="${esc(L.versionId)}"><div class="letter-paper">
-        <div class="muted" style="letter-spacing:.14em;font-size:12px;margin-bottom:${isDefaultLetter ? '6px' : '14px'}">写在最后的一封信</div>
+        <div class="muted" style="letter-spacing:.14em;font-size:12px;margin-bottom:${isDefaultLetter ? '6px' : '14px'}">结尾信</div>
         ${isDefaultLetter ? `<div class="muted" style="font-size:13px;margin-bottom:14px">（默认收尾寄语 · ${isOwner ? '你' : '对方'}亲手写下的回忆原话保存在场景与相册里）</div>` : ''}
         <div class="letter-paper-body">${letterParas}</div>
       </div>

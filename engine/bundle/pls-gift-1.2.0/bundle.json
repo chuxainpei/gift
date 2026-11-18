@@ -1,10 +1,10 @@
 {
  "templateVersion": "pls-gift-1.2.0",
- "engineSourceHash": "b9d3c354e5fdb28b03a6953af7c38bb8480b071282f46f62bc54543500434dd6",
+ "engineSourceHash": "e6b1ed1191e4f07f17a4a87a7327ff22790fdbd12fc3c80db5ab77e3e69358d3",
  "files": [
   {
-   "file": "app/index-BZwULWyG.js",
-   "sha256": "75243c2c7c3c0b6d5053625fdd9c09e0c09122bce5eec794a0ff8e3ae26d3e67"
+   "file": "app/index-BFQQAy-l.js",
+   "sha256": "d56d1030cf623ba06eba9495c31a842294cde6fc95fe210fe251fd9cded6515b"
   },
   {
    "file": "app/index-DnRmOAqL.css",
@@ -12,8 +12,8 @@
   },
   {
    "file": "index.html",
-   "sha256": "a279ee5f60974c66f6f6ec324dbaa4d5295a381fdb7f8dbe6820277033752cb4"
+   "sha256": "063aaf87bdc52da854157204b3d402b0110bdc3d93065b26583706b750334b8a"
   }
  ],
- "bundleHash": "3ed10dc7cabac2c817a9a52bc45683355395775a3fd2de994a97c42d02daea45"
+ "bundleHash": "7555237a178a0718e32ce365c14bbbd3ce88c341e33a39bf173c2ee930bb6aa4"
 }

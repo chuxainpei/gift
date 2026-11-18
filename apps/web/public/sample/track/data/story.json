@@ -51,7 +51,7 @@
    "id": "c2",
    "period": "同一天",
    "title": "慢一点的散步",
-   "goal": "走到东边的终点线，再读长椅上的信。"
+   "goal": "走到东边的终点线，再读一遍结尾信。"
   }
  ],
  "items": [
@@ -196,7 +196,7 @@
    "id": "s03",
    "chapter": "c2",
    "scene": "s03_track",
-   "title": "读完最后一封信",
+   "title": "读结尾信",
    "hint": "信在跑道外侧的长椅旁边。",
    "trigger": {
     "type": "interact",

@@ -17,7 +17,7 @@ export interface WorldHost {
   markerTarget(): { kind: 'it' | 'exit'; id: string } | null;
   onFocus(it: Interactable | null, labelOverride?: string, isMainTarget?: boolean): void;
   onTapInteract(): void;
-  onNearTapHint(): void;
+  onNearTapHint(label?: string): void;
   onMoved(): void;
   onReady(sc: WorldScene): void;
   font: string;
@@ -131,13 +131,14 @@ export class WorldScene extends Phaser.Scene {
       for (const it of this.its) {
         const r = it.rect;
         if (wx >= r.x - 6 && wx <= r.x + r.w + 6 && wy >= Math.min(r.y, it.top) - 4 && wy <= r.y + r.h + 6) {
+          const act = this.actLabelFor(it);
           if (this.distTo(r) <= 13) {
             this.focus = it;
-            const act = this.actLabelFor(it), main = this.host.isStepTarget(it.def.id);
+            const main = this.host.isStepTarget(it.def.id);
             this.lastFocusKey = `${it.def.id}:${act}:${main}`;
             this.host.onFocus(it.def, act, main);
             this.host.onTapInteract();
-          } else this.host.onNearTapHint();
+          } else this.host.onNearTapHint(act);
           return;
         }
       }

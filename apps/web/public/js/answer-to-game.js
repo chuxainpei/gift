@@ -624,7 +624,7 @@ export async function answerPlanView(main, { draftId }) {
         <p>开场：<b>${esc(p.presentation.openingFrameLabel || '平常的一天')}</b></p>
         <p data-testid="answer-plan-layout">成品布景：<b>${esc(p.presentation.sharedLayoutLabel || '默认布景')}</b>${multiBeats ? '（各幕共用）' : ''}</p>
         <p>光照：<b>${esc(p.presentation.lightingLabel || '默认')}</b></p>
-        <p>结尾的信：</p><p style="white-space:pre-wrap">${esc(endingPreview)}</p>
+        <p>结尾信：</p><p style="white-space:pre-wrap">${esc(endingPreview)}</p>
       </section>
     </div>
 

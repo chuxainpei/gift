@@ -102,7 +102,7 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
   };
   const firstLine = blocks[0]?.split('\n')[0]?.trim() ?? '';
   const hasSalutation = Boolean(firstLine && (salPrefixRe.test(firstLine) || (to && firstLine.startsWith(to)) || /^[A-Za-z0-9\u4e00-\u9fa5_·\s]{1,24}[：:,，]$/.test(firstLine)));
-  const headerHtml = hasSalutation ? '<div class="letter-kicker">写在最后</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
+  const headerHtml = hasSalutation ? '<div class="letter-kicker">结尾信</div>' : `<h2>给 ${esc(to)} 的信</h2>`;
   const paras = blocks.map((p, idx) => {
     const isSignOff = idx === blocks.length - 1 && idx > 0 && isSignoffBlock(p);
     return `<p${isSignOff ? ' class="letter-signoff"' : ''}>${esc(p).replace(/\n/g, '<br/>')}</p>`;

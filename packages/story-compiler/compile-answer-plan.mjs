@@ -75,7 +75,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const scTpl = pickTpl('sender', 't_short_navy');
   const openingFrameId = plan.presentation?.openingFrameId ?? 'frame_everyday';
   const chapterOne = { id: 'c1', period: OPENING_PERIODS[openingFrameId] ?? '那件事', title: beat.propLabel ? escUser(beat.propLabel) : '那天的回忆', goal: '' };
-  const chapterTwo = { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完{sender}留给你的信。' };
+  const chapterTwo = { id: 'c2', period: '写给你', title: '结尾信', goal: '读完{sender}写给你的结尾信。' };
   const diagnostics = { compiler: ANSWER_STORY_COMPILER_VERSION, planCompiler: ANSWER_COMPILER_VERSION, templateVersion: plan.templateVersion ?? ANSWER_TEMPLATE_VERSION,
     planSchema: plan.planSchema, planHash: null, mapping: [], systemText: [], visualAction: beat.recipeId, album: { kind: 'generic-illustration-labelled', count: 0 } };
   const sys = (where, text) => { diagnostics.systemText.push({ where, text }); return text; };
@@ -164,7 +164,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     multiStart = { scene: 'memory_path', spawn: 'start' };
     multiChapters = [
       { id: 'c1', period: `${cnCount}件事`, title: chapterOneTitle, goal: sys('chapters[c1].goal', `沿着这条路，把我们记得的${cnCount}件小事一件件走回来。`) },
-      { id: 'c2', period: '写给你', title: '最后一封信', goal: '读完{sender}留给你的信。' },
+      { id: 'c2', period: '写给你', title: '结尾信', goal: '读完{sender}写给你的结尾信。' },
     ];
     multiSteps = plan.beats.map((b, i) => {
       const stepId = `s${i + 1}`;
@@ -204,7 +204,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
         reward: i === 0 ? ['note', `memory_0${i + 1}`] : [`memory_0${i + 1}`],
       };
     });
-    multiSteps.push({ id: 's_final', chapter: 'c2', scene: 'memory_path', title: '读完最后一封信', hint: '信在路的尽头，走过去看看。',
+    multiSteps.push({ id: 's_final', chapter: 'c2', scene: 'memory_path', title: '读结尾信', hint: '信在路的尽头，走过去看看。',
       trigger: { type: 'interact', target: 'final_letter' }, requires: [`s${plan.beats.length}`], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }, ...multiReadQuotes],
       ...(letterDone ? { done: letterDone } : {}) });
     stepOne = multiSteps[0];
@@ -286,7 +286,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
     scenes: [scene],
     steps: multiSteps ?? [
       stepOne,
-      { id: 's02', chapter: 'c2', scene: scene.id, title: '读完最后一封信', hint: scene.id === 'campus_entry' ? '信在校园入口东边的小桌上。' : scene.id === 'track' ? '信放在跑道外侧的小桌上。' : '信在池塘边的小桌上。',
+      { id: 's02', chapter: 'c2', scene: scene.id, title: '读结尾信', hint: scene.id === 'campus_entry' ? '信在校园入口东边的小桌上。' : scene.id === 'track' ? '信放在跑道外侧的小桌上。' : '信在池塘边的小桌上。',
         trigger: { type: 'interact', target: 'final_letter' }, requires: ['s01'], lines: [{ speaker: 'recipient', text: '信封上写着：给{recipient}。' }, ...readQuotes],
         ...(letterDone ? { done: letterDone } : {}) },
     ],

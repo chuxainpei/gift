@@ -183,7 +183,7 @@
    "id": "c4",
    "period": "现在",
    "title": "把明天留给我们",
-   "goal": "整理回忆相册、转动祝福转盘，并读完最后一封信。"
+   "goal": "整理回忆相册、转动祝福转盘，并读完结尾信。"
   }
  ],
  "items": [
@@ -1145,7 +1145,7 @@
    "id": "s18",
    "chapter": "c4",
    "scene": "celebration",
-   "title": "读完最后一封信",
+   "title": "读结尾信",
    "hint": "信放在左边的小圆桌上。",
    "trigger": {
     "type": "interact",

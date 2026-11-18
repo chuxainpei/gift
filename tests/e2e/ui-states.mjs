@@ -55,7 +55,7 @@ check('checkout page: payment not enabled, no price shown', (await page.textCont
 // neutral covers
 const anon = await ctxFor(390, 844, true); const ap = await anon.newPage();
 await ap.goto(`${BASE}/g/gift_doesnotexist`); await ap.waitForSelector('[data-testid=cover-state]'); await ap.screenshot({ path: path.join(OUT, 'state-cover-not-found.png') });
-check('unknown gift: neutral not-found cover', (await ap.textContent('[data-testid=cover-state]')).includes('没有找到'));
+check('unknown gift: neutral not-found cover', (await ap.textContent('[data-testid=cover-state]')).includes('链接可能被截断了'));
 await ap.goto(`${BASE}/g/${t.data.giftId}`); await ap.waitForSelector('[data-testid=cover-state]'); await ap.screenshot({ path: path.join(OUT, 'state-cover-not-open.png') });
 check('private gift: neutral "not open" cover without names', (await ap.textContent('body')).includes('还没有开放') && !(await ap.textContent('body')).includes('小满'));
 await ap.goto(`${BASE}/no/such/page`); await ap.waitForSelector('main h1'); await ap.screenshot({ path: path.join(OUT, 'state-404.png') });

@@ -55,7 +55,10 @@ class Director implements WorldHost {
     this.ui.setActionLabel(it ? (labelOverride ?? it.label ?? '查看') : null, isMainTarget);
   }
   onTapInteract(): void { this.audio.unlock(); this.action(); }
-  onNearTapHint(): void { this.ui.toast('走近一点就能查看了', 'info', 1800); }
+  onNearTapHint(label?: string): void {
+    // 触发动作不都是「查看」（说话 / 递给 / 读信 / 摸摸），所以提示要么跟着按钮上的动词走，要么不指定动词
+    this.ui.toast(label ? `走近一点就能${esc(label)}了` : '再走近一点就可以互动了', 'info', 1800);
+  }
   onMoved(): void {
     const now = performance.now();
     if (now - this.lastPosSave > 2500) { this.lastPosSave = now; this.savePos(); }
@@ -370,7 +373,7 @@ class Director implements WorldHost {
       : !ended
         ? `<button class="btn primary big" data-testid="btn-continue">接着往下走${info ? `<small>${esc(info)}</small>` : ''}</button>
            <button class="btn big" data-testid="btn-new">从头走一遍</button>`
-        : `<button class="btn primary big" data-testid="btn-reread">重读那封信</button>
+        : `<button class="btn primary big" data-testid="btn-reread">重读结尾信</button>
            <button class="btn big" data-testid="btn-new">再走一遍</button>
            <button class="btn big" data-testid="btn-continue">${isGift ? '看看相册' : '回到场景'}</button>`;
     const el = this.ui.panel('title', `<div class="title-bg" style="background-image:url('${map}')"></div>
@@ -507,7 +510,7 @@ boot().catch((e) => {
   if (el) {
     // 「回到封面」只在被父页以 iframe 打开时有意义；重试之外给玩家一个真的能点的退路
     const inFrame = window.parent && window.parent !== window;
-    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 8px">可能是网络刚刚抖了一下，点下面再试一次就好。</p><p class="muted" style="margin:0 0 14px">一直打不开的话，可以回到封面点「直接读信」，也能看到写在最后的那封信。</p><div class="row wrap"><button class="btn primary" type="button" id="boot-retry">再试一次</button><button class="btn" type="button" id="boot-close"${inFrame ? '' : ' hidden'}>回到封面</button></div></div>`;
+    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 8px">可能是网络刚刚抖了一下，点下面再试一次就好。</p><p class="muted" style="margin:0 0 14px">一直打不开的话，可以回到封面点「直接读信」，也能看到结尾信。</p><div class="row wrap"><button class="btn primary" type="button" id="boot-retry">再试一次</button><button class="btn" type="button" id="boot-close"${inFrame ? '' : ' hidden'}>回到封面</button></div></div>`;
     document.getElementById('boot-retry')?.addEventListener('click', () => location.reload());
     document.getElementById('boot-close')?.addEventListener('click', () => window.parent.postMessage({ type: '__PIXELLETTER__', event: 'close' }, '*'));
   }
