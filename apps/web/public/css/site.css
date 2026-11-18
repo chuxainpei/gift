@@ -116,7 +116,7 @@ h1, h2, h3, p, ul, ol, dl, dd, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 [hidden] { display: none !important; }
 
-.skip { position: absolute; left: -999px; top: 0; background: var(--px-a); color: #fff; padding: 8px 12px; z-index: 50; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--px-a); color: #fff; padding: 8px 12px; z-index: 50; display: inline-flex; align-items: center; min-height: 44px; }
 .skip:focus { left: 8px; }
 
 /* ============================================================
@@ -594,6 +594,8 @@ h1 em, h2 em {
   display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px;
   font: 600 13px var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
 }
+/* 点按带 ≥44px：文字观感不变，链接的可点区域在手机上够手指落点 */
+.px-foot nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .px-foot nav a:hover { color: var(--px-gt); }
 .px-foot p { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 24px; font-size: 14px; }
 .px-foot p a { text-decoration: underline; text-underline-offset: 3px; }

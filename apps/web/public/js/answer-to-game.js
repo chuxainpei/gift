@@ -184,6 +184,9 @@ function renderForm(main, draft, cat) {
   const prop = f.propId || (combos.props[scene] || combos.props.campus_entry)[0][0];
   const actor = f.actorRole || 'sender';
   const target = f.targetRole || 'recipient';
+  // 名字留空就用默认名（服务端按 propId 回填）；只有真的写过别的名字才预填，不让用户以为「必须先发现预填值能改」
+  const propDefault = (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || (combos.props[scene] || [])[0]?.[1] || '';
+  const propNamed = f.propLabel && f.propLabel !== propDefault ? f.propLabel : '';
   const acceptedRain = (f.acceptedFallbacks || []).some((x) => x.code === 'ATMOSPHERE_UNSUPPORTED' && x.choice === 'default_lighting');
   const answers = draft.answers || [];
   const q29Sel = optionValues(answers, 'Q29');
@@ -209,8 +212,8 @@ function renderForm(main, draft, cat) {
         <div class="field"><label for="answer-action">动作</label><select id="answer-action" data-testid="answer-action">${(combos.actions[scene] || []).map(([v, t]) => `<option value="${v}" ${action === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-actor">谁做这个动作</label><select id="answer-actor" data-testid="answer-actor">${['sender', 'recipient'].map((v) => `<option value="${v}" ${actor === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label for="answer-target">动作交到谁手里</label><select id="answer-target" data-testid="answer-target">${['sender', 'recipient'].map((v) => `<option value="${v}" ${target === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
-        <div class="field"><label for="answer-prop">道具</label><select id="answer-prop" data-testid="answer-prop">${(combos.props[scene] || []).map(([v, t]) => `<option value="${v}" ${prop === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label for="answer-prop-label">道具在游戏里的名字 <span class="count" data-count="answer-prop-label"></span></label><input id="answer-prop-label" type="text" maxlength="12" value="${esc(f.propLabel || (combos.props[scene] || []).find((x) => x[0] === prop)?.[1] || '')}" data-testid="answer-prop-label"></div>
+        <div class="field" id="answer-prop-field" data-prop-field>${propFieldHtml(combos.props[scene] || [], prop, { id: 'answer-prop', testid: 'answer-prop' })}</div>
+        <div class="field"><label for="answer-prop-label">道具在游戏里的名字 <span class="hint">只改文字和相册标题；画面里固定是这个地点的道具</span> <span class="count" data-count="answer-prop-label"></span></label><input id="answer-prop-label" type="text" maxlength="12" placeholder="${esc(propDefault)}" value="${esc(propNamed)}" data-testid="answer-prop-label"></div>
         <div class="field"><label for="answer-reveal">原话什么时候出现</label><select id="answer-reveal" data-testid="answer-reveal">${revealOptions(f.revealAt || 'after_action')}</select></div>
       </div>
       ${legacyReveal ? `<div class="notice error" role="alert" data-testid="answer-reveal-legacy">${REVEAL_LEGACY_NOTICE}</div>` : ''}
@@ -237,14 +240,25 @@ function renderForm(main, draft, cat) {
     bindCount($(`#${id}`), $(`[data-count="${id}"]`), max);
   }
 
+  let propDefaultNow = propDefault;
   const syncFacts = () => {
     const s = $('#answer-scene').value;
     const acts = combos.actions[s] || [];
     const props = combos.props[s] || [];
     $('#answer-action').innerHTML = acts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-    $('#answer-prop').innerHTML = props.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-    $('#answer-prop-label').value = props[0]?.[1] || '';
-    paintCount($('#answer-prop-label'), $('[data-count="answer-prop-label"]'), 12);
+    // 道具字段组跟着地点重画（单选项时是固定说明，多选项时是下拉）
+    const propField = $('#answer-prop-field');
+    if (propField) propField.innerHTML = propFieldHtml(props, props[0]?.[0] || '', { id: 'answer-prop', testid: 'answer-prop' });
+    // 换地点只换默认名：用户自己写过的名字要留住，否则「柠檬茶」会被静默改成新地点的默认名
+    const pEl = $('#answer-prop-label');
+    const typed = pEl.value.trim();
+    const keep = !!typed && typed !== propDefaultNow;
+    const nextDefault = props[0]?.[1] || '';
+    pEl.placeholder = nextDefault;
+    if (!keep) pEl.value = '';
+    propDefaultNow = nextDefault;
+    paintCount(pEl, $('[data-count="answer-prop-label"]'), 12);
+    if (keep) toast('地点换了，道具名先留着；不改就按新地点的默认名字。');
   };
   $('#answer-scene').addEventListener('change', syncFacts);
 
@@ -328,15 +342,17 @@ export async function answerMultiView(main, { draftId } = {}) {
   const q29Sel = optionValues(answers, 'Q29');
   const acceptedRain = beats.some((b) => (b.acceptedFallbacks || []).some((x) => x.code === 'ATMOSPHERE_UNSUPPORTED' && x.choice === 'default_lighting'));
   const initialClosing = beats[beats.length - 1]?.closingText || beats.find((x) => x.closingText)?.closingText || '';
-  // 目录里每个地点只有一个动作、一件道具（answer-combos 只有三组合），所以「道具」永远是单选项：
-  // 给一个只有一项的下拉点开是空的，看起来像没加载出来。单选项改成一句固定说明，propId 仍随 hidden input 提交。
-  const propFieldHtml = (list, currentId) => {
-    const def = list.find((x) => x[0] === currentId)?.[1] || list[0]?.[1] || '';
-    if (list.length <= 1) {
-      return `<label>道具</label><input type="hidden" data-f="propId" value="${esc(list[0]?.[0] || currentId)}"><p class="muted" data-prop-fixed style="margin:0">${esc(def)}<span class="hint"> 这个地点固定用这一件</span></p>`;
-    }
-    return `<label>道具</label><select data-f="propId">${list.map(([v, t]) => `<option value="${v}" ${currentId === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
-  };
+// 目录里每个地点只有一个动作、一件道具（answer-combos 只有三组合），所以「道具」永远是单选项：
+// 给一个只有一项的下拉点开是空的，看起来像没加载出来。单选项改成一句固定说明，propId 仍随 hidden input 提交。
+// 单幕与多幕共用这一份渲染（id 可选：单幕提交读 #answer-prop，多幕按 data-f 取值）。
+function propFieldHtml(list, currentId, { id = '', testid = '' } = {}) {
+  const def = list.find((x) => x[0] === currentId)?.[1] || list[0]?.[1] || '';
+  const attrs = `${id ? ` id="${id}"` : ''}${testid ? ` data-testid="${testid}"` : ''}`;
+  if (list.length <= 1) {
+    return `<label>道具</label><input type="hidden" data-f="propId"${attrs} value="${esc(list[0]?.[0] || currentId)}"><p class="muted" data-prop-fixed style="margin:0">${esc(def)}<span class="hint"> 这个地点固定用这一件</span></p>`;
+  }
+  return `<label>道具</label><select data-f="propId"${attrs}>${list.map(([v, t]) => `<option value="${v}" ${currentId === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+}
   const beatCardHtml = (b, i) => {
     const sc = b.sceneId || 'campus_entry';
     const actList = combos.actions[sc] || combos.actions.campus_entry;
@@ -367,7 +383,7 @@ export async function answerMultiView(main, { draftId } = {}) {
   };
   main.innerHTML = `<div class="wrap app" style="max-width:1000px">
     <span class="chip">多幕定制</span><h1>把几件小事<em>按顺序放好</em></h1>
-    <p class="muted">每幕独立保存当时的原话、动作、方向和道具（支持 2–3 幕；如果只有 1 幕，可点下方「返回单幕」）。可选照片按幕关联，默认挂在最后一幕。</p>
+    <p class="muted">每幕独立保存当时的原话、动作、方向和道具（支持 2–3 幕${!draft.facts?.length || draft.facts.length <= 1 ? '；如果只有 1 幕，可点下方「返回单幕」' : ''}）。可选照片按幕关联，默认挂在最后一幕。</p>
     <div class="card"><h2>两个人</h2><div class="grid2">
       <div class="field"><label for="multi-recipient">对方的称呼 <span class="count" data-count="multi-recipient"></span></label><input id="multi-recipient" type="text" maxlength="20" placeholder="比如：小满" value="${esc(draft.names?.recipient || '')}"></div>
       <div class="field"><label for="multi-sender">你的称呼 <span class="count" data-count="multi-sender"></span></label><input id="multi-sender" type="text" maxlength="20" placeholder="比如：阿禾" value="${esc(draft.names?.sender || '')}"></div>
@@ -394,7 +410,7 @@ export async function answerMultiView(main, { draftId } = {}) {
       <div class="field" style="margin-bottom:0"><label for="multi-closing">落款原话 <span class="hint">可选；留空则使用默认简短寄语</span> <span class="count" data-count="multi-closing"></span></label><textarea id="multi-closing" maxlength="500" placeholder="留空也可以：信纸上会放一句温和的默认寄语。" data-testid="multi-closing">${esc(initialClosing)}</textarea></div>
     </div>
     <div id="multi-err"></div>
-    <div class="btn-row"><a class="btn" href="${href('/create/answer-to-game')}" data-link>返回单幕</a><button class="btn primary" type="button" id="multi-submit" data-testid="multi-submit">生成并核对计划</button></div>
+    <div class="btn-row">${!draft.facts?.length || draft.facts.length <= 1 ? `<a class="btn" href="${href(`/create/answer-to-game/${draft.id}`)}" data-link data-testid="multi-to-single">返回单幕</a>` : `<a class="btn" href="${href('/create')}" data-link data-testid="multi-to-create">返回制作入口</a>`}<button class="btn primary" type="button" id="multi-submit" data-testid="multi-submit">生成并核对计划</button></div>
     <p class="muted">这一步只生成计划，不制作作品，也不会发布或发送。</p>
   </div>`;
 
