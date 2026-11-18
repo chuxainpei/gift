@@ -328,6 +328,15 @@ export async function answerMultiView(main, { draftId } = {}) {
   const q29Sel = optionValues(answers, 'Q29');
   const acceptedRain = beats.some((b) => (b.acceptedFallbacks || []).some((x) => x.code === 'ATMOSPHERE_UNSUPPORTED' && x.choice === 'default_lighting'));
   const initialClosing = beats[beats.length - 1]?.closingText || beats.find((x) => x.closingText)?.closingText || '';
+  // 目录里每个地点只有一个动作、一件道具（answer-combos 只有三组合），所以「道具」永远是单选项：
+  // 给一个只有一项的下拉点开是空的，看起来像没加载出来。单选项改成一句固定说明，propId 仍随 hidden input 提交。
+  const propFieldHtml = (list, currentId) => {
+    const def = list.find((x) => x[0] === currentId)?.[1] || list[0]?.[1] || '';
+    if (list.length <= 1) {
+      return `<label>道具</label><input type="hidden" data-f="propId" value="${esc(list[0]?.[0] || currentId)}"><p class="muted" data-prop-fixed style="margin:0">${esc(def)}<span class="hint"> 这个地点固定用这一件</span></p>`;
+    }
+    return `<label>道具</label><select data-f="propId">${list.map(([v, t]) => `<option value="${v}" ${currentId === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  };
   const beatCardHtml = (b, i) => {
     const sc = b.sceneId || 'campus_entry';
     const actList = combos.actions[sc] || combos.actions.campus_entry;
@@ -336,8 +345,10 @@ export async function answerMultiView(main, { draftId } = {}) {
     const prp = b.propId || propList[0]?.[0] || '';
     const actor = b.actorRole || 'sender';
     const target = b.targetRole || 'recipient';
-    const propLabel = b.propLabel || propList.find((x) => x[0] === prp)?.[1] || propList[0]?.[1] || '';
-    return `<div class="card beat-card" data-beat="${i}" style="margin:16px 0">
+    const propDefault = propList.find((x) => x[0] === prp)?.[1] || propList[0]?.[1] || '';
+    // 名字留空就用默认名（服务端按 propId 回填）；只有真的写过别的名字才预填，不让用户以为「必须先发现预填值能改」
+    const propNamed = b.propLabel && b.propLabel !== propDefault ? b.propLabel : '';
+    return `<div class="card beat-card" data-beat="${i}" data-prop-default="${esc(propDefault)}" style="margin:16px 0">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px"><h2 style="margin:0;font-size:var(--fs-l)">第 ${i + 1} 幕</h2>${i === 2 ? '<button type="button" class="btn small" id="multi-rm-beat" data-testid="multi-rm-beat">移除第 3 幕</button>' : ''}</div>
       <div class="field"><label>当时的原话或具体动作 <span class="hint">1–500 字，原样保存</span> <span class="count" data-bcount="quote"></span></label><textarea data-f="quote" maxlength="500" placeholder="比如：那天在校门口，你把刚买的柠檬茶递到我手里。">${esc(b.quote || '')}</textarea></div>
       <div class="grid2">
@@ -345,8 +356,8 @@ export async function answerMultiView(main, { draftId } = {}) {
         <div class="field"><label>动作</label><select data-f="actionId">${actList.map(([v, t]) => `<option value="${v}" ${act === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
         <div class="field"><label>谁做这个动作</label><select data-f="actorRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${actor === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
         <div class="field"><label>动作交到谁手里</label><select data-f="targetRole">${['sender', 'recipient'].map((v) => `<option value="${v}" ${target === v ? 'selected' : ''}>${ROLE_LABEL[v]}</option>`).join('')}</select></div>
-        <div class="field"><label>道具</label><select data-f="propId">${propList.map(([v, t]) => `<option value="${v}" ${prp === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-        <div class="field"><label>道具在游戏里的名字 <span class="count" data-bcount="propLabel"></span></label><input type="text" data-f="propLabel" maxlength="12" value="${esc(propLabel)}"></div>
+        <div class="field" data-prop-field>${propFieldHtml(propList, prp)}</div>
+        <div class="field"><label>道具在游戏里的名字 <span class="hint">只改文字和相册标题；画面里固定是这个地点的道具</span> <span class="count" data-bcount="propLabel"></span></label><input type="text" data-f="propLabel" maxlength="12" placeholder="${esc(propDefault)}" value="${esc(propNamed)}"></div>
         <div class="field"><label>原话什么时候出现</label><select data-f="revealAt" data-testid="multi-reveal-${i}">${revealOptions(b.revealAt || 'after_action')}</select></div>
       </div>
       ${b.revealAt === 'on_enter' ? `<div class="notice error" role="alert" data-testid="multi-reveal-legacy-${i}">${REVEAL_LEGACY_NOTICE}</div>` : ''}
@@ -449,9 +460,19 @@ export async function answerMultiView(main, { draftId } = {}) {
         const acts = combos.actions[s] || [];
         const props = combos.props[s] || [];
         card.querySelector('[data-f=actionId]').innerHTML = acts.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-        card.querySelector('[data-f=propId]').innerHTML = props.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-        pEl.value = props[0]?.[1] || '';
+        // 道具字段组跟着地点重画（单选项时是固定说明，多选项时是下拉）
+        const propField = card.querySelector('[data-prop-field]');
+        if (propField) propField.innerHTML = propFieldHtml(props, props[0]?.[0] || '');
+        // 换地点只换默认名：用户自己写过的名字要留住，否则「柠檬茶」会被静默改成新地点的默认名
+        const prevDefault = card.dataset.propDefault || '';
+        const typed = pEl.value.trim();
+        const keep = !!typed && typed !== prevDefault;
+        const nextDefault = props[0]?.[1] || '';
+        pEl.placeholder = nextDefault;
+        if (!keep) pEl.value = '';
+        card.dataset.propDefault = nextDefault;
         paintCount(pEl, pCnt, 12);
+        if (keep) toast('地点换了，道具名先留着；不改就按新地点的默认名字。');
       });
     });
     $$('#multi-beats [data-photo-remove]').forEach((btn) => btn.addEventListener('click', () => {
@@ -623,6 +644,7 @@ export async function answerPlanView(main, { draftId }) {
       <section class="card" data-testid="answer-plan-system"><h2 style="font-size:var(--fs-l)">礼物预览</h2>
         <p>开场：<b>${esc(p.presentation.openingFrameLabel || '平常的一天')}</b></p>
         <p data-testid="answer-plan-layout">成品布景：<b>${esc(p.presentation.sharedLayoutLabel || '默认布景')}</b>${multiBeats ? '（各幕共用）' : ''}</p>
+        ${multiBeats ? '<p class="muted" data-testid="answer-plan-prop-note">每一幕的道具各自放在路上的一处，按顺序走过去就能用；道具名只改文字和相册标题，画面里仍是这个地点的道具。</p>' : ''}
         <p>光照：<b>${esc(p.presentation.lightingLabel || '默认')}</b></p>
         <p>结尾信：</p><p style="white-space:pre-wrap">${esc(endingPreview)}</p>
       </section>

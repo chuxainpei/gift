@@ -355,6 +355,9 @@ def memory_path():
         L.prop('bench', x, y)
     L.prop('mailbox', 6, 12)
     L.anchor('beat_giver', 12, 10); L.anchor('cup_spot', 13, 11); L.anchor('beat_receiver', 15, 10)
+    # 多幕按幕拆物件：每一幕的交接物件各占一处（compile-answer-plan.mjs 按 cup_spot_1..N 分配），
+    # 这样第 2 幕不用在第 1 幕的同一个杯子上复位，「往前走几步」也真的是几步路。
+    L.anchor('cup_spot_1', 13, 11); L.anchor('cup_spot_2', 19, 12); L.anchor('cup_spot_3', 25, 12)
     L.anchor('walk_companion', 22, 10); L.anchor('walk_start', 23, 11); L.anchor('finish_line', 33, 10); L.anchor('walk_end', 37, 11)
     L.anchor('keepsake', 43, 10); L.anchor('photo_frame', 47, 10); L.anchor('final_letter', 50, 10)
     L.spawn('start', 4, 12, 'right')

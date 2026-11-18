@@ -84,10 +84,16 @@ function beatOpenLine(beat, ord, prop) {
   if (ord === 2) return `接着是${prop}，还放在长椅的同一个位置。`;
   return `再到${prop}的时候，长椅上还是那天留下的顺序。`;
 }
-function beatHint(beat, ord, prop) {
+// 多幕都发生在同一张 memory_path 上：交接物件按幕各放一处（见 cup_spot_N），所以「再往前走几步」是真的要走；
+// 只有当上一幕与本幕指向同一个物件（两幕都是信封 / 终点线）时才说「不用走远」，否则玩家会照提示走开再走回来。
+function beatHint(beat, ord, prop, sameSpot = false) {
+  if (sameSpot) {
+    if (beat.actionId === 'walk_together') return `不用走远：${prop}还在这段路上，接着走完这一小段就行。`;
+    return `不用走远：${prop}还在原来那张长椅旁。`;
+  }
   if (beat.actionId === 'walk_together') return ord === 1 ? `顺着小路往东走，${prop}就在前面。` : `顺着小路往东走，${prop}还在前面。`;
-  if (beat.actionId === 'handoff') return ord === 1 ? `顺着小路往前走，${prop}就在前方的长椅旁。` : `顺着小路往前走，${prop}还在前方的长椅旁。`;
-  return ord === 1 ? `顺着小路往东走，${prop}就在前方的长椅旁。` : `顺着小路往东走，${prop}还在前方的长椅旁。`;
+  if (beat.actionId === 'handoff') return ord === 1 ? `${prop}放在前面的路边，走过去就能拿起来。` : `${prop}在再往前几步的路边，接着走就能拿到。`;
+  return ord === 1 ? `${prop}放在前面不远的长椅旁，走过去就能看到。` : `${prop}在再往前几步的长椅旁，接着走就能看到。`;
 }
 
 function lookFor(catalog, templateId) {
@@ -177,19 +183,21 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
   const multiReadQuotes = [];
   if (plan.beats.length > 1) {
     const cnCount = { 2: '两', 3: '三' }[plan.beats.length] ?? String(plan.beats.length);
-    const handoffBeats = plan.beats.filter((b) => b.actionId === 'handoff');
+    const handoffBeats = plan.beats.map((b, i) => ({ b, i })).filter((x) => x.b.actionId === 'handoff');
     const hasHandoff = handoffBeats.length > 0;
     const hasWalk = plan.beats.some((b) => b.actionId === 'walk_together');
     const hasKeepsake = plan.beats.some((b) => b.actionId === 'keepsake');
-    const multiFromRecipient = hasHandoff && handoffBeats.at(-1)?.actorRole === 'recipient';
-    const firstHandoffFromRecipient = handoffBeats[0]?.actorRole === 'recipient';
+    // 交接物件按幕拆开：共用一个 drink_cup 时，第 1 幕放手后杯子会复位回同一个 cup_spot，
+    // 第 2 幕玩家就站在杯子面前、提示却让人「往前走」，两幕不同名字也只能共用同一只杯子。
+    const cupIdOf = new Map(handoffBeats.map(({ i }, n) => [i, `drink_cup_${n + 1}`]));
+    const targetAt = (i) => (plan.beats[i].actionId === 'handoff' ? cupIdOf.get(i) : plan.beats[i].actionId === 'walk_together' ? 'finish_line' : 'envelope');
     const senderInitAnchor = hasHandoff && plan.beats[0]?.actionId !== 'walk_together' ? 'beat_receiver' : 'walk_companion';
     chapterOneTitle = `记忆路上的${cnCount}件事`;
     scene = {
       id: 'memory_path', name: chapterOneTitle, layout: 'memory_path', music: 'theme', exits: [],
       interactables: [
         { id: 'sender', kind: 'npc', character: 'sender', anchor: senderInitAnchor, label: '说话', idle: [{ speaker: 'sender', text: sys('sender.idle', '我们一件一件把它们走回来。') }] },
-        ...(hasHandoff ? [{ id: 'drink_cup', kind: 'object', anchor: 'cup_spot', sprite: 'drink_cup', label: firstHandoffFromRecipient ? '递给' : '接过', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('drink_cup.idle', multiFromRecipient ? '已经递到{sender}手里了。' : '已经好好接过来了。') }] }] : []),
+        ...handoffBeats.map(({ b }, n) => ({ id: `drink_cup_${n + 1}`, kind: 'object', anchor: `cup_spot_${n + 1}`, sprite: 'drink_cup', label: b.actorRole === 'recipient' ? '递给' : '接过', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys(`drink_cup_${n + 1}.idle`, b.actorRole === 'recipient' ? '已经递到{sender}手里了。' : '已经好好接过来了。') }] })),
         ...(hasWalk ? [{ id: 'finish_line', kind: 'object', anchor: 'finish_line', sprite: 'finish_tape', label: '走完', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('finish_line.idle', '终点线就在前面。') }] }] : []),
         ...(hasKeepsake ? [{ id: 'envelope', kind: 'object', anchor: 'keepsake', sprite: 'letter_envelope', label: '打开', before: [{ speaker: 'recipient', text: '先把前一件小事走完，再过来这边吧。' }], idle: [{ speaker: 'recipient', text: sys('envelope.idle', '信封已经打开了。') }] }] : []),
         { id: 'photo_frame', kind: 'object', anchor: 'photo_frame', sprite: 'album_table', label: '看相册', idle: [{ speaker: 'recipient', text: sys('photo_frame.idle', '翻翻路上收好的回忆吧。') }], action: 'album' },
@@ -218,7 +226,7 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
       const pre = bReveal === 'on_enter' ? qLines : [];
       const post = bReveal === 'after_action' ? qLines : [];
       if (bReveal === 'on_read') multiReadQuotes.push(...qLines);
-      const target = b.actionId === 'handoff' ? 'drink_cup' : b.actionId === 'walk_together' ? 'finish_line' : 'envelope';
+      const target = targetAt(i);
       const title = b.actionId === 'handoff'
         ? (bFromRecipient ? `把${prop}递给{sender}` : `接过${prop}`)
         : b.actionId === 'walk_together'
@@ -226,11 +234,11 @@ export function compileAnswerPlan(plan, { catalog, storyId, albumPhoto = null, a
           : `打开长椅旁的${prop}`;
       const openLine = beatOpenLine(b, ord, prop);
       const visualAction = b.actionId === 'handoff'
-        ? { type: 'handoff', actor: b.actorRole, target: b.targetRole, prop: 'drink_cup', durationMs: 1500 }
+        ? { type: 'handoff', actor: b.actorRole, target: b.targetRole, prop: target, durationMs: 1500 }
         : b.actionId === 'walk_together'
           ? { type: 'walk_together', actor: b.actorRole === 'recipient' ? 'sender' : b.actorRole, target: b.targetRole === 'sender' ? 'recipient' : b.targetRole, destinationAnchor: 'walk_end', durationMs: 1800 }
           : { type: 'keepsake', prop: 'envelope', durationMs: 800 };
-      const hint = beatHint(b, ord, prop);
+      const hint = beatHint(b, ord, prop, i > 0 && target === targetAt(i - 1));
       return {
         id: stepId, chapter: 'c1', scene: 'memory_path', title, hint,
         trigger: { type: 'interact', target }, visualAction, requires: i ? [`s${i}`] : undefined,
