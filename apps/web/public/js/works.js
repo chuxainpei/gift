@@ -105,7 +105,7 @@ export async function jobView(main, { jobId }) {
 }
 
 // ============================================================ account binding (email one-time code)
-export async function bindAccount(container, { onDone, onCancel, embedded = false } = {}) {
+export async function bindAccount(container, { onDone, onCancel, embedded = false, giftId = null } = {}) {
   const cat = await catalog();
   const caps = cat.capabilities;
   if (!caps.accountBindingEnabled) { container.innerHTML = `<div class="notice">${esc(caps.unavailableReasons.accountBinding || '账户绑定暂不可用')}。作品仍然可以在这个浏览器里试玩，但暂时不能分享或跨设备找回。</div>`; return; }
@@ -182,7 +182,15 @@ export async function bindAccount(container, { onDone, onCancel, embedded = fals
       const r = await api('POST', '/auth/email/verify', { email: emEl.value.trim(), code });
       if (cdTimer) clearInterval(cdTimer);
       await ensureSession(true);
-      toast(r.merged ? '已验证邮箱，之前的作品已经合并找回' : '邮箱已绑定');
+      // 绑定邮箱的用处只有「跨设备保存 + 开启口令分享」：成功后直接说清下一步，作品页内联绑定再给一个可点的去处
+      const doneMsg = `${r.merged ? '已验证邮箱，之前的作品已经找回' : '邮箱已绑定'}，打开作品就能开启口令分享`;
+      const shareHref = giftId ? `/works/${giftId}#work-share-sec` : '';
+      const gotoShare = () => {
+        const sec = document.getElementById('work-share-sec');
+        if (sec) { history.replaceState({}, '', `${location.pathname}${location.search}#work-share-sec`); sec.scrollIntoView({ behavior: 'smooth' }); }
+        else go(shareHref);
+      };
+      toast(doneMsg, shareHref && embedded ? { action: '去开启分享', onAction: gotoShare } : undefined);
       onDone?.();
     } catch (er) {
       verifyBtn.disabled = false;
@@ -326,7 +334,7 @@ export async function workView(main, { giftId }) {
       ${g.accessState === 'active' ? '<button class="btn" id="disable">停用作品</button>' : g.accessState === 'disabled' && g.disabledReason !== 'replaced' ? '<button class="btn" id="enable">重新启用</button>' : ''}
       <button class="btn danger" id="delete">删除作品</button></div></section></div>`;
   paidSection($('#paid-sec'), g, s, () => workView(main, { giftId }));
-  if (!bound) { const box = $('#work-bind'); if (box) bindAccount(box, { embedded: true, onDone: () => workView(main, { giftId }) }); }
+  if (!bound) { const box = $('#work-bind'); if (box) bindAccount(box, { embedded: true, giftId, onDone: () => workView(main, { giftId }) }); }
   const draftId = g.draftId;
   $('#play')?.addEventListener('click', () => openPlayer(`${BASE}/g/${g.id}/play/`, { title: '作者预览 · 仅你可见', backLabel: '返回作品管理', giftId: g.id, versionId: g.currentVersionId, contentKind: 'custom_free' }));
   $('#play-cand')?.addEventListener('click', () => { if (cand) openPlayer(`${BASE}/g/${g.id}/play/v/${cand.id}/`, { title: '作者预览 · 候选未发布', backLabel: '返回作品管理', giftId: g.id, versionId: cand.id, contentKind: 'custom_free' }); });
@@ -551,14 +559,19 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   let c;
   if (!giftId) c = { state: 'not_found', isOwner: false };
   else try { c = await api('GET', `/gifts/${giftId}/cover`); } catch (e) { main.innerHTML = `<div class="wrap gift-cover"><h1 style="font-size:28px">暂时打不开</h1><p class="muted">${esc(e.message)}</p><button class="btn" id="cv-retry">重试</button></div>`; $('#cv-retry').addEventListener('click', () => giftCoverView(main, { giftId })); return; }
+  // 作者自己打开这份礼物时，所有状态都要用第二人称：作者就是设口令、收起分享的那个人，
+  // 不能让他读到「输入对方告诉你的口令」「送礼人已收起分享」这类指代自己的第三人称
+  const isOwner = !!c.isOwner;
   if (refreshed) {
-    if (c.state === 'not_open') toast('送礼人还没有开放分享，可以稍后再试');
+    if (c.state === 'not_open') toast(isOwner ? '分享还没有开启，设置口令并开启后就能打开' : '送礼人还没有开放分享，可以稍后再试');
     else if (c.state === 'locked') toast('礼物已经开放了，输入口令即可打开');
   }
   // previously opened here but the authorization changed (password updated / sharing stopped / disabled)
   const stale = !!(giftId && c.state !== 'unlocked' && openedBefore(giftId));
   // the author opening their own not-yet-shared gift must not be told to "wait for the sender"
-  const ownerNotOpen = !!(c.isOwner && c.state === 'not_open' && !stale);
+  const ownerNotOpen = !!(isOwner && c.state === 'not_open' && !stale);
+  // 作者在 locked 态下把「返回作品管理」放到表单里，底部就不再重复一条同样的链接
+  const ownerBackInline = isOwner && c.state === 'locked';
   const coverTitle = stale && c.state === 'not_open'
     ? '分享已收起'
     : ownerNotOpen
@@ -566,13 +579,15 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       : ({
         not_found: '链接打不开',
         not_open: '礼物还在准备中',
-        disabled: '礼物暂时收起了',
+        disabled: isOwner ? '你把礼物停用了' : '礼物暂时收起了',
         expired: '链接已过保存期',
       }[c.state] || '暂时打不开');
   const neutral = {
     not_found: '没有找到这份礼物，请核对收到的链接是否完整。',
     not_open: '这份礼物还没有开放，等送礼人开启分享后就能打开。',
-    disabled: '送礼人暂时收起了这份礼物，目前无法打开。',
+    disabled: isOwner
+      ? '你已经停用了这份礼物，回到作品管理可以重新启用；已经分享出去的链接也会一起恢复。'
+      : '送礼人暂时收起了这份礼物，目前无法打开。',
     expired: '这份礼物已经过了保存期，目前无法再打开。',
   };
   // 作者自己打开「已做好但还没开启分享」的作品：换成第二人称「你」，并直接给出下一步
@@ -586,24 +601,34 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       onClose: () => { if (c.isOwner) go(`/works/${giftId}`); },
       onFail: () => { const el = $('#u-err'); if (el) el.innerHTML = '<div class="field-error" role="alert">这一版没有加载出来，请回到封面重试。</div>'; } });
   };
-  const staleCardText = {
-    not_open: '送礼人已收起分享，这份礼物目前暂时无法打开。',
-    disabled: '送礼人暂时收起了这份礼物，目前无法继续打开。',
-    expired: '这份礼物已经过了保存期，目前无法继续打开。',
-  }[c.state];
-  const staleNote = stale && c.state === 'locked' ? '<div class="notice" role="alert" data-testid="auth-stale">送礼人更新了口令，请输入新口令重新打开。</div>' : '';
-  const unlockForm = `<form id="unlock" novalidate class="card" style="text-align:left"><div class="field"><div class="label-row"><label for="pw" style="margin:0">口令</label><button type="button" class="link-btn" id="pw-toggle" aria-pressed="false">显示口令</button></div><input id="pw" type="password" autocomplete="off" maxlength="32" placeholder="输入对方告诉你的口令" required data-testid="unlock-password"></div><button class="btn primary" type="submit" style="width:100%" data-testid="unlock-submit">开始</button><div id="u-err" role="alert"></div></form>`;
+  const staleCardText = (isOwner
+    ? {
+        not_open: '你已经收起了这份礼物的分享。回到作品管理可以重新开启。',
+        disabled: '你把这份礼物停用了，回到作品管理可以恢复。',
+      }
+    : {
+        not_open: '送礼人已收起分享，这份礼物目前暂时无法打开。',
+        disabled: '送礼人暂时收起了这份礼物，目前无法继续打开。',
+      })[c.state] || '这份礼物已经过了保存期，目前无法继续打开。';
+  const staleNote = stale && c.state === 'locked'
+    ? `<div class="notice" role="alert" data-testid="auth-stale">${isOwner ? '你更新了口令，旧口令打开的页面需要重新输入。' : '送礼人更新了口令，请输入新口令重新打开。'}</div>`
+    : '';
+  const unlockForm = `<form id="unlock" novalidate class="card" style="text-align:left"><div class="field"><div class="label-row"><label for="pw" style="margin:0">口令</label><button type="button" class="link-btn" id="pw-toggle" aria-pressed="false">显示口令</button></div><input id="pw" type="password" autocomplete="off" maxlength="32" placeholder="${isOwner ? '输入你设置的口令' : '输入对方告诉你的口令'}" required data-testid="unlock-password"></div><button class="btn primary" type="submit" style="width:100%" data-testid="unlock-submit">开始</button><div id="u-err" role="alert"></div></form>`;
   const isAvailable = c.state === 'locked' || c.state === 'unlocked';
   document.title = isAvailable ? '有一份礼物等你打开 · 我记忆里的可爱的你' : `${coverTitle} · 我记忆里的可爱的你`;
   main.innerHTML = `<div class="wrap gift-cover"><img src="img/share-cover.png"${isAvailable ? '' : ' class="cover-dim"'} alt="" width="640" height="480">
     ${isAvailable ? '<h1 style="font-size:var(--fs-l);margin:20px 0 12px">有一份礼物等你打开</h1>' : `<h1 style="font-size:var(--fs-m);margin:16px 0 12px">${esc(coverTitle)}</h1>`}
     ${staleNote}
-    ${c.state === 'locked' ? `<p class="muted">输入对方告诉你的口令。游戏里配有轻柔音乐，点「开始」后才会播放。</p>${unlockForm}`
+    ${c.state === 'locked' ? `<p class="muted">${isOwner
+        ? '输入你设置的口令就能预览这份礼物；忘了可以在作品管理里改一个新口令。'
+        : '输入对方告诉你的口令。游戏里配有轻柔音乐，点「开始」后才会播放。'}</p>${unlockForm}${isOwner
+        ? `<div class="btn-row" style="justify-content:center;margin-top:10px"><a class="btn" href="${href(`/works/${giftId}`)}" data-link data-testid="cover-back-works">返回作品管理</a></div>`
+        : ''}`
       : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
       : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || (ownerNotOpen ? ownerNotOpenText : neutral[c.state]) || '暂时打不开。')}</p>${c.state === 'not_open' ? (ownerNotOpen
           ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn primary" href="${href(`/works/${giftId}`)}#work-share-sec" data-link data-testid="cover-go-share">去开启分享</a><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>`
           : '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>') : ''}</div>`}
-    ${c.isOwner ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
+    ${isOwner && !ownerBackInline ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
   $('#pw-toggle')?.addEventListener('click', (e) => {
     const pw = $('#pw');
     if (!pw) return;
@@ -685,7 +710,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   $('#unlock')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!$('#pw')?.value.trim()) {
-      $('#u-err').innerHTML = '<div class="field-error" role="alert" data-testid="unlock-error">请先输入对方告诉你的口令。</div>';
+      $('#u-err').innerHTML = `<div class="field-error" role="alert" data-testid="unlock-error">${isOwner ? '请先输入口令。' : '请先输入对方告诉你的口令。'}</div>`;
       $('#pw')?.focus();
       return;
     }
@@ -819,7 +844,7 @@ async function paidSection(box, g, s, refresh) {
 export async function checkoutView(main, { quoteId }) {
   await ensureSession();
   const cat = await catalog();
-  const closed = () => { main.innerHTML = `<div class="wrap app" style="max-width:640px"><h1>付款<em>确认</em></h1><div class="notice"><b>支付还没有开通。</b>收款二维码、价格或人工核对还没有配置好，所以这里不会创建订单，也不会显示价格。你的草稿和作品不受影响。</div><a class="btn" href="${href('/works')}" data-link>回到我的作品</a></div>`; };
+  const closed = () => { main.innerHTML = `<div class="wrap app" style="max-width:640px"><h1>付款<em>确认</em></h1><div class="notice"><b>支付还没有开通。</b>收款方式还在接入中，所以这一页暂时不会创建订单，也不会显示价格。你的草稿和作品不受影响，免费短篇仍然可以照常生成和分享。</div><a class="btn" href="${href('/works')}" data-link>回到我的作品</a></div>`; };
   if (!cat.capabilities.paymentEnabled) return closed();
   let q;
   try { q = await api('GET', `/quotes/${quoteId}`); } catch (e) { if (e.status === 404) { main.innerHTML = `<div class="wrap app" style="max-width:640px"><h1>付款<em>确认</em></h1><div class="notice">没有找到这个报价。</div><a class="btn" href="${href('/works')}" data-link>回到我的作品</a></div>`; return; } throw e; }

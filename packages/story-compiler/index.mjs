@@ -161,7 +161,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
         ? `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}`
         : '收好书页边的那张小卡';
     const c2Goal = isCookie
-      ? sys('chapters[c2].goal', '收好书边留着的那块饼干，再读最后那封信。')
+      ? sys('chapters[c2].goal', '带走书边那块饼干，再读最后那封信。')
       : objectLabel
         ? sys('chapters[c2].goal', `看看书边的${escUser(cps(objectLabel).slice(0, 10).join(''))}，再读最后那封信。`)
         : sys('chapters[c2].goal', '收好书页边的那张小卡，再读最后那封信。');
@@ -174,7 +174,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
     const lines2 = isCookie
       ? [
           { speaker: 'recipient', text: sys('steps[s02].lines[0]', '书边还放着一块饼干，用纸巾包得好好的。') },
-          { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把饼干放进外套口袋，纸巾还包着。') },
+          { speaker: 'recipient', text: sys('steps[s02].lines[1]', '我把它放进外套口袋，拉链拉好。') },
         ]
       : objectLabel
         ? [

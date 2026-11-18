@@ -216,10 +216,10 @@ button { font-family: var(--font); color: var(--ink); }
 @keyframes appear { to { opacity: 1; transform: none; } }
 .letter .stamp { position: absolute; right: 18px; top: 14px; width: 44px; height: 52px; border: 2px dashed var(--pink); color: var(--pink); display: grid; place-items: center; font-size: 22px; transform: rotate(6deg); }
 .letter > .btn { display: block; margin: 14px auto 0; }
-.letter-actions { margin-top: 16px; padding-top: 14px; border-top: 2px dashed var(--edge); }
+.letter-actions { margin-top: 16px; }
 .letter-actions .btn { margin: 0; }
-/* 第三入口降为文字按钮：不给它和两个主操作同等的视觉重量 */
-.end-back { margin-top: 12px; text-align: center; }
+/* 第三入口降为文字按钮：不给它和两个主操作同等的视觉重量，虚线只用来分隔附注与按钮组 */
+.end-back { margin-top: 18px; padding-top: 12px; border-top: 1px dotted rgba(201, 169, 130, .55); text-align: center; }
 .end-link { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 6px 8px; color: var(--ink-2); font-family: var(--font); font-size: var(--fs-s); text-decoration: underline; }
 .end-link:hover { color: var(--pink-ink); }
 .end-toon { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; padding: 20px 16px calc(24px + var(--safe-b)); background: #fdf3e6; font-family: "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif; overflow: hidden; }
@@ -296,6 +296,8 @@ button { font-family: var(--font); color: var(--ink); }
   .dialog { bottom: calc(196px + var(--safe-b)); }
   /* 对白打开时把提示条抬到对白框上方：对白框高度随行长变化，--toast-lift 由 ui.ts 实测写入 */
   body[data-modal="dialog"] .toasts { bottom: calc(184px + var(--safe-b) + var(--toast-lift, 0px)); z-index: 4; }
+  /* 长对白抬得太高会压住人物与场景动作区：超过上限时改贴在 HUD 下沿 */
+  body[data-modal="dialog"][data-toast-high="1"] .toasts { top: calc(56px + var(--safe-t)); bottom: auto; }
 }
 @media (max-height: 520px) {
   .dialog { left: 186px; right: 124px; width: auto; transform: none; }

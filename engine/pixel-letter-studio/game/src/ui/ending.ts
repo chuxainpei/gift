@@ -151,7 +151,7 @@ export function playEnding(ui: UI, onChoice: (c: EndingChoice) => void): { close
           <button class="btn primary" data-testid="end-restart">再走一遍</button>
           <button class="btn" data-testid="end-album">看看相册</button>
         </div>
-        <div class="end-back"><button class="end-link" type="button" data-testid="end-title">回到标题卡 · 信还能重读</button></div>
+        <div class="end-back"><button class="end-link" type="button" data-testid="end-title" title="回到标题卡，可以从那里重读这封信" aria-label="回到标题卡，可以从那里重读这封信">回到标题卡</button></div>
       </div></section>
       <div class="letter-scroll-hint" hidden aria-hidden="true">↓ 向下滑动读完信件</div></div>`);
     el.dataset.phase = 'letter';

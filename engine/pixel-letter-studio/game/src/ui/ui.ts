@@ -134,7 +134,11 @@ export class UI {
   private liftToasts(): void {
     const open = !this.dialogEl.hidden;
     const h = open ? Math.ceil(this.dialogEl.getBoundingClientRect().height) : 0;
-    document.body.style.setProperty('--toast-lift', open ? `${h + 24}px` : '0px');
+    const lift = h + 24;
+    // 抬升设上限：长对白（5–7 行）时提示条会被推到屏幕中部、压住人物与场景动作区，
+    // 这种情况改成贴 HUD 下沿显示，短对白仍在原位
+    document.body.style.setProperty('--toast-lift', open ? `${Math.min(lift, 220)}px` : '0px');
+    document.body.dataset.toastHigh = open && lift > 240 ? '1' : '';
   }
   dialogue(lines: Line[]): Promise<void> {
     if (!lines?.length) return Promise.resolve();

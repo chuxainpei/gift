@@ -505,8 +505,11 @@ async function boot() {
 boot().catch((e) => {
   const el = document.getElementById('loading');
   if (el) {
-    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 8px">可能是网络刚刚抖了一下，点下面再试一次就好。</p><p class="muted" style="margin:0 0 14px">一直打不开的话，回到封面点「直接读信」，也能看到写在最后的那封信。</p><button class="btn primary" type="button" id="boot-retry">再试一次</button></div>`;
+    // 「回到封面」只在被父页以 iframe 打开时有意义；重试之外给玩家一个真的能点的退路
+    const inFrame = window.parent && window.parent !== window;
+    el.innerHTML = `<div class="sheet paper small" style="text-align:center"><h2 style="font-size:20px;margin:0 0 8px;color:var(--ink)">加载失败，信封暂时没能打开</h2><p class="muted" style="margin:0 0 8px">可能是网络刚刚抖了一下，点下面再试一次就好。</p><p class="muted" style="margin:0 0 14px">一直打不开的话，可以回到封面点「直接读信」，也能看到写在最后的那封信。</p><div class="row wrap"><button class="btn primary" type="button" id="boot-retry">再试一次</button><button class="btn" type="button" id="boot-close"${inFrame ? '' : ' hidden'}>回到封面</button></div></div>`;
     document.getElementById('boot-retry')?.addEventListener('click', () => location.reload());
+    document.getElementById('boot-close')?.addEventListener('click', () => window.parent.postMessage({ type: '__PIXELLETTER__', event: 'close' }, '*'));
   }
   console.error(e);
 });

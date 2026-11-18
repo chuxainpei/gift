@@ -349,7 +349,15 @@ export function openPlayer(url, { title, backLabel = isEn() ? 'Close' : '关闭'
     if (fg >= 15000) { track('play_foreground_tick', { ...base, foregroundMs: fg }); fg = 0; }
   }, 1000);
   function close() { clearInterval(tick); clearTimeout(loadTimer); wrap.remove(); document.body.style.overflow = ''; onClose?.(); }
-  wrap.querySelector('[data-close]').addEventListener('click', close);
-  onLeave(close);
-  return { close, frame };
+  // 播放器内的「回到封面」（如加载失败卡上的退路）通过一条固定消息请求关闭，只在同源 iframe 里生效
+  function closeAll() { window.removeEventListener('message', onMsg); close(); }
+  function onMsg(e) {
+    if (e.source !== frame.contentWindow) return;
+    if (e.origin !== location.origin) return;
+    if (e.data?.type === '__PIXELLETTER__' && e.data?.event === 'close') closeAll();
+  }
+  wrap.querySelector('[data-close]').addEventListener('click', closeAll);
+  window.addEventListener('message', onMsg);
+  onLeave(closeAll);
+  return { close: closeAll, frame };
 }
