@@ -229,7 +229,7 @@ class Director implements WorldHost {
       const n = this.state.markPartial(step, it.id); this.state.save();
       this.refreshHud();
       if (n >= step.trigger.targets!.length) await this.complete(step);
-      else { this.audio.sfx('select'); this.ui.toast(`${esc(fmt(this.story, step.title))} ${n}/${step.trigger.targets!.length}`, 'info'); }
+      else { this.audio.sfx('select'); this.ui.toast(`${esc(fmt(this.story, step.title))}（已完成 ${n}/${step.trigger.targets!.length}）`, 'info'); }
       return;
     }
     await this.scene?.playVisualAction(step);

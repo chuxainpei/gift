@@ -731,12 +731,13 @@ export async function reviewView(main, { draftId }) {
   await store.flush();
   const d = store.view;
   const quotaLeft = quota ? Math.max(0, Number(quota.perDay) - Number(quota.usedToday)) : null;
-  // 额度单独成行放在生成按钮上方：它和「访问与保存」不是同一件事，用尽时也要有一个去处
+  // 额度单独成行，放在勾选框之前：勾选框是这次生成的授权动作，它和按钮要挨在一起；
+  // 用尽时换成「已经用完」的口径，不能继续陈述每人每天几次这种中性说法
   const quotaLine = quota
     ? (quotaLeft > 0
-        ? `今天还能生成 ${quotaLeft} 次（每人每天 ${quota.perDay} 次）· 编辑草稿不消耗次数 · 生成失败不扣次数`
-        : `每人每天 ${quota.perDay} 次免费生成 · 编辑草稿不消耗次数 · 生成失败不扣次数`)
-    : '每人每天有免费生成次数 · 编辑草稿不消耗次数 · 生成失败不扣次数';
+        ? `今天还能生成 ${quotaLeft} 次（每人每天 ${quota.perDay} 次）· 编辑草稿和生成失败都不扣次数`
+        : `今天的 ${quota.perDay} 次免费生成已经用完 · 明天 0 点（北京时间）恢复 · 已保存的草稿和做好的作品都会留着`)
+    : '每人每天有免费生成次数 · 编辑草稿和生成失败都不扣次数';
   const worksExit = `<div class="btn-row" style="justify-content:flex-start;margin-top:10px"><a class="btn" href="${href('/works')}" data-link>去看看已经做好的作品</a></div>`;
   let chk; try { chk = await api('POST', `/drafts/${draft.id}/validate`, { target: 'trial' }); } catch (e) { $('#rv').innerHTML = `<div class="notice error">${esc(e.message)}</div>`; return; }
   const tpl = (role) => cat.catalog.characterTemplates.find((t) => t.id === d.characters?.find((c) => c.role === role)?.templateId);
@@ -775,8 +776,8 @@ export async function reviewView(main, { draftId }) {
       </div>
     </div>
     <div class="card review-sec"><h3>访问与保存</h3><p>生成后只有你能看到；绑定邮箱后才能用口令分享给对方。保存 30 天。</p></div>
-    <label class="check"><input type="checkbox" id="ack" data-testid="ack"> 我确认以上原话真实、可以放进作品，其中没有我不希望出现的内容（例如真实姓名、尴尬的照片或难过的往事）</label>
     <p class="muted" data-testid="quota-line" style="margin:12px 0 0">${esc(quotaLine)}</p>
+    <label class="check"><input type="checkbox" id="ack" data-testid="ack"> 我确认以上原话真实、可以放进作品，其中没有我不希望出现的内容（例如真实姓名、尴尬的照片或难过的往事）</label>
     <div id="gen-err" role="alert"></div>
     <div class="btn-row" style="margin-top:12px"><button class="btn primary" id="gen" data-testid="generate" ${chk.ok ? '' : 'disabled'}>生成免费短篇</button><a class="btn" href="${href(`/create/${draft.id}/style`)}" data-link>返回修改</a></div>`;
   const rvEnding = $('#rv-ending');

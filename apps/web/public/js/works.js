@@ -572,6 +572,9 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
   const ownerNotOpen = !!(isOwner && c.state === 'not_open' && !stale);
   // 作者在 locked 态下把「返回作品管理」放到表单里，底部就不再重复一条同样的链接
   const ownerBackInline = isOwner && c.state === 'locked';
+  // 收礼人点进来的过期 / 停用链接到这里就断了，得给一句可执行的下一步，而不是只有一句结论
+  const deadEnd = c.state === 'expired' || c.state === 'disabled';
+  const recedeHint = '<p class="muted" style="margin:8px 0 0">如果这是刚收到的链接，可以问问送礼人有没有新的链接。</p>';
   const coverTitle = stale && c.state === 'not_open'
     ? '分享已收起'
     : ownerNotOpen
@@ -588,7 +591,9 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
     disabled: isOwner
       ? '你已经停用了这份礼物，回到作品管理可以重新启用；已经分享出去的链接也会一起恢复。'
       : '送礼人暂时收起了这份礼物，目前无法打开。',
-    expired: '这份礼物已经过了保存期，目前无法再打开。',
+    expired: isOwner
+      ? '这份作品已经过了保存期。可以重新做一份免费短篇，之前的内容还在草稿里。'
+      : '这份礼物已经过了保存期，目前无法再打开。',
   };
   // 作者自己打开「已做好但还没开启分享」的作品：换成第二人称「你」，并直接给出下一步
   const ownerNotOpenText = '你还没有开启口令分享。到作品管理里设置口令并开启分享后，对方就能打开这份礼物。';
@@ -627,7 +632,11 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       : c.state === 'unlocked' ? `<p class="muted">游戏里配有轻柔音乐，点下方按钮进入后才会播放；赶时间的话也可以先读结尾的信。</p><div class="btn-row" style="justify-content:center;margin-top:14px"><button class="btn primary" id="start" data-testid="gift-start">走进这段回忆</button><button class="btn" id="read-letter" data-testid="gift-read-letter">直接读信</button></div><div id="u-err" role="alert"></div>`
       : `<div class="card" style="margin-top:14px"><p data-testid="cover-state"${stale ? ' data-stale="1"' : ''} style="margin:0">${esc((stale && staleCardText) || (ownerNotOpen ? ownerNotOpenText : neutral[c.state]) || '暂时打不开。')}</p>${c.state === 'not_open' ? (ownerNotOpen
           ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn primary" href="${href(`/works/${giftId}`)}#work-share-sec" data-link data-testid="cover-go-share">去开启分享</a><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>`
-          : '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>') : ''}</div>`}
+          : '<div class="btn-row" style="justify-content:center;margin-top:16px"><button class="btn" type="button" id="cover-refresh">刷新看看</button></div>') : deadEnd
+          ? (isOwner
+              ? `<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn" href="${href('/works')}" data-link data-testid="cover-back-works">回到我的作品</a></div>`
+              : `${recedeHint}<div class="btn-row" style="justify-content:center;margin-top:16px"><a class="btn" href="${href('/')}" data-link data-testid="cover-home">看看这是什么</a></div>`)
+          : ''}</div>`}
     ${isOwner && !ownerBackInline ? `<p style="margin-top:18px"><a href="${href(`/works/${giftId}`)}" data-link style="text-decoration:underline">你是作者：返回作品管理</a></p>` : ''}</div>`;
   $('#pw-toggle')?.addEventListener('click', (e) => {
     const pw = $('#pw');
@@ -690,10 +699,10 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       }).join('');
       main.innerHTML = `<div class="wrap gift-cover" data-testid="direct-letter" data-version-id="${esc(L.versionId)}"><div class="letter-paper">
         <div class="muted" style="letter-spacing:.14em;font-size:12px;margin-bottom:${isDefaultLetter ? '6px' : '14px'}">写在最后的一封信</div>
-        ${isDefaultLetter ? '<div class="muted" style="font-size:13px;margin-bottom:14px">（默认收尾寄语 · 对方亲手写下的回忆原话保存在场景与相册里）</div>' : ''}
+        ${isDefaultLetter ? `<div class="muted" style="font-size:13px;margin-bottom:14px">（默认收尾寄语 · ${isOwner ? '你' : '对方'}亲手写下的回忆原话保存在场景与相册里）</div>` : ''}
         <div class="letter-paper-body">${letterParas}</div>
       </div>
-      <p class="muted" style="margin-top:20px;text-align:center">对方为你写下的那段具体回忆与相册，都藏在场景里；点下方按钮就能亲自走进去看看。</p>
+      <p class="muted" style="margin-top:20px;text-align:center">${isOwner ? '你写下的那段具体回忆与相册，都藏在场景里；点下方按钮就能亲自走进去看看。' : '对方为你写下的那段具体回忆与相册，都藏在场景里；点下方按钮就能亲自走进去看看。'}</p>
       <div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" id="letter-play" data-testid="letter-play">走进这段回忆</button><button class="btn" type="button" id="back-cover" data-testid="back-to-cover">回到封面</button></div></div>`;
       $('#letter-play').addEventListener('click', () => open(L.versionId || vid));
       $('#back-cover').addEventListener('click', () => giftCoverView(main, { giftId }));
@@ -702,7 +711,7 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       btn.textContent = '直接读信';
       const authLost = er?.status === 401 || er?.status === 403 || er?.status === 404 || er?.status === 410;
       const msg = authLost
-        ? '口令已更新或分享已收起，请刷新页面重新输入口令。'
+        ? (isOwner ? '你更新了口令或收起了分享，刷新页面后会回到封面。' : '口令已更新或分享已收起，请刷新页面重新输入口令。')
         : (er?.message || '信件暂时没有加载出来，请稍后重试。');
       if (errEl) errEl.innerHTML = `<div class="field-error" role="alert"${authLost ? ' data-testid="auth-lost"' : ''}>${esc(msg)}</div>`;
     }
@@ -804,9 +813,16 @@ async function paidSection(box, g, s, refresh) {
     }
   } catch { /* ignore */ }
   if (!caps.paymentEnabled || !prod?.enabled || !g.can.buyPaid) {
-    box.innerHTML = g.accessState === 'active' && g.currentVersionId
-      ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}<div class="card" data-testid="paid-closed"><p style="margin:0">付费保存版（独立地址 + 保存一年）还没开放购买：收款方式还在接入中，开放后这一页会直接显示价格和购买按钮。</p><p class="muted" style="margin:8px 0 0">我们不会给出报价，也不会收款。你的免费作品不受影响，30 天保存期照常，仍然可以口令分享。</p></div>`
-      : lastOrderHtml ? `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}` : '';
+    // 这一段以前在「停用 / 过期 / 还没生成完成」时什么都不写，外层 section 的 padding 就成了一段空白，
+    // 读起来像页面少了一块；现在无论状态如何都给出这一页是什么、现在能不能买
+    const readyNote = g.accessState === 'expired'
+      ? '这份作品的保存期已经结束，付费保存版目前也不能再购买。'
+      : g.accessState === 'disabled'
+        ? '这份作品现在是停用状态；重新启用之后，这一页才会显示付费保存版。'
+        : '作品生成完成后，这一页会显示付费保存版的说明；现在还不能购买。';
+    box.innerHTML = `<h2 style="font-size:var(--fs-m)">付费保存版</h2>${lastOrderHtml}${g.accessState === 'active' && g.currentVersionId
+      ? `<div class="card" data-testid="paid-closed"><p style="margin:0">付费保存版（独立地址 + 保存一年）还没开放购买：收款方式还在接入中，开放后这一页会直接显示价格和购买按钮。</p><p class="muted" style="margin:8px 0 0">我们不会给出报价，也不会收款。你的免费作品不受影响，30 天保存期照常，仍然可以口令分享。</p></div>`
+      : `<div class="card" data-testid="paid-state"><p class="muted" style="margin:0">${readyNote}</p></div>`}`;
     return;
   }
   const hasWorkBind = !!document.getElementById('work-bind');

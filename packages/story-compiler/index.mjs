@@ -129,6 +129,14 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   ];
   diagnostics.mapping.push({ where: 'characters[recipient].name', field: 'names.recipient' }, { where: 'characters[sender].name', field: 'names.sender' });
   const objectLabel = memory.objectLabel?.trim() || '';
+  // 用户只填物件名（「耳机」「钥匙」），量词得由编译器补：直接把名字塞进句子会读成「长椅边放着耳机」。
+  // 表里没有的物件不加量词（「耳机还在那儿」本身是通的），绝不硬凑一个可能搭配错的量词。
+  const OBJ_CLS = {
+    耳机: '一副', 钥匙: '一串', 信: '一封', 书: '一本', 照片: '一张', 号码布: '一张', 借书卡: '一张',
+    票: '一张', 围巾: '一条', 手链: '一条', 项链: '一条', 帽子: '一顶', 外套: '一件', 杯子: '一个',
+    伞: '一把', 花: '一束', 蛋糕: '一块', 饼干: '一块', 糖: '一颗', 笔: '一支', 本子: '一个',
+  };
+  const objCls = objectLabel ? (OBJ_CLS[objectLabel] ?? '') : '';
   const hasShortObj = Boolean(objectLabel && cps(objectLabel).length <= 4 && !/[{}]/.test(objectLabel));
   const shortLabel = hasShortObj ? objectLabel : '查看';
   const memTitle = memory.title?.trim() || '那天的回忆';
@@ -254,9 +262,9 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
          ...openingLines('steps[s01].lines.opening', 'sender'),
          { speaker: 'recipient', text: sys('steps[s01].lines[end]', '便条最后写着：去东边的公园看看。') }]
       : [{ speaker: 'recipient', text: sys('steps[s01].lines[0]', '信箱里有一张折好的便条，是{sender}留下的。') },
-         { speaker: 'sender', text: objectLabel ? `${sys('steps[s01].lines[1]', '去东边公园的长椅那边看看，')}${user('steps[s01].lines[1]', 'memories[0].objectLabel', objectLabel)}在那里等你。` : sys('steps[s01].lines[1]', '去东边公园的长椅那边看看，有一段回忆在那里等你。') }];
+         { speaker: 'sender', text: objectLabel ? `${sys('steps[s01].lines[1]', `去东边公园的长椅那边看看，${objCls}`)}${user('steps[s01].lines[1]', 'memories[0].objectLabel', objectLabel)}${sys('steps[s01].lines[1].end', '还在那儿。')}` : sys('steps[s01].lines[1]', '去东边公园的长椅那边看看，有一段回忆在那里等你。') }];
     const keepsake = [
-      { speaker: 'recipient', text: objectLabel ? `${sys('steps[s03].lines[0]', '长椅边放着')}${user('steps[s03].lines[0]', 'memories[0].objectLabel', objectLabel)}${sys('steps[s03].lines[0].end', '，旁边还压着一张写着字的卡片。')}` : sys('steps[s03].lines[0]', '长椅边放着一个小盒子，里面留着一张写满字的卡片。') },
+      { speaker: 'recipient', text: objectLabel ? `${sys('steps[s03].lines[0]', `长椅边放着${objCls}`)}${user('steps[s03].lines[0]', 'memories[0].objectLabel', objectLabel)}${sys('steps[s03].lines[0].end', '，旁边还压着一张写着字的卡片。')}` : sys('steps[s03].lines[0]', '长椅边放着一个小盒子，里面留着一张写满字的卡片。') },
       ...memoryLines('steps[s03].lines.memory', 'sender'),
       ...timeLine,
     ];
@@ -264,7 +272,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
       start: { scene: S1, spawn: 'start' },
       chapters: [
         { id: 'c1', period: periodText('那天之前'), title: '家门口的信箱', goal: sys('chapters[c1].goal', '打开信箱，读一读{sender}留下的便条。') },
-        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', '找到长椅旁的那件纪念物，再读完最后的信。') },
+        { id: 'c2', period: sameDayPeriod(), title: user('chapters[c2].title', 'memories[0].title', memTitle), goal: sys('chapters[c2].goal', objectLabel && hasShortObj ? `找到长椅旁的${escUser(objectLabel)}，再读完最后的信。` : '找到长椅旁的那件纪念物，再读完最后的信。') },
       ],
       scenes: [
         {
@@ -281,7 +289,7 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
           id: S2, name: '公园长椅', layout: 'park', music: 'theme',
           exits: [{ id: 'park_to_home', zone: 'west_path', to: S1, spawn: 'from_campus', label: '回家' }],
           interactables: [
-            { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: '查看', idle: [{ speaker: 'recipient', text: objectLabel ? `${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
+            { id: 'keepsake', kind: 'object', anchor: 'keepsake', sprite: 'gift_a', label: '查看', idle: [{ speaker: 'recipient', text: objectLabel ? `${objCls}${escUser(objectLabel)}还在长椅旁边。` : '小盒子还在长椅旁边。' }] },
             { id: 'sender_park', kind: 'npc', character: 'sender', anchor: 'companion', label: '说话', idle: [{ speaker: 'sender', text: sys('sender_park.idle', '你来啦。长椅旁边有一样东西，信放在池塘边的小桌上。') }] },
             { id: 'final_letter', kind: 'object', anchor: 'letter_spot', sprite: 'letter_table', label: '读信', before: [{ speaker: 'sender', text: '信留到最后再拆吧，先去长椅那边看看。' }], idle: [{ speaker: 'recipient', text: '信纸叠得整整齐齐。' }], action: 'ending' },
             { id: 'park_sign', kind: 'object', anchor: 'park_sign', sprite: 'sign_l', label: '查看', idle: [{ speaker: 'recipient', text: '路牌：西 ← 回家的小路。' }] },
