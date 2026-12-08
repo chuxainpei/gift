@@ -24,9 +24,15 @@ const plusSec = (s) => new Date(Date.now() + s * 1000).toISOString();
 export const yuan = (fen) => `¥${(fen / 100).toFixed(2)}`;
 
 export function newReference(taken) {
+  // 拒绝采样而非 `byte % 31`：256 不是 31 的倍数，取模会让字母表前 8 个字符
+  // 各多一次命中机会（概率比其余高约 12%）。这里先丢弃 >= 248 的字节，
+  // 剩下的 248 = 31 × 8 个取值均匀映射到 31 个字符，无偏差。
+  const LIMIT = Math.floor(256 / REF_ALPHABET.length) * REF_ALPHABET.length; // 248
   for (let i = 0; i < 50; i++) {
-    const bytes = crypto.randomBytes(6);
-    const ref = [...bytes].map((b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('');
+    let ref = '';
+    while (ref.length < 6) {
+      for (const b of crypto.randomBytes(12)) { if (b < LIMIT) { ref += REF_ALPHABET[b % REF_ALPHABET.length]; if (ref.length === 6) break; } }
+    }
     if (!taken(ref)) return ref;
   }
   throw new Error('could not allocate a reference code');
