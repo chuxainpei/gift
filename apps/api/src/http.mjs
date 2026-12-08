@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { CONTRACT_VERSION, ERRORS, apiErr } from '../../../packages/gift-contract/index.mjs';
 
 export class ApiError extends Error {
@@ -37,8 +38,15 @@ export async function readJson(req, limit = 256 * 1024) {
   catch { throw new ApiError('VALIDATION_FAILED', '请求格式不正确', { status: 422 }); }
 }
 export function sendJson(res, status, obj, headers = {}) {
-  const body = JSON.stringify(obj);
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body), ...headers });
+  const raw = Buffer.from(JSON.stringify(obj), 'utf8');
+  // 协商结果由 server 在 res 上预置（见 server.mjs 的 X-Gift-Encoding）；没有就不压
+  const enc = res.__giftEncoding;
+  let body = raw;
+  if (enc && raw.length >= 1024) {
+    try { body = enc === 'br' ? zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }) : zlib.gzipSync(raw, { level: 6 }); } catch { body = raw; }
+    if (body.length >= raw.length) body = raw; else headers = { ...headers, 'Content-Encoding': enc };
+  }
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': body.length, Vary: 'Accept-Encoding', ...headers });
   res.end(body);
 }
 export function sendError(res, err, requestId) {

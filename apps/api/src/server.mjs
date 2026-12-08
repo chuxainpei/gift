@@ -13,6 +13,7 @@ import { SqliteRepo } from './repo/sqlite.mjs';
 import { createApi } from './api.mjs';
 import { createMailer } from './adapters.mjs';
 import { ApiError, sendError, sendJson } from './http.mjs';
+import { negotiate, compressFile, compressBuffer } from './compress.mjs';
 import { slugFromHost, validateSlug } from './slug.mjs';
 import { CATALOG, apiOk } from '../../../packages/gift-contract/index.mjs';
 import { startWorker } from '../../../workers/production/worker.mjs';
@@ -36,30 +37,46 @@ function clientIp(req) {
 function sendFile(req, res, file, { cache = 'no-cache', mime, download, privateFile = false } = {}) {
   let st; try { st = fs.statSync(file); } catch { return notFound(res); }
   if (!st.isFile()) return notFound(res);
-  const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
-  const headers = { ...SEC, 'Content-Type': mime || MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': privateFile ? 'private, no-store' : cache, ETag: etag, 'Content-Length': st.size };
+  const type = mime || MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  const base = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
+  // 压缩体与原体是两份不同的字节，ETag 必须区分，否则 304 会把 gzip 体的缓存判给 identity 请求
+  const enc = negotiate(req);
+  const { body, encoding } = compressFile(file, st, enc, type);
+  const etag = encoding ? `${base.slice(0, -1)}-${encoding}"` : base;
+  const headers = { ...SEC, 'Content-Type': type, 'Cache-Control': privateFile ? 'private, no-store' : cache, ETag: etag, Vary: 'Accept-Encoding' };
+  if (encoding) headers['Content-Encoding'] = encoding;
+  headers['Content-Length'] = body ? body.length : st.size;
   if (download) headers['Content-Disposition'] = `attachment; filename="${download}"`;
   if (!privateFile && req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return res.end();
+  if (body) return res.end(body);
   fs.createReadStream(file).pipe(res);
 }
 function notFound(res, html = false) {
-  if (html) { const homeHref = B ? `${B}/` : '/'; res.writeHead(404, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>没有找到这个页面</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#4f86f7;font-family:system-ui,-apple-system,sans-serif;padding:24px"><div style="max-width:440px;background:#fff8db;color:#1a1a1a;padding:28px 24px;border:4px solid #070d1a;box-shadow:8px 8px 0 rgba(7,13,26,.35);text-align:center"><h1 style="margin:0 0 12px;font-size:22px">没有找到这个页面</h1><p style="margin:0;color:#484641;line-height:1.6">链接可能不完整，或者页面已经移走。</p><p style="margin:18px 0 0"><a href="${homeHref}" style="display:inline-block;padding:10px 20px;background:#e40058;color:#fff;text-decoration:none;font-weight:700;border:3px solid #070d1a">回到首页</a></p></div></body></html>`); }
+  if (html) { const homeHref = B ? `${B}/` : '/'; return sendHtml(res, 404, `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>没有找到这个页面</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#4f86f7;font-family:system-ui,-apple-system,sans-serif;padding:24px"><div style="max-width:440px;background:#fff8db;color:#1a1a1a;padding:28px 24px;border:4px solid #070d1a;box-shadow:8px 8px 0 rgba(7,13,26,.35);text-align:center"><h1 style="margin:0 0 12px;font-size:22px">没有找到这个页面</h1><p style="margin:0;color:#484641;line-height:1.6">链接可能不完整，或者页面已经移走。</p><p style="margin:18px 0 0"><a href="${homeHref}" style="display:inline-block;padding:10px 20px;background:#e40058;color:#fff;text-decoration:none;font-weight:700;border:3px solid #070d1a">回到首页</a></p></div></body></html>`, 'no-store'); }
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }); res.end('not found');
 }
 const safeJoin = (root, rel) => { const p = path.resolve(root, '.' + path.posix.normalize('/' + rel)); return p.startsWith(path.resolve(root) + path.sep) || p === path.resolve(root) ? p : null; };
 let indexHtml = null;
+/** 发送一段 HTML 文本：按 res.__giftEncoding 压缩（首页 shell 约 6.6 KB，压后约 1.5 KB）。 */
+function sendHtml(res, status, html, cacheControl) {
+  const { body, encoding } = compressBuffer(Buffer.from(html, 'utf8'), res.__giftEncoding, 'text/html; charset=utf-8');
+  const headers = { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': cacheControl, 'Content-Length': body.length, Vary: 'Accept-Encoding' };
+  if (encoding) headers['Content-Encoding'] = encoding;
+  res.writeHead(status, headers);
+  res.end(body);
+}
 function spaIndex(res) {
   if (!indexHtml || !config.isProd) indexHtml = fs.readFileSync(path.join(config.webDir, 'index.html'), 'utf8').replace('<!--BASE-->', `<base href="${B}/"><meta name="gift-base" content="${B}">`);
-  res.writeHead(200, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); res.end(indexHtml);
+  sendHtml(res, 200, indexHtml, 'no-cache');
 }
 
 /** SPA shell that opens straight on one gift's neutral cover (paid alias / subdomain). giftId '' → neutral "not found" cover. */
 function aliasIndex(res, giftId, status = 200) {
   if (!indexHtml || !config.isProd) indexHtml = fs.readFileSync(path.join(config.webDir, 'index.html'), 'utf8').replace('<!--BASE-->', `<base href="${B}/"><meta name="gift-base" content="${B}">`);
   const html = indexHtml.replace('<meta name="gift-base"', `<meta name="gift-alias" content="${/^[a-z0-9_]*$/.test(giftId) ? giftId : ''}"><meta name="robots" content="noindex"><meta name="gift-base"`);
-  res.writeHead(status, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(html);
+  sendHtml(res, status, html, 'no-store');
 }
 const resolveSlug = (raw) => { const v = validateSlug(raw); return v.ok ? repo.slug(v.slug) : null; };
 // the only API calls a recipient page on a slug host makes; gift ids must equal the host's gift (two-way check)
@@ -128,6 +145,7 @@ const server = http.createServer(async (req, res) => {
   const requestId = crypto.randomBytes(6).toString('hex');
   const t0 = Date.now();
   res.setHeader('X-Request-Id', requestId);
+  res.__giftEncoding = negotiate(req); // sendJson 用它决定是否压 JSON 体
   let url;
   try { url = new URL(req.url, 'http://local'); } catch { res.writeHead(400); return res.end(); }
   const p = decodeURIComponent(url.pathname);
