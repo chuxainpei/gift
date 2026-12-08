@@ -346,3 +346,8 @@ export function compileStory(snap, { catalog, storyId, albumPhoto = null }) {
   const canonical = JSON.stringify(story);
   return { story, diagnostics, contentHash: crypto.createHash('sha256').update(canonical).digest('hex') };
 }
+
+// gift-plan/1 的计划构建入口。实现一直在 plan.mjs 里，但从未从这里重新导出，
+// 导致 tests/unit/plan.test.mjs 在 import 阶段就 SyntaxError、整套无法加载。
+// 补上 re-export 后，那 9 条只用 buildPlan/suggestPlan 的断言可以真跑起来。
+export { buildPlan, suggestPlan, normalizeChoices, planSummary, firstMemory, PLAN_VERSION, SUPPORTED } from './plan.mjs';

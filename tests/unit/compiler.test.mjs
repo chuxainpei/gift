@@ -14,8 +14,10 @@ test('fixture A and B compile and pass the engine validator (reachability + main
 });
 test('user original text is kept verbatim (paginated, never rewritten)', () => {
   const d = fx('free-draft-a'); const r = compileStory(d, { catalog: CATALOG, storyId: 'gift-x' });
-  const lines = r.story.steps.find((s) => s.id === 's03').lines.filter((l) => l.speaker === 'sender').map((l) => l.text).join('');
-  assert.equal(lines, d.memories[0].originalText);
+  // 不硬编码 step 编号：原文落在哪个 step 由 route/sceneCategory 决定（library 分支在 s01）。
+  // 真正的约束是「sender 的台词拼起来逐字等于原文」，且恰好出现在一个 step 里。
+  const hits = r.story.steps.filter((s) => s.lines.filter((l) => l.speaker === 'sender').map((l) => l.text).join('') === d.memories[0].originalText);
+  assert.equal(hits.length, 1, `原文应恰好出现在一个 step 里，实际 ${hits.length} 个`);
 });
 test('braces are escaped with {lb}/{rb}; only compiler tokens remain', () => {
   assert.equal(escUser('{sender}说'), '{lb}sender{rb}说');
