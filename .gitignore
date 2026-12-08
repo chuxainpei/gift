@@ -1,0 +1,19 @@
+# 依赖：lock 文件已锁定版本，用 `npm ci` 重建
+node_modules/
+
+# 构建产物：engine/bundle/ 是运行时真正加载的产物（受跟踪），其余 out/ 均可由 tools/produce.mjs 重建
+engine/pixel-letter-studio/out/*/dist/
+engine/pixel-letter-studio/out/*/stage/
+engine/pixel-letter-studio/out/*/selftest-fixtures/
+engine/pixel-letter-studio/out/*.zip
+
+# macOS / 编辑器垃圾
+.DS_Store
+._*
+__pycache__/
+*.pyc
+
+# 本地开发数据（数据库与 WAL）
+data-dev/*.db
+data-dev/*.db-shm
+data-dev/*.db-wal
