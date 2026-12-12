@@ -1,0 +1,201 @@
+{
+ "role": "recipient-A",
+ "simulated": "服务器端 headless 模拟（非真机、非微信内置浏览器）",
+ "profile": "/tmp/gift-m4-accept-chrome-20261209-024021/recipientA",
+ "shareLink": "http://127.0.0.1:8791/gift/g/gift_capspxbjke2n",
+ "passphrase": "西门便利店2026",
+ "giftId": "gift_capspxbjke2n",
+ "coverBeforeUnlock": {
+  "state": "locked",
+  "isOwner": false,
+  "domLeaks": [],
+  "apiScan": {
+   "cover": {
+    "status": 200,
+    "bytes": 223,
+    "hits": []
+   },
+   "letter": {
+    "status": 404,
+    "bytes": 135,
+    "hits": []
+   },
+   "manifest": {
+    "status": 404,
+    "bytes": 136,
+    "hits": []
+   }
+  }
+ },
+ "wrongPassphrase": {
+  "errText": "口令不对，再想想？",
+  "stillLocked": true,
+  "noEntriesYet": true
+ },
+ "autoOpen": {
+  "autoOpenedPlayer": false,
+  "autoOpenBlocksChoice": false,
+  "elementFromPoint": {
+   "start": {
+    "testid": "gift-start",
+    "inViewport": true,
+    "top": 432,
+    "bottom": 486,
+    "centre": [
+     124,
+     459
+    ],
+    "hitSelf": true,
+    "hitTag": "button.btn"
+   },
+   "letter": {
+    "testid": "gift-read-letter",
+    "inViewport": true,
+    "top": 432,
+    "bottom": 486,
+    "centre": [
+     282,
+     459
+    ],
+    "hitSelf": true,
+    "hitTag": "button.btn"
+   }
+  }
+ },
+ "manifest": {
+  "status": 200,
+  "quoteSteps": [
+   "s03"
+  ],
+  "albumCaptionIsMemory": true
+ },
+ "playerA11y": {
+  "role": "dialog",
+  "ariaModal": "true",
+  "ariaLabel": "有一份礼物等你打开",
+  "focusIsCloseButton": true
+ },
+ "gameDialogPages": [
+  "长椅边放着一个小盒子，里面留着一张写满字的卡片。",
+  "冬天西门便利店关门前，你把靠暖风那张凳子",
+  "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。"
+ ],
+ "inGameLetter": "♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\n        \n          再走一遍\n          看看相册\n        \n        回到标题卡",
+ "inGameLetterContainsAuthorEnding": true,
+ "focusRestore": {
+  "playerGone": true,
+  "focusBackOnStart": true,
+  "activeTag": "button"
+ },
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+ ],
+ "steps": [
+  {
+   "id": "R1",
+   "title": "收礼人封面（解锁前）：页面与三个接口都零泄露",
+   "status": "pass",
+   "note": "封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中",
+   "evidence": [
+    "21-recipientA-cover-locked.png"
+   ]
+  },
+  {
+   "id": "R2",
+   "title": "错误口令被拒绝",
+   "status": "pass",
+   "note": "提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器",
+   "evidence": [
+    "22-recipientA-wrong-passphrase-rejected.png"
+   ]
+  },
+  {
+   "id": "R3",
+   "title": "正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器）",
+   "status": "pass",
+   "note": "autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true",
+   "evidence": [
+    "23-recipientA-unlocked-cover-two-entries.png"
+   ]
+  },
+  {
+   "id": "R4",
+   "title": "manifest 交叉核对：编译产物里原话在哪几步是写死的",
+   "status": "pass",
+   "note": "HTTP 200；versionId=ver_zsxrxxtimvso；原话出现在 s03 共 1 句；相册说明与原话一字不差",
+   "evidence": [
+    "recipientA-manifest-check.json"
+   ]
+  },
+  {
+   "id": "R5",
+   "title": "播放器浮层是模态的（role=dialog + aria-modal，焦点已移入「关闭」）",
+   "status": "pass",
+   "note": "role=dialog；aria-modal=true；aria-label=「有一份礼物等你打开」；打开后焦点在「关闭」按钮上",
+   "evidence": []
+  },
+  {
+   "id": "R6",
+   "title": "游戏加载到标题卡",
+   "status": "pass",
+   "note": "标题「给小舟的一段回忆」",
+   "evidence": [
+    "24-recipientA-game-title.png"
+   ]
+  },
+  {
+   "id": "R7",
+   "title": "进入家门口的小路（第一场景）",
+   "status": "pass",
+   "note": "scene=s01_home",
+   "evidence": [
+    "25-recipientA-game-scene-home.png"
+   ]
+  },
+  {
+   "id": "R8",
+   "title": "走到信箱并读完便条（s01）",
+   "status": "pass",
+   "note": "对白「信箱里有一张折好的便条，是阿树留下的。」；s01 已完成=true",
+   "evidence": [
+    "26-recipientA-game-mailbox-dialog.png"
+   ]
+  },
+  {
+   "id": "R9",
+   "title": "沿东边小路走进公园（s02）：探针报告的场景 id 变了",
+   "status": "pass",
+   "note": "scene=s04_park；s02 已完成=true",
+   "evidence": [
+    "27-recipientA-game-scene-park.png"
+   ]
+  },
+  {
+   "id": "R10",
+   "title": "游戏里逐字出现作者原话（s03 卡片）：与 manifest 写死的那一句比对",
+   "status": "pass",
+   "note": "对白页 3 条；其中一页与作者原话一字不差；与 manifest 写死的原话句逐字相同（manifest 原话句 1 条）；s03 已完成=true",
+   "evidence": [
+    "28-recipientA-game-quote-verbatim.png"
+   ]
+  },
+  {
+   "id": "R11",
+   "title": "游戏内读到结尾信（s04）",
+   "status": "pass",
+   "note": "结尾信：\"♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\\n        \\n          再走一遍\\n          看看相册\\n        \\n        回到标题卡\"",
+   "evidence": [
+    "29-recipientA-game-ending-letter.png"
+   ]
+  },
+  {
+   "id": "R12",
+   "title": "关闭播放器后焦点回到「走进这段回忆」按钮",
+   "status": "pass",
+   "note": "浮层已移除；焦点回到「走进这段回忆」",
+   "evidence": []
+  }
+ ]
+}

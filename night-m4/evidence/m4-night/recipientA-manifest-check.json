@@ -1,0 +1,12 @@
+{
+ "note": "收礼人会话 A 里 GET /gift/api/v1/gifts/:id/manifest（带收礼人 Cookie）的核对结果（模拟环境）",
+ "status": 200,
+ "versionId": "ver_zsxrxxtimvso",
+ "quoteStepIds": [
+  "s03"
+ ],
+ "quoteLineCount": 1,
+ "albumCaption": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+ "albumCaptionIsMemory": true,
+ "endingLetterContainsAuthorEnding": true
+}

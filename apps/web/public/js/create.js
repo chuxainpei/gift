@@ -216,7 +216,12 @@ export async function captureView(main, { draftId }) {
   };
   const saveNames = () => { counters(); if (cp(nr.value) <= 20 && cp(ns.value) <= 20) store.set({ names: { recipient: nr.value.trim(), sender: ns.value.trim() } }); };
   nr.addEventListener('input', saveNames); ns.addEventListener('input', saveNames);
-  detailEl.addEventListener('input', () => { $('#detail-err').textContent = ''; counters(); refreshPreview(); });
+  // funnel step 2 「写下第一句」: the fact that the first sentence exists, never the sentence itself (events carry no text)
+  let firstSentenceTracked = false;
+  detailEl.addEventListener('input', () => {
+    $('#detail-err').textContent = ''; counters(); refreshPreview();
+    if (!firstSentenceTracked && detailEl.value.trim()) { firstSentenceTracked = true; track('first_sentence_written', { contentKind: 'custom_free' }); }
+  });
   objEl.addEventListener('input', () => { if (detailEl.value.trim()) refreshPreview(); });
   counters();
   const memCount = () => { const n = (v().memories || []).length; $('#mem-count').textContent = n ? `已有 ${n} 张记忆卡` : ''; };

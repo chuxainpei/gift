@@ -1,0 +1,131 @@
+{
+ "note": "同一来源连续请求邮箱验证码的实测记录（模拟环境，dev 模式邮件未真实发出）",
+ "measuredAt": "2026-12-08T18:42:00.630Z",
+ "endpoint": "POST /gift/api/v1/auth/email/start",
+ "rateKey": "otp-ip:<来源 IP>（apps/api/src/api.mjs）",
+ "windowSec": 3600,
+ "sourceIp": "203.0.113.7（探针自带的 X-Forwarded-For，与作者会话所在来源隔离）",
+ "perEmailLimitNote": "另有 otp-email:<邮箱> 每分钟 1 次的上限；探针每次换一个邮箱，只测 IP 这一条",
+ "attempts": [
+  {
+   "n": 1,
+   "email": "m4-rate-probe-1@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 2,
+   "email": "m4-rate-probe-2@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 3,
+   "email": "m4-rate-probe-3@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 4,
+   "email": "m4-rate-probe-4@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 5,
+   "email": "m4-rate-probe-5@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 6,
+   "email": "m4-rate-probe-6@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 7,
+   "email": "m4-rate-probe-7@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 8,
+   "email": "m4-rate-probe-8@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 9,
+   "email": "m4-rate-probe-9@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 10,
+   "email": "m4-rate-probe-10@example.test",
+   "status": 202,
+   "code": null,
+   "retryAfterSec": null,
+   "message": null
+  },
+  {
+   "n": 11,
+   "email": "m4-rate-probe-11@example.test",
+   "status": 429,
+   "code": "RATE_LIMITED",
+   "retryAfterSec": 3600,
+   "message": "操作太频繁了，请稍后再试"
+  },
+  {
+   "n": 12,
+   "email": "m4-rate-probe-12@example.test",
+   "status": 429,
+   "code": "RATE_LIMITED",
+   "retryAfterSec": 3600,
+   "message": "操作太频繁了，请稍后再试"
+  },
+  {
+   "n": 13,
+   "email": "m4-rate-probe-13@example.test",
+   "status": 429,
+   "code": "RATE_LIMITED",
+   "retryAfterSec": 3600,
+   "message": "操作太频繁了，请稍后再试"
+  },
+  {
+   "n": 14,
+   "email": "m4-rate-probe-14@example.test",
+   "status": 429,
+   "code": "RATE_LIMITED",
+   "retryAfterSec": 3600,
+   "message": "操作太频繁了，请稍后再试"
+  }
+ ],
+ "summary": {
+  "requests": 14,
+  "accepted202": 10,
+  "rateLimited429": 4,
+  "firstRateLimitedAtRequest": 11,
+  "consistent": true,
+  "conclusion": "第 1–10 次返回 202，第 11 次起返回 429 RATE_LIMITED（Retry-After 3600 秒）"
+ }
+}

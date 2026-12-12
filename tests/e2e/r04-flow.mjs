@@ -137,6 +137,10 @@ const A = { name: 'A' };
   check('recipient cover: private (no names, no quote) before the passcode', !body.includes('小满') && !body.includes('阿禾') && !body.includes('饼干'));
   await shot(page, 'R-cover');
   await page.fill('[data-testid=unlock-password]', '饼干2026'); await page.tap('[data-testid=unlock-submit]');
+  // 解锁后收礼人停在封面上（不再自动弹出播放器），必须自己点「走进这段回忆」才会进游戏
+  await page.waitForSelector('[data-testid=gift-start]', { timeout: 20000 });
+  check('recipient: no auto-opened player overlay after unlock', (await page.locator('.player iframe').count()) === 0);
+  await page.tap('[data-testid=gift-start]');
   await playGive(page, 'R', { replay: true });
   A.recipientPage = page;
 }

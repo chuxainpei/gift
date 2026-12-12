@@ -432,7 +432,7 @@ export function createApi({ repo, config, mailer, workerInfo }) {
   });
   on('POST', '/sessions/anonymous', async (ctx) => {
     if (ctx.auth) return { status: 200, data: { actorId: ctx.auth.actor.id, kind: ctx.auth.actor.kind, csrfToken: ctx.auth.session.csrf, reused: true } };
-    rate(`anon:${ctx.ip}`, 3600000, 60);
+    rate(`anon:${ctx.ip}`, 3600000, config.anonSessionsPerIpHour);
     const actorId = newId('act');
     repo.createActor(actorId, 'anonymous');
     const t = token(); const csrf = token();
@@ -449,7 +449,7 @@ export function createApi({ repo, config, mailer, workerInfo }) {
     const email = String(b.email ?? '').trim().toLowerCase();
     if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(email)) fail('VALIDATION_FAILED', '邮箱格式不正确', { fieldErrors: [{ field: 'email', message: '邮箱格式不正确' }] });
     rate(`otp-email:${email}`, 60000, 1, '验证码一分钟只能发送一次');
-    rate(`otp-ip:${ctx.ip}`, 3600000, 10);
+    rate(`otp-ip:${ctx.ip}`, 3600000, config.otpIpPerHour);
     const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
     repo.setOtp(email, hashToken(`${email}:${code}`), Date.now() + 10 * 60000);
     const r = await mailer.send(email, '「我记忆里的可爱的你」验证码', `你的验证码是 ${code}，10 分钟内有效。如果不是你本人操作，请忽略这封邮件。`);
@@ -784,6 +784,12 @@ export function createApi({ repo, config, mailer, workerInfo }) {
   });
 
   // ---- gifts (author)
+  // funnel step 3 「拿到可发送链接」: written by the server only (a client beacon can be lost), so it is in SERVER_ONLY_EVENTS.
+  // No variant is attached here: the gift's group is resolved from the author's client events, never from a request field.
+  function emitShareLinkReady(g) {
+    repo.insertEvent({ eventId: `srv_${crypto.randomBytes(12).toString('hex')}`, eventName: 'share_link_ready', occurredAt: nowIso(), actorId: g.ownerId, giftId: g.id,
+      contentKind: g.plan === 'full' ? 'paid' : 'custom_free', channel: 'web', source: 'server', isInternalTest: config.internalTest });
+  }
   on('GET', '/gifts', (ctx) => { const me = requireActor(ctx); const items = repo.gifts(me.id).map((g) => giftView(g)); return { status: 200, data: { items: items.slice(0, 30), nextCursor: null } }; });
   on('GET', '/gifts/:id', (ctx) => ({ status: 200, data: giftView(ownGift(ctx, ctx.params.id)) }));
   on('GET', '/gifts/:id/versions', (ctx) => ({ status: 200, data: giftView(ownGift(ctx, ctx.params.id)).versions }));
@@ -799,6 +805,7 @@ export function createApi({ repo, config, mailer, workerInfo }) {
         if (b.password != null && (cpLen(b.password) < 4 || cpLen(b.password) > 32)) fail('VALIDATION_FAILED', '口令需要 4–32 个字', { fieldErrors: [{ field: 'password', message: '4–32' }] });
         repo.updateGift(g.id, { share_state: 'enabled', ...(b.password ? { password_hash: hashPassword(b.password), access_revision: g.accessRevision + 1 } : {}) });
         if (b.password) repo.revokeGiftSessions(g.id);
+        emitShareLinkReady(g);
       } else { repo.updateGift(g.id, { share_state: 'private' }); repo.revokeGiftSessions(g.id); }
       return { status: 200, data: giftView(repo.gift(g.id)) };
     });
@@ -891,6 +898,7 @@ export function createApi({ repo, config, mailer, workerInfo }) {
       if (b.enableShare === true) f.share_state = 'enabled';
       if (Object.keys(f).length) repo.updateGift(g.id, f);
       if (b.password) repo.revokeGiftSessions(g.id);
+      if (b.enableShare === true) emitShareLinkReady(g2);
       if (first && g2.replacesGiftId && b.confirmReplace === true) {
         const old = repo.gift(g2.replacesGiftId);
         if (old && old.accessState === 'active' && !old.paidOrderId) { repo.updateGift(old.id, { access_state: 'disabled', disabled_reason: 'replaced', share_state: 'private' }); repo.revokeGiftSessions(old.id); }
@@ -928,8 +936,8 @@ export function createApi({ repo, config, mailer, workerInfo }) {
   });
   on('POST', '/gifts/:id/unlock', async (ctx) => {
     const g = repo.gift(ctx.params.id);
-    rate(`unlock:${ctx.params.id}:${ctx.ip}`, 10 * 60000, 8, '尝试次数太多了，请 10 分钟后再试');
-    rate(`unlock-gift:${ctx.params.id}`, 3600000, 60, '尝试次数太多了，请稍后再试');
+    rate(`unlock:${ctx.params.id}:${ctx.ip}`, 10 * 60000, config.unlockIpPer10Min, '尝试次数太多了，请 10 分钟后再试');
+    rate(`unlock-gift:${ctx.params.id}`, 3600000, config.unlockGiftPerHour, '尝试次数太多了，请稍后再试');
     const b = await readJson(ctx.req);
     if (!g || g.accessState === 'deleted') fail('NOT_FOUND', '没有找到这份礼物');
     if (effectiveAccess(g) === 'expired') fail('GIFT_EXPIRED', '这份礼物已经过了保存期');
@@ -981,12 +989,15 @@ export function createApi({ repo, config, mailer, workerInfo }) {
     const b = await readJson(ctx.req, 64 * 1024);
     const evs = Array.isArray(b.events) ? b.events.slice(0, 50) : [];
     let accepted = 0, dropped = 0;
-    rate(`events:${ctx.ip}`, 60000, 120);
+    rate(`events:${ctx.ip}`, 60000, config.eventsPerIpMin);
     for (const e of evs) {
       if (!e || !EVENT_NAMES.includes(e.eventName) || SERVER_ONLY_EVENTS.includes(e.eventName) || !/^[A-Za-z0-9_-]{8,64}$/.test(e.eventId ?? '')) { dropped++; continue; }
       const clean = {}; for (const k of EVENT_FIELDS) if (e[k] != null) clean[k] = typeof e[k] === 'string' ? e[k].slice(0, 64) : e[k];
       clean.actorId = ctx.auth?.actor.id ?? clean.actorId ?? null;
       clean.isInternalTest = config.internalTest || !!e.isInternalTest;
+      // A/B group is a single letter; anything else is not a group and must not land in the column
+      clean.variant = /^[A-Za-z]$/.test(clean.variant ?? '') ? clean.variant.toUpperCase() : null;
+      clean.variantForced = !!clean.variantForced;
       clean.occurredAt = /^\d{4}-\d\d-\d\dT/.test(clean.occurredAt ?? '') ? clean.occurredAt : nowIso();
       clean.foregroundMs = Number.isFinite(clean.foregroundMs) ? Math.min(600000, Math.max(0, Math.round(clean.foregroundMs))) : null;
       const c = repo.insertEvent(clean); accepted += c; if (!c) dropped++;
@@ -1009,6 +1020,35 @@ export function createApi({ repo, config, mailer, workerInfo }) {
     return { status: 202, data: jobView(repo.job(j.id)) };
   }, { csrf: false });
   on('GET', '/ops/metrics', (ctx) => { requireAdmin(ctx); return { status: 200, data: metrics(repo.events()) }; }, { csrf: false });
+  // raw event export for offline 口径 work (never any original text, nickname, URL or password: events do not carry them)
+  on('GET', '/ops/events', (ctx) => {
+    requireAdmin(ctx);
+    const q = ctx.url.searchParams;
+    const limit = Math.min(5000, Math.max(1, Math.floor(Number(q.get('limit') || 1000)) || 1000));
+    const from = timeParam(q, 'from'), to = timeParam(q, 'to');
+    const variant = q.get('variant') ? q.get('variant').toUpperCase() : null;
+    const name = q.get('name') || null;
+    const rows = repo.events().filter((e) => {
+      const t = eventMs(e.occurred_at);
+      if (from != null && (t == null || t < from)) return false;
+      if (to != null && (t == null || t > to)) return false;
+      if (variant && (e.variant ?? null) !== variant) return false;
+      if (name && e.name !== name) return false;
+      return true;
+    }).sort((a, b) => (eventMs(b.occurred_at) ?? 0) - (eventMs(a.occurred_at) ?? 0));
+    const items = rows.slice(0, limit).map(eventView);
+    return { status: 200, data: { items, count: items.length, totalMatched: rows.length, limit, order: 'occurredAt desc', filters: { from: q.get('from') || null, to: q.get('to') || null, variant, name } } };
+  }, { csrf: false });
+  on('GET', '/ops/funnel', (ctx) => {
+    requireAdmin(ctx);
+    const q = ctx.url.searchParams;
+    const windowDays = Number(q.get('windowDays') ?? 7);
+    if (!Number.isFinite(windowDays) || windowDays < 0 || windowDays > 365) fail('VALIDATION_FAILED', 'windowDays 需要在 0–365 之间', { fieldErrors: [{ field: 'windowDays', message: '0–365' }] });
+    timeParam(q, 'from'); timeParam(q, 'to'); // reject malformed bounds instead of silently ignoring them
+    const data = funnel(repo.events(), { giftOwners: repo.giftOwners(), windowDays, from: q.get('from') || null, to: q.get('to') || null,
+      variant: q.get('variant') ? q.get('variant').toUpperCase() : null, includeInternal: q.get('includeInternal') === '1', includeForced: q.get('includeForced') === '1' });
+    return { status: 200, data };
+  }, { csrf: false });
 
   // ---- manual QR-transfer orders + paid-gift address slugs (payments.mjs)
   const pay = registerPayments({ on, repo, config, mailer, h: { requireActor, requireAccount, ownGift, idempotent, rate, requireAdmin, giftView, effectiveAccess } });
@@ -1109,5 +1149,93 @@ export function metrics(events) {
   // direct letter reads are reported on their own line so they can never be added to the play funnel
   const direct = new Set(ext.filter((e) => e.name === 'letter_read_direct').map((e) => `${e.session_id}|${e.gift_id ?? ''}`));
   return { effectivePlaySessions: eff.length, effectivePlayers: people(), byContentKind: { public_sample: people('public_sample'), custom_free: people('custom_free'), paid: people('paid') }, directLetterReads: direct.size, excludedInternalEvents: events.length - ext.length, note: 'internal test traffic (MARK_INTERNAL_TEST / non-production) is excluded; directLetterReads is not part of effectivePlay*' };
+}
+
+// ------------------------------------------------------------ raw events + funnel (实验准备.md §3)
+const eventMs = (iso) => { const n = Date.parse(iso ?? ''); return Number.isFinite(n) ? n : null; };
+const isoOut = (v) => { const n = v == null ? null : eventMs(v); return n == null ? null : new Date(n).toISOString(); };
+/** one exported row: camelCase, ISO timestamps, booleans as booleans. Events never hold original text, nicknames, URLs or passwords. */
+const eventView = (e) => ({ eventId: e.event_id, eventName: e.name, occurredAt: isoOut(e.occurred_at), receivedAt: isoOut(e.received_at), sessionId: e.session_id ?? null, actorId: e.actor_id ?? null,
+  giftId: e.gift_id ?? null, versionId: e.version_id ?? null, templateVersion: e.template_version ?? null, source: e.source ?? null, channel: e.channel ?? null, deviceClass: e.device_class ?? null,
+  contentKind: e.content_kind ?? null, isInternalTest: !!e.is_internal, foregroundMs: e.foreground_ms ?? null, variant: e.variant ?? null, variantForced: !!e.variant_forced });
+function timeParam(q, k) { const v = q.get(k); if (v == null || v === '') return null; const n = eventMs(v); if (n == null) fail('VALIDATION_FAILED', `${k} 不是有效时间`, { fieldErrors: [{ field: k, message: 'ISO 8601' }] }); return n; }
+
+const FUNNEL_STEPS = [
+  { step: 1, key: 'landingView', events: ['landing_view'], label: '到站', unit: 'session', unitOf: (e) => e.session_id ?? e.actor_id ?? e.event_id, giftLevel: false },
+  { step: 2, key: 'firstSentence', events: ['first_sentence_written'], label: '写下第一句', unit: 'author', unitOf: (e) => e.actor_id ?? e.session_id ?? e.event_id, giftLevel: false },
+  { step: 3, key: 'shareLink', events: ['share_link_ready'], label: '拿到可发送链接', unit: 'gift', unitOf: (e) => e.gift_id, giftLevel: true },
+  { step: 4, key: 'recipientOpened', events: ['play_started', 'letter_read_direct'], label: '收礼人首次开始玩或直接读信', unit: 'gift', unitOf: (e) => e.gift_id, giftLevel: true },
+];
+/**
+ * The four-step funnel of 实验准备.md §3.1 / §3.4 over raw event rows (so the same 口径 can be re-run offline).
+ * Every step is deduped to its own unit; step 4 keeps only the earliest eligible open per gift and only inside the
+ * window that starts at that gift's `share_link_ready`.
+ */
+export function funnel(events, { giftOwners = [], windowDays = 7, includeInternal = false, includeForced = false, variant = null, from = null, to = null } = {}) {
+  const ownerOf = new Map(giftOwners.map((g) => [g.id, g.ownerId]));
+  const fromT = from ? eventMs(from) : null, toT = to ? eventMs(to) : null;
+  const windowMs = Math.max(0, Number(windowDays) || 0) * 86400000;
+  const rows = [...events].sort((a, b) => (eventMs(a.occurred_at) ?? 0) - (eventMs(b.occurred_at) ?? 0));
+  const excluded = { outOfRange: 0, internalTest: 0, forcedVariant: 0, variantMismatch: 0, noGiftId: 0, publicSample: 0, authorSelfTest: 0, missingWindowStart: 0, outsideWindow: 0, laterSessionsOnSameGift: 0 };
+  // a gift's A/B group comes from its author's own client events; server events carry no variant, and forced rows never define a group
+  const giftGroup = new Map(), shareAt = new Map();
+  for (const e of rows) {
+    if (!e.gift_id) continue;
+    if (e.variant && !e.variant_forced && !giftGroup.has(e.gift_id)) giftGroup.set(e.gift_id, e.variant);
+    if (e.name === 'share_link_ready') { const t = eventMs(e.occurred_at); if (t != null && !shareAt.has(e.gift_id)) shareAt.set(e.gift_id, t); } // rows are sorted: the first one is the earliest
+  }
+  const traffic = (e) => {
+    const t = eventMs(e.occurred_at);
+    if ((fromT != null && (t == null || t < fromT)) || (toT != null && (t == null || t > toT))) { excluded.outOfRange++; return false; }
+    if (!includeInternal && e.is_internal) { excluded.internalTest++; return false; }
+    if (!includeForced && e.variant_forced) { excluded.forcedVariant++; return false; }
+    return true;
+  };
+  const acc = FUNNEL_STEPS.map(() => ({ events: 0, units: new Set(), by: new Map() }));
+  const bump = (i, unit, group) => {
+    const a = acc[i], g = group ?? 'unassigned', b = a.by.get(g) ?? { events: 0, units: new Set() };
+    a.events++; a.units.add(unit); b.events++; b.units.add(unit); a.by.set(g, b);
+  };
+  const groupOf = (s, e) => (s.giftLevel ? giftGroup.get(e.gift_id) ?? null : e.variant ?? null);
+  const stepOf = new Map(); FUNNEL_STEPS.forEach((s, i) => s.events.forEach((n) => stepOf.set(n, i)));
+  const opened = [];
+  for (const e of rows) {
+    const i = stepOf.get(e.name); if (i == null) continue;
+    if (i === 3) { opened.push(e); continue; } // step 4 has its own exclusions, handled below
+    if (!traffic(e)) continue;
+    const unit = FUNNEL_STEPS[i].unitOf(e); if (unit == null) { excluded.noGiftId++; continue; }
+    const group = groupOf(FUNNEL_STEPS[i], e);
+    if (variant && group !== variant) { excluded.variantMismatch++; continue; }
+    bump(i, unit, group);
+  }
+  const seen = new Set();
+  for (const e of opened) {
+    if (!traffic(e)) continue;
+    if (!e.gift_id) { excluded.noGiftId++; continue; }
+    if (e.content_kind === 'public_sample') { excluded.publicSample++; continue; }
+    if (e.actor_id && e.actor_id === ownerOf.get(e.gift_id)) { excluded.authorSelfTest++; continue; }
+    const group = giftGroup.get(e.gift_id) ?? null;
+    if (variant && group !== variant) { excluded.variantMismatch++; continue; }
+    const start = shareAt.get(e.gift_id);
+    if (start == null) { excluded.missingWindowStart++; continue; }
+    const t = eventMs(e.occurred_at);
+    if (t == null || t < start || t > start + windowMs) { excluded.outsideWindow++; continue; }
+    if (seen.has(e.gift_id)) excluded.laterSessionsOnSameGift++;
+    seen.add(e.gift_id); // first occurrence per gift is the one that counts; later sessions only add to `events`
+    bump(3, e.gift_id, group);
+  }
+  const groups = new Set(['A', 'B', 'unassigned']); for (const a of acc) for (const g of a.by.keys()) groups.add(g);
+  const byVariant = Object.fromEntries([...groups].map((g) => [g, Object.fromEntries(FUNNEL_STEPS.map((s, i) => [s.key, { events: acc[i].by.get(g)?.events ?? 0, deduped: acc[i].by.get(g)?.units.size ?? 0 }]))]));
+  return {
+    windowDays, windowStart: 'share_link_ready.occurred_at', filters: { from, to, variant, includeInternal, includeForced },
+    steps: FUNNEL_STEPS.map((s, i) => ({ step: s.step, key: s.key, eventNames: s.events, label: s.label, unit: s.unit, events: acc[i].events, deduped: acc[i].units.size })),
+    byVariant, excluded, totalEvents: rows.length,
+    notes: [
+      '窗口起点是口径选择：每份作品从它自己的 share_link_ready.occurred_at 起算 windowDays 个自然日（实验准备.md §3.4，需负责人确认）',
+      '第 4 步按作品去重，只留最早一次 play_started / letter_read_direct；作者自测、公开样例、内部测试、强制 variant、窗口外、同一作品的后续会话都被剔除并计入 excluded',
+      '第 3、4 步按作品分组，分组取该作品最早一条带 variant 的非强制客户端事件；服务端事件本身不带 variant',
+      '事件里没有原话、昵称、链接或口令，导出与漏斗都不返回它们',
+    ],
+  };
 }
 import crypto from 'node:crypto';

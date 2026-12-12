@@ -1,0 +1,28 @@
+{
+ "giftId": "gift_efqsmd3buolf",
+ "steps": [
+  {
+   "name": "note",
+   "msg": "author session is per-process cookie jar; run chained with smoke1 for gift ops"
+  },
+  {
+   "name": "email-start",
+   "status": 202,
+   "devMode": true,
+   "devCode": "995603"
+  },
+  {
+   "name": "email-verify",
+   "status": 200,
+   "kind": "account"
+  },
+  {
+   "name": "session-after-bind",
+   "status": 200,
+   "authenticated": true,
+   "kind": "account",
+   "email": "d***@example.invalid"
+  }
+ ],
+ "ok": false
+}

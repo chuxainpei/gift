@@ -1,0 +1,137 @@
+{
+ "role": "recipient-B",
+ "simulated": "服务器端 headless 模拟（非真机、非微信内置浏览器）",
+ "profile": "/tmp/gift-m4-accept-chrome-20261209-024021/recipientB",
+ "shareLink": "http://127.0.0.1:8791/gift/g/gift_capspxbjke2n",
+ "passphrase": "西门便利店2026",
+ "giftId": "gift_capspxbjke2n",
+ "coverBeforeUnlock": {
+  "state": "locked",
+  "isOwner": false,
+  "domLeaks": [],
+  "apiScan": {
+   "cover": {
+    "status": 200,
+    "bytes": 223,
+    "hits": []
+   },
+   "letter": {
+    "status": 404,
+    "bytes": 135,
+    "hits": []
+   },
+   "manifest": {
+    "status": 404,
+    "bytes": 136,
+    "hits": []
+   }
+  }
+ },
+ "wrongPassphrase": {
+  "errText": "口令不对，再想想？",
+  "stillLocked": true,
+  "noEntriesYet": true
+ },
+ "autoOpen": {
+  "autoOpenedPlayer": false,
+  "autoOpenBlocksChoice": false,
+  "elementFromPoint": {
+   "start": {
+    "testid": "gift-start",
+    "inViewport": true,
+    "top": 432,
+    "bottom": 486,
+    "centre": [
+     124,
+     459
+    ],
+    "hitSelf": true,
+    "hitTag": "button.btn"
+   },
+   "letter": {
+    "testid": "gift-read-letter",
+    "inViewport": true,
+    "top": 432,
+    "bottom": 486,
+    "centre": [
+     282,
+     459
+    ],
+    "hitSelf": true,
+    "hitTag": "button.btn"
+   }
+  }
+ },
+ "letter": {
+  "dom": "小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树",
+  "apiStatus": 200,
+  "apiLetter": "小舟：\n\n谢谢你那晚把凳子让给我。这件事我记了很久。\n\n阿树",
+  "apiTo": "小舟",
+  "apiFrom": "阿树",
+  "same": true
+ },
+ "letterContainsAuthorEnding": true,
+ "defaultGreetingNoticeGone": true,
+ "letterContainsMemoryText": false,
+ "errors": [
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+ ],
+ "steps": [
+  {
+   "id": "R1",
+   "title": "收礼人封面（解锁前）：页面与三个接口都零泄露",
+   "status": "pass",
+   "note": "封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中",
+   "evidence": [
+    "51-recipientB-cover-locked.png"
+   ]
+  },
+  {
+   "id": "R2",
+   "title": "错误口令被拒绝",
+   "status": "pass",
+   "note": "提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器",
+   "evidence": [
+    "52-recipientB-wrong-passphrase-rejected.png"
+   ]
+  },
+  {
+   "id": "R3",
+   "title": "正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器）",
+   "status": "pass",
+   "note": "autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true",
+   "evidence": [
+    "53-recipientB-unlocked-cover-two-entries.png"
+   ]
+  },
+  {
+   "id": "R4",
+   "title": "「直接读信」：信纸渲染",
+   "status": "pass",
+   "note": "信纸正文：\"小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\"；称呼 小舟 / 署名 阿树",
+   "evidence": [
+    "54-recipientB-direct-letter.png"
+   ]
+  },
+  {
+   "id": "R5",
+   "title": "与 GET /gifts/:id/letter 交叉核对",
+   "status": "pass",
+   "note": "接口 HTTP 200，letter=\"小舟：\\n\\n谢谢你那晚把凳子让给我。这件事我记了很久。\\n\\n阿树\"；与页面正文一致",
+   "evidence": [
+    "recipientB-letter-api.json"
+   ]
+  },
+  {
+   "id": "R6",
+   "title": "直接读信读到的是作者自己写的结尾信",
+   "status": "pass",
+   "note": "信纸逐字包含作者写的结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」；默认寄语提示已消失",
+   "evidence": [
+    "54-recipientB-direct-letter.png"
+   ]
+  }
+ ]
+}

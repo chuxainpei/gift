@@ -1,0 +1,86 @@
+/* 手机主路径预览的补充样式：只做现站令牌之上的少量排版，不引入新配色。
+   现站样式来自 /gift/css/site.css 与 /gift/css/pixel-extra.css（经同源代理）。 */
+
+/* 现站有一条兜底规则「main > section:not(.px-hero):not(.px-end):not(.px-sec) { padding-top: 120px }」，
+   选择器比单个类更具体；这里用同样的结构把首屏与步骤的间距改回手机需要的值 */
+main > section.m4-hero:not(.px-hero):not(.px-end):not(.px-sec) { padding: 28px 0 44px; }
+
+/* 对比度：现站浅色档的页面底色 #4f86f7 上放白字只有 3.45:1（评审实测），
+   H1 与步骤标题都压在页面底色上，所以只在本预览里把 --px-p 压深到 #2f5fd0（白字 ≈ 5.7:1）。
+   只改预览自己的样式表，现站 site.css 不动。压深后所有直接压在页面底色上的深色文字都要跟着换亮色，
+   见下面 .m4-foot / .m4-scene 的修正。 */
+:root[data-palette="light"] { --px-p: #2f5fd0; }
+
+.m4-hero h1 {
+  margin-top: 18px;
+  /* 390 宽下 21 个字正好两行（11 + 10），不留下单独一个字的孤行 */
+  font-size: clamp(28px, 8.2vw, 44px);
+  line-height: 1.16;
+  letter-spacing: -.02em;
+}
+
+.m4-terms { margin-top: 22px; padding: 18px 18px 16px; }
+.m4-terms-title { margin: 0 0 10px; font: 700 13px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--px-k); }
+.m4-terms ul { margin: 0; padding: 0; list-style: none; }
+.m4-terms li { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.6; color: var(--px-k2); }
+.m4-terms li + li { margin-top: 6px; }
+.m4-terms li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; background: var(--px-a); }
+.m4-terms-src { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--px-k2); }
+
+.m4-acts { display: grid; gap: 14px; margin-top: 26px; }
+.m4-acts .px-btn { width: 100%; height: 52px; }
+.m4-subnote {
+  margin: 14px 0 0; padding: 8px 10px;
+  background: var(--px-line); color: #f2f2f2;
+  font-size: 13px; line-height: 1.55;
+}
+
+main > section.m4-step:not(.px-hero):not(.px-end):not(.px-sec) { padding: 36px 0 8px; }
+.m4-h2 { margin-top: 16px; font-size: clamp(22px, 6.2vw, 30px); line-height: 1.24; }
+.m4-card { margin-top: 18px; padding: 18px; }
+.m4-hint { margin: 0 0 14px; font-size: 14px; line-height: 1.7; color: var(--px-k2); }
+.m4-card .field { margin-bottom: 16px; }
+.m4-card .btn-row { gap: 14px; }
+.m4-card .btn { width: 100%; }
+.m4-status { margin: 12px 0 0; font-size: 14px; line-height: 1.6; color: var(--px-k2); min-height: 1.6em; }
+.m4-status.err { color: var(--px-a); }
+/* 刷新后回填原话时的提示；压在卡片（奶油底）上，所以用深色字 */
+.m4-restored {
+  margin: 8px 0 0; padding: 6px 10px;
+  background: var(--px-line); color: #f2f2f2;
+  font-size: 13px; line-height: 1.5;
+}
+
+/* 可以打开的东西：信箱 / 摊开的书 / 便条。底色用页面蓝，纸色道具才读得出来 */
+.m4-scene {
+  display: grid; justify-items: center; gap: 12px;
+  padding: 18px 14px;
+  background: var(--px-p);
+  box-shadow: var(--px-edge-sm);
+}
+.m4-obj {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  display: grid; justify-items: center; gap: 10px;
+  min-width: 96px; min-height: 96px; padding: 8px 12px;
+}
+.m4-sprite { display: block; image-rendering: pixelated; width: 96px; height: auto; transition: translate .12s steps(2); }
+.m4-obj[aria-expanded=true] .m4-sprite { translate: 0 4px; }
+.m4-obj-label {
+  padding: 6px 10px 5px;
+  background: var(--px-line); color: var(--px-gt);
+  font: 700 12px/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.m4-note { width: 100%; padding: 14px 16px; background: var(--px-panel); box-shadow: var(--px-edge-sm); animation: fade .18s ease; }
+.m4-note-kicker { margin: 0 0 8px; font: 700 12px/1.3 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--px-k2); }
+.m4-note-body { margin: 0; font-size: 17px; line-height: 1.8; color: var(--px-k); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.m4-foot { padding: 40px 0 calc(32px + var(--safe-b)); }
+/* 页脚直接压在页面底色上：底色压深后深色字会掉到 3:1，所以这里改成亮字 */
+.m4-foot p { margin: 0 0 8px; font-size: 12px; line-height: 1.6; color: var(--px-on-p); }
+.m4-foot code { font-family: var(--font-mono); font-size: 11px; }
+
+@media (min-width: 560px) {
+  .m4-acts { grid-template-columns: auto auto; justify-content: start; gap: 20px; }
+  .m4-acts .px-btn { width: auto; }
+  .m4-card .btn { width: auto; }
+}

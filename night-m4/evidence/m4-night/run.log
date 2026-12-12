@@ -1,0 +1,300 @@
+== accept.sh 开始 2026-12-09T02:40:21+08:00
+   OUT=/home/ubuntu/night-gift/evidence/m4-night
+   DATA_DIR=/tmp/gift-m4-accept-data-20261209-024021
+   RUN_DIR=/tmp/gift-m4-accept-run-20261209-024021
+   PROFILE=/tmp/gift-m4-accept-chrome-20261209-024021
+-- 起服务
+gift 已启动（pid 88422，日志 /tmp/gift-m4-accept-run-20261209-024021/gift.log）
+gift 服务 就绪：http://127.0.0.1:8790/gift/api/v1/health
+preview 已启动（pid 88436，日志 /tmp/gift-m4-accept-run-20261209-024021/preview.log）
+预览服务 就绪：http://127.0.0.1:8791/
+
+手机预览入口（390×844 视口）  http://127.0.0.1:8791/
+首屏 A 版文案                http://127.0.0.1:8791/?variant=A
+首屏 B 版文案（默认）        http://127.0.0.1:8791/?variant=B
+公开虚构样例（经代理）       http://127.0.0.1:8791/gift/sample/free-short/
+现站制作流程（经代理）       http://127.0.0.1:8791/gift/create
+商品目录（经代理）           http://127.0.0.1:8791/gift/api/v1/catalog
+
+停止：sh /home/ubuntu/night-gift/gift/preview/m4-night/stop.sh    （pidfile 与日志在 /tmp/gift-m4-accept-run-20261209-024021，数据在 /tmp/gift-m4-accept-data-20261209-024021）
+-- 作者会话
+[2026-12-08T18:40:23.594Z] [+1.9s] screenshot 01-author-first-screen.png
+[2026-12-08T18:40:23.595Z] [+1.9s] PASS A1 预览首屏（主张 + 真实条件） — 标题「把你一直记得的那件小事，送给过生日的那个人」；条件 6 条；来源：以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion… [01-author-first-screen.png]
+[2026-12-08T18:40:24.011Z] [+2.4s] screenshot 02-author-memory-typed.png
+[2026-12-08T18:40:24.011Z] [+2.4s] PASS A2 只问一件事：写入虚构回忆 — 字数计数 36/500；原文未改写 [02-author-memory-typed.png]
+[2026-12-08T18:40:25.040Z] [+3.4s] screenshot 03-author-reload-keeps-text.png
+[2026-12-08T18:40:25.040Z] [+3.4s] PASS A3 写完没点继续就刷新：原话还在 — 刷新后输入框仍是一字不差的原话；提示「已恢复你刚才写的原话」；sessionStorage['m4:draft-text']已写入 [03-author-reload-keeps-text.png]
+[2026-12-08T18:40:26.566Z] [+4.9s] screenshot 04-author-words-verbatim-in-mailbox.png
+[2026-12-08T18:40:26.566Z] [+4.9s] PASS A4 原话出现在可以打开的信箱里（逐字） — 布景「你的原话会出现在家门口的信箱里」；便条文字与输入一字不差（36 字）；提示：按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。 [04-author-words-verbatim-in-mailbox.png]
+[2026-12-08T18:40:27.625Z] [+6.0s] screenshot 05-author-real-flow-memory-card.png
+[2026-12-08T18:40:27.626Z] [+6.0s] PASS A5 带原话进入现站制作流程（记忆卡） — 落到 /gift/create/draft_txiuxyhixkii/memories；记忆卡原话与输入一字不差；handoff 成功后 sessionStorage 草稿已清空 [05-author-real-flow-memory-card.png]
+[2026-12-08T18:40:29.306Z] [+7.7s] screenshot 06-author-names-capture.png
+[2026-12-08T18:40:29.306Z] [+7.7s] PASS A6 填两个称呼 — 对方「小舟」· 来自「阿树」（虚构称呼） [06-author-names-capture.png]
+[2026-12-08T18:40:32.853Z] [+11.2s] screenshot 07-author-ending-letter-q28.png
+[2026-12-08T18:40:32.853Z] [+11.2s] PASS A7 作者自己写结尾信（Q28） — 结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」（21/3000）；与回忆原话是两句不同的话 [07-author-ending-letter-q28.png]
+[2026-12-08T18:40:35.114Z] [+13.5s] screenshot 08-author-memory-confirmed.png
+[2026-12-08T18:40:35.115Z] [+13.5s] PASS A8 确认这张记忆卡 — 卡片原话仍为一字不差；具体细节校验通过（没有被判成通用祝福） [08-author-memory-confirmed.png]
+[2026-12-08T18:40:37.405Z] [+15.8s] screenshot 09-author-style-characters.png
+[2026-12-08T18:40:37.405Z] [+15.8s] PASS A9 选布景路线与两个模板人物 — 路线 free_short（布景由记忆卡内容自动决定）；对方=t_long_bow，自己=t_short_navy；已勾选「系统模板布景」确认 [09-author-style-characters.png]
+[2026-12-08T18:40:39.049Z] [+17.4s] screenshot 10-author-review.png
+[2026-12-08T18:40:39.049Z] [+17.4s] PASS A10 确认页：原话、结尾信与额度 — 缺项 0 个；确认页引用原话一字不差；结尾信标记「你写的」（作者自己写的）；额度行「今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数」 [10-author-review.png]
+[2026-12-08T18:40:51.745Z] [+30.1s] screenshot 11-author-job-ready.png
+[2026-12-08T18:40:51.745Z] [+30.1s] PASS A11 生成免费短篇 — 任务状态 READY [11-author-job-ready.png]
+[2026-12-08T18:40:52.884Z] [+31.2s] screenshot 12-author-work-page.png
+[2026-12-08T18:40:52.884Z] [+31.2s] PASS A12 进入作品页 — giftId=gift_capspxbjke2n [12-author-work-page.png]
+[2026-12-08T18:40:53.110Z] [+31.5s] screenshot 13-author-bind-email-devcode.png
+[2026-12-08T18:40:53.190Z] [+31.5s] PASS A13 绑定邮箱（模拟邮件：dev 模式，未真实发信） — 邮箱 m4-accept-demo@example.test；页面明示「开发模式（未发真实邮件），本次验证码：921893…」；验证码 921893 来自 dev 模式，未发真实邮件 [13-author-bind-email-devcode.png]
+[2026-12-08T18:40:54.470Z] [+32.8s] screenshot 14-author-share-enabled.png
+[2026-12-08T18:40:54.470Z] [+32.8s] PASS A14 设演示口令并开启口令分享 — 分享链接 http://127.0.0.1:8791/gift/g/gift_capspxbjke2n；链接里不包含口令；口令为演示值「西门便利店2026」 [14-author-share-enabled.png]
+[2026-12-08T18:40:54.476Z] [+32.8s] session after bind: {"authenticated":true,"actorId":"act_3czawnegi2xs","kind":"account","email":"m***@example.test","csrfToken":"croCxbn-Dn5Mk8gXnHUQQZh3bCXrpJdVtmpbOFEpjvM"}
+[2026-12-08T18:40:23.594Z] [+1.9s] screenshot 01-author-first-screen.png
+[2026-12-08T18:40:23.595Z] [+1.9s] PASS A1 预览首屏（主张 + 真实条件） — 标题「把你一直记得的那件小事，送给过生日的那个人」；条件 6 条；来源：以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion… [01-author-first-screen.png]
+[2026-12-08T18:40:24.011Z] [+2.4s] screenshot 02-author-memory-typed.png
+[2026-12-08T18:40:24.011Z] [+2.4s] PASS A2 只问一件事：写入虚构回忆 — 字数计数 36/500；原文未改写 [02-author-memory-typed.png]
+[2026-12-08T18:40:25.040Z] [+3.4s] screenshot 03-author-reload-keeps-text.png
+[2026-12-08T18:40:25.040Z] [+3.4s] PASS A3 写完没点继续就刷新：原话还在 — 刷新后输入框仍是一字不差的原话；提示「已恢复你刚才写的原话」；sessionStorage['m4:draft-text']已写入 [03-author-reload-keeps-text.png]
+[2026-12-08T18:40:26.566Z] [+4.9s] screenshot 04-author-words-verbatim-in-mailbox.png
+[2026-12-08T18:40:26.566Z] [+4.9s] PASS A4 原话出现在可以打开的信箱里（逐字） — 布景「你的原话会出现在家门口的信箱里」；便条文字与输入一字不差（36 字）；提示：按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。 [04-author-words-verbatim-in-mailbox.png]
+[2026-12-08T18:40:27.625Z] [+6.0s] screenshot 05-author-real-flow-memory-card.png
+[2026-12-08T18:40:27.626Z] [+6.0s] PASS A5 带原话进入现站制作流程（记忆卡） — 落到 /gift/create/draft_txiuxyhixkii/memories；记忆卡原话与输入一字不差；handoff 成功后 sessionStorage 草稿已清空 [05-author-real-flow-memory-card.png]
+[2026-12-08T18:40:29.306Z] [+7.7s] screenshot 06-author-names-capture.png
+[2026-12-08T18:40:29.306Z] [+7.7s] PASS A6 填两个称呼 — 对方「小舟」· 来自「阿树」（虚构称呼） [06-author-names-capture.png]
+[2026-12-08T18:40:32.853Z] [+11.2s] screenshot 07-author-ending-letter-q28.png
+[2026-12-08T18:40:32.853Z] [+11.2s] PASS A7 作者自己写结尾信（Q28） — 结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」（21/3000）；与回忆原话是两句不同的话 [07-author-ending-letter-q28.png]
+[2026-12-08T18:40:35.114Z] [+13.5s] screenshot 08-author-memory-confirmed.png
+[2026-12-08T18:40:35.115Z] [+13.5s] PASS A8 确认这张记忆卡 — 卡片原话仍为一字不差；具体细节校验通过（没有被判成通用祝福） [08-author-memory-confirmed.png]
+[2026-12-08T18:40:37.405Z] [+15.8s] screenshot 09-author-style-characters.png
+[2026-12-08T18:40:37.405Z] [+15.8s] PASS A9 选布景路线与两个模板人物 — 路线 free_short（布景由记忆卡内容自动决定）；对方=t_long_bow，自己=t_short_navy；已勾选「系统模板布景」确认 [09-author-style-characters.png]
+[2026-12-08T18:40:39.049Z] [+17.4s] screenshot 10-author-review.png
+[2026-12-08T18:40:39.049Z] [+17.4s] PASS A10 确认页：原话、结尾信与额度 — 缺项 0 个；确认页引用原话一字不差；结尾信标记「你写的」（作者自己写的）；额度行「今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数」 [10-author-review.png]
+[2026-12-08T18:40:51.745Z] [+30.1s] screenshot 11-author-job-ready.png
+[2026-12-08T18:40:51.745Z] [+30.1s] PASS A11 生成免费短篇 — 任务状态 READY [11-author-job-ready.png]
+[2026-12-08T18:40:52.884Z] [+31.2s] screenshot 12-author-work-page.png
+[2026-12-08T18:40:52.884Z] [+31.2s] PASS A12 进入作品页 — giftId=gift_capspxbjke2n [12-author-work-page.png]
+[2026-12-08T18:40:53.110Z] [+31.5s] screenshot 13-author-bind-email-devcode.png
+[2026-12-08T18:40:53.190Z] [+31.5s] PASS A13 绑定邮箱（模拟邮件：dev 模式，未真实发信） — 邮箱 m4-accept-demo@example.test；页面明示「开发模式（未发真实邮件），本次验证码：921893…」；验证码 921893 来自 dev 模式，未发真实邮件 [13-author-bind-email-devcode.png]
+[2026-12-08T18:40:54.470Z] [+32.8s] screenshot 14-author-share-enabled.png
+[2026-12-08T18:40:54.470Z] [+32.8s] PASS A14 设演示口令并开启口令分享 — 分享链接 http://127.0.0.1:8791/gift/g/gift_capspxbjke2n；链接里不包含口令；口令为演示值「西门便利店2026」 [14-author-share-enabled.png]
+[2026-12-08T18:40:54.476Z] [+32.8s] session after bind: {"authenticated":true,"actorId":"act_3czawnegi2xs","kind":"account","email":"m***@example.test","csrfToken":"croCxbn-Dn5Mk8gXnHUQQZh3bCXrpJdVtmpbOFEpjvM"}
+
+author steps: A1=pass A2=pass A3=pass A4=pass A5=pass A6=pass A7=pass A8=pass A9=pass A10=pass A11=pass A12=pass A13=pass A14=pass
+errors: 0
+   作者会话: 通过
+-- 收礼人会话 A（开始玩）
+[2026-12-08T18:40:56.494Z] [+1.9s] screenshot 21-recipientA-cover-locked.png
+[2026-12-08T18:40:56.494Z] [+1.9s] PASS R1 收礼人封面（解锁前）：页面与三个接口都零泄露 — 封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中 [21-recipientA-cover-locked.png]
+[2026-12-08T18:40:56.712Z] [+2.1s] screenshot 22-recipientA-wrong-passphrase-rejected.png
+[2026-12-08T18:40:56.713Z] [+2.1s] PASS R2 错误口令被拒绝 — 提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器 [22-recipientA-wrong-passphrase-rejected.png]
+[2026-12-08T18:40:57.809Z] [+3.2s] screenshot 23-recipientA-unlocked-cover-two-entries.png
+[2026-12-08T18:40:57.809Z] [+3.2s] PASS R3 正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器） — autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true [23-recipientA-unlocked-cover-two-entries.png]
+[2026-12-08T18:40:57.842Z] [+3.3s] PASS R4 manifest 交叉核对：编译产物里原话在哪几步是写死的 — HTTP 200；versionId=ver_zsxrxxtimvso；原话出现在 s03 共 1 句；相册说明与原话一字不差 [recipientA-manifest-check.json]
+[2026-12-08T18:40:57.894Z] [+3.3s] PASS R5 播放器浮层是模态的（role=dialog + aria-modal，焦点已移入「关闭」） — role=dialog；aria-modal=true；aria-label=「有一份礼物等你打开」；打开后焦点在「关闭」按钮上
+[2026-12-08T18:40:57.951Z] [+3.4s] screenshot 24-recipientA-game-title.png
+[2026-12-08T18:40:58.389Z] [+3.8s] PASS R6 游戏加载到标题卡 — 标题「给小舟的一段回忆」 [24-recipientA-game-title.png]
+[2026-12-08T18:41:30.413Z] [+35.8s] screenshot 25-recipientA-game-scene-home.png
+[2026-12-08T18:41:30.414Z] [+35.8s] PASS R7 进入家门口的小路（第一场景） — scene=s01_home [25-recipientA-game-scene-home.png]
+[2026-12-08T18:41:32.029Z] [+37.4s] screenshot 26-recipientA-game-mailbox-dialog.png
+[2026-12-08T18:41:32.934Z] [+38.4s] PASS R8 走到信箱并读完便条（s01） — 对白「信箱里有一张折好的便条，是阿树留下的。」；s01 已完成=true [26-recipientA-game-mailbox-dialog.png]
+[2026-12-08T18:41:42.894Z] [+48.3s] screenshot 27-recipientA-game-scene-park.png
+[2026-12-08T18:41:42.894Z] [+48.3s] PASS R9 沿东边小路走进公园（s02）：探针报告的场景 id 变了 — scene=s04_park；s02 已完成=true [27-recipientA-game-scene-park.png]
+[2026-12-08T18:41:47.379Z] [+52.8s] screenshot 28-recipientA-game-quote-verbatim.png
+[2026-12-08T18:41:47.742Z] [+53.2s] PASS R10 游戏里逐字出现作者原话（s03 卡片）：与 manifest 写死的那一句比对 — 对白页 3 条；其中一页与作者原话一字不差；与 manifest 写死的原话句逐字相同（manifest 原话句 1 条）；s03 已完成=true [28-recipientA-game-quote-verbatim.png]
+[2026-12-08T18:41:54.452Z] [+59.9s] screenshot 29-recipientA-game-ending-letter.png
+[2026-12-08T18:41:54.452Z] [+59.9s] PASS R11 游戏内读到结尾信（s04） — 结尾信："♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\n        \n          再走一遍\n          看看相册\n        \n        回到标题卡" [29-recipientA-game-ending-letter.png]
+[2026-12-08T18:41:55.203Z] [+60.6s] PASS R12 关闭播放器后焦点回到「走进这段回忆」按钮 — 浮层已移除；焦点回到「走进这段回忆」
+[2026-12-08T18:40:56.494Z] [+1.9s] screenshot 21-recipientA-cover-locked.png
+[2026-12-08T18:40:56.494Z] [+1.9s] PASS R1 收礼人封面（解锁前）：页面与三个接口都零泄露 — 封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中 [21-recipientA-cover-locked.png]
+[2026-12-08T18:40:56.712Z] [+2.1s] screenshot 22-recipientA-wrong-passphrase-rejected.png
+[2026-12-08T18:40:56.713Z] [+2.1s] PASS R2 错误口令被拒绝 — 提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器 [22-recipientA-wrong-passphrase-rejected.png]
+[2026-12-08T18:40:57.809Z] [+3.2s] screenshot 23-recipientA-unlocked-cover-two-entries.png
+[2026-12-08T18:40:57.809Z] [+3.2s] PASS R3 正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器） — autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true [23-recipientA-unlocked-cover-two-entries.png]
+[2026-12-08T18:40:57.842Z] [+3.3s] PASS R4 manifest 交叉核对：编译产物里原话在哪几步是写死的 — HTTP 200；versionId=ver_zsxrxxtimvso；原话出现在 s03 共 1 句；相册说明与原话一字不差 [recipientA-manifest-check.json]
+[2026-12-08T18:40:57.894Z] [+3.3s] PASS R5 播放器浮层是模态的（role=dialog + aria-modal，焦点已移入「关闭」） — role=dialog；aria-modal=true；aria-label=「有一份礼物等你打开」；打开后焦点在「关闭」按钮上
+[2026-12-08T18:40:57.951Z] [+3.4s] screenshot 24-recipientA-game-title.png
+[2026-12-08T18:40:58.389Z] [+3.8s] PASS R6 游戏加载到标题卡 — 标题「给小舟的一段回忆」 [24-recipientA-game-title.png]
+[2026-12-08T18:41:30.413Z] [+35.8s] screenshot 25-recipientA-game-scene-home.png
+[2026-12-08T18:41:30.414Z] [+35.8s] PASS R7 进入家门口的小路（第一场景） — scene=s01_home [25-recipientA-game-scene-home.png]
+[2026-12-08T18:41:32.029Z] [+37.4s] screenshot 26-recipientA-game-mailbox-dialog.png
+[2026-12-08T18:41:32.934Z] [+38.4s] PASS R8 走到信箱并读完便条（s01） — 对白「信箱里有一张折好的便条，是阿树留下的。」；s01 已完成=true [26-recipientA-game-mailbox-dialog.png]
+[2026-12-08T18:41:42.894Z] [+48.3s] screenshot 27-recipientA-game-scene-park.png
+[2026-12-08T18:41:42.894Z] [+48.3s] PASS R9 沿东边小路走进公园（s02）：探针报告的场景 id 变了 — scene=s04_park；s02 已完成=true [27-recipientA-game-scene-park.png]
+[2026-12-08T18:41:47.379Z] [+52.8s] screenshot 28-recipientA-game-quote-verbatim.png
+[2026-12-08T18:41:47.742Z] [+53.2s] PASS R10 游戏里逐字出现作者原话（s03 卡片）：与 manifest 写死的那一句比对 — 对白页 3 条；其中一页与作者原话一字不差；与 manifest 写死的原话句逐字相同（manifest 原话句 1 条）；s03 已完成=true [28-recipientA-game-quote-verbatim.png]
+[2026-12-08T18:41:54.452Z] [+59.9s] screenshot 29-recipientA-game-ending-letter.png
+[2026-12-08T18:41:54.452Z] [+59.9s] PASS R11 游戏内读到结尾信（s04） — 结尾信："♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\n        \n          再走一遍\n          看看相册\n        \n        回到标题卡" [29-recipientA-game-ending-letter.png]
+[2026-12-08T18:41:55.203Z] [+60.6s] PASS R12 关闭播放器后焦点回到「走进这段回忆」按钮 — 浮层已移除；焦点回到「走进这段回忆」
+
+recipient A steps: R1=pass R2=pass R3=pass R4=pass R5=pass R6=pass R7=pass R8=pass R9=pass R10=pass R11=pass R12=pass
+errors: 3
+   收礼人会话 A（开始玩）: 通过
+-- 收礼人会话 B（直接读信）
+[2026-12-08T18:41:57.225Z] [+1.9s] screenshot 51-recipientB-cover-locked.png
+[2026-12-08T18:41:57.226Z] [+1.9s] PASS R1 收礼人封面（解锁前）：页面与三个接口都零泄露 — 封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中 [51-recipientB-cover-locked.png]
+[2026-12-08T18:41:57.442Z] [+2.1s] screenshot 52-recipientB-wrong-passphrase-rejected.png
+[2026-12-08T18:41:57.442Z] [+2.1s] PASS R2 错误口令被拒绝 — 提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器 [52-recipientB-wrong-passphrase-rejected.png]
+[2026-12-08T18:41:58.522Z] [+3.2s] screenshot 53-recipientB-unlocked-cover-two-entries.png
+[2026-12-08T18:41:58.523Z] [+3.2s] PASS R3 正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器） — autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true [53-recipientB-unlocked-cover-two-entries.png]
+[2026-12-08T18:41:59.538Z] [+4.2s] screenshot 54-recipientB-direct-letter.png
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R4 「直接读信」：信纸渲染 — 信纸正文："小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树"；称呼 小舟 / 署名 阿树 [54-recipientB-direct-letter.png]
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R5 与 GET /gifts/:id/letter 交叉核对 — 接口 HTTP 200，letter="小舟：\n\n谢谢你那晚把凳子让给我。这件事我记了很久。\n\n阿树"；与页面正文一致 [recipientB-letter-api.json]
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R6 直接读信读到的是作者自己写的结尾信 — 信纸逐字包含作者写的结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」；默认寄语提示已消失 [54-recipientB-direct-letter.png]
+[2026-12-08T18:41:59.543Z] [+4.2s] letter contains the memory sentence itself: false（原话在场景与相册里，不在信里；不要写成「信里就是那句话」）
+[2026-12-08T18:41:57.225Z] [+1.9s] screenshot 51-recipientB-cover-locked.png
+[2026-12-08T18:41:57.226Z] [+1.9s] PASS R1 收礼人封面（解锁前）：页面与三个接口都零泄露 — 封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中 [51-recipientB-cover-locked.png]
+[2026-12-08T18:41:57.442Z] [+2.1s] screenshot 52-recipientB-wrong-passphrase-rejected.png
+[2026-12-08T18:41:57.442Z] [+2.1s] PASS R2 错误口令被拒绝 — 提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器 [52-recipientB-wrong-passphrase-rejected.png]
+[2026-12-08T18:41:58.522Z] [+3.2s] screenshot 53-recipientB-unlocked-cover-two-entries.png
+[2026-12-08T18:41:58.523Z] [+3.2s] PASS R3 正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器） — autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true [53-recipientB-unlocked-cover-two-entries.png]
+[2026-12-08T18:41:59.538Z] [+4.2s] screenshot 54-recipientB-direct-letter.png
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R4 「直接读信」：信纸渲染 — 信纸正文："小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树"；称呼 小舟 / 署名 阿树 [54-recipientB-direct-letter.png]
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R5 与 GET /gifts/:id/letter 交叉核对 — 接口 HTTP 200，letter="小舟：\n\n谢谢你那晚把凳子让给我。这件事我记了很久。\n\n阿树"；与页面正文一致 [recipientB-letter-api.json]
+[2026-12-08T18:41:59.543Z] [+4.2s] PASS R6 直接读信读到的是作者自己写的结尾信 — 信纸逐字包含作者写的结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」；默认寄语提示已消失 [54-recipientB-direct-letter.png]
+[2026-12-08T18:41:59.543Z] [+4.2s] letter contains the memory sentence itself: false（原话在场景与相册里，不在信里；不要写成「信里就是那句话」）
+
+recipient B steps: R1=pass R2=pass R3=pass R4=pass R5=pass R6=pass
+errors: 3
+   收礼人会话 B（直接读信）: 通过
+-- 429 限流实测
+#1 m4-rate-probe-1@example.test → 202  
+#2 m4-rate-probe-2@example.test → 202  
+#3 m4-rate-probe-3@example.test → 202  
+#4 m4-rate-probe-4@example.test → 202  
+#5 m4-rate-probe-5@example.test → 202  
+#6 m4-rate-probe-6@example.test → 202  
+#7 m4-rate-probe-7@example.test → 202  
+#8 m4-rate-probe-8@example.test → 202  
+#9 m4-rate-probe-9@example.test → 202  
+#10 m4-rate-probe-10@example.test → 202  
+#11 m4-rate-probe-11@example.test → 429 RATE_LIMITED Retry-After=3600
+#12 m4-rate-probe-12@example.test → 429 RATE_LIMITED Retry-After=3600
+#13 m4-rate-probe-13@example.test → 429 RATE_LIMITED Retry-After=3600
+#14 m4-rate-probe-14@example.test → 429 RATE_LIMITED Retry-After=3600
+
+第 1–10 次返回 202，第 11 次起返回 429 RATE_LIMITED（Retry-After 3600 秒）
+consistent=true
+   429 限流实测: 通过
+-- 对比度实测
+
+== 预览首屏 + 第一步（写原话） — 22 个可见文字元素，低于各自门槛 0 个，低于 4.5:1 0 个
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  一件只送一个人的礼物 · 手机预览
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  31.98px/800  <h1#m4-h1>  把你一直记得的那件小事，送给过生日的那个人
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  13px/700  <p.m4-terms-title>  现在真正能送出的，是免费短篇
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  免费短篇 ¥0，当场生成
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  生成后保存 30 天
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  分享前要先绑定邮箱，并设置 4–32 个字的口令
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  对方凭链接和口令打开，可以玩，也可以直接读信
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  每人每天 2 次免费生成，同时只保留 1 份免费作品
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  付费版与四场景完整礼物尚未开放，不收款
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/500  <p#m4-terms-src.m4-terms-src>  以上取自商品目录（catalogVersion catalog-2026.11.
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <a#m4-cta-write.px-btn>  写下我的那件小事
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  15px/800  <button#m4-cta-sample.px-btn.px-btn-2>  先拆一份样例
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p.m4-subnote>  样例是虚构故事：人物、地点和回忆都是编的，由同一条生产线生成，可以真的操作。
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  第一步 · 只问一件事
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  24.18px/800  <h2#m4-q.m4-h2>  对方做过哪件很小的事，你到今天还记得？
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p.m4-hint>  写你记得的样子就行。你的原话会一字不改地留在礼物里，我们不会改写、翻译或润色。
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  12px/700  <label>  那件小事
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/400  <span#m4-count.count>  0/500
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <button#m4-to-box.btn.primary>  写好了，看看它会变成什么
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本地预览（gift/preview/m4-night）· 页面数据来自本机 gi
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  11px/500  <code>  /gift/api/v1/catalog
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本机为开发模式：邮箱验证码只在本地模拟，不会真的发信；没有收款，也没有对外发布。
+
+== 预览第二步（打开信箱，原话在便条里） — 31 个可见文字元素，低于各自门槛 0 个，低于 4.5:1 0 个
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  一件只送一个人的礼物 · 手机预览
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  31.98px/800  <h1#m4-h1>  把你一直记得的那件小事，送给过生日的那个人
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  13px/700  <p.m4-terms-title>  现在真正能送出的，是免费短篇
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  免费短篇 ¥0，当场生成
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  生成后保存 30 天
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  分享前要先绑定邮箱，并设置 4–32 个字的口令
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  对方凭链接和口令打开，可以玩，也可以直接读信
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  每人每天 2 次免费生成，同时只保留 1 份免费作品
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  付费版与四场景完整礼物尚未开放，不收款
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/500  <p#m4-terms-src.m4-terms-src>  以上取自商品目录（catalogVersion catalog-2026.11.
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <a#m4-cta-write.px-btn>  写下我的那件小事
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  15px/800  <button#m4-cta-sample.px-btn.px-btn-2>  先拆一份样例
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p.m4-subnote>  样例是虚构故事：人物、地点和回忆都是编的，由同一条生产线生成，可以真的操作。
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  第一步 · 只问一件事
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  24.18px/800  <h2#m4-q.m4-h2>  对方做过哪件很小的事，你到今天还记得？
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p.m4-hint>  写你记得的样子就行。你的原话会一字不改地留在礼物里，我们不会改写、翻译或润色。
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  12px/700  <label>  那件小事
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/400  <span#m4-count.count>  36/500
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <button#m4-to-box.btn.primary>  写好了，看看它会变成什么
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  第二步 · 你的原话
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  24.18px/800  <h2#m4-box-title.m4-h2>  你的原话会出现在家门口的信箱里
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p#m4-box-hint.m4-hint>  点一下信箱打开，再点一下合上。里面的字就是你刚写的原话。
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  12px/700  <span#m4-obj-label.m4-obj-label>  合上信箱
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/700  <p#m4-note-kicker.m4-note-kicker>  信箱里有一张折好的便条：
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  17px/500  <p#m4-note-text.m4-note-body>  冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p#m4-variant-note.m4-hint>  按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <button#m4-handoff.btn.primary>  带这句原话继续做
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  15px/800  <button#m4-edit.btn.ghost>  改一下这句话
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本地预览（gift/preview/m4-night）· 页面数据来自本机 gi
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  11px/500  <code>  /gift/api/v1/catalog
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本机为开发模式：邮箱验证码只在本地模拟，不会真的发信；没有收款，也没有对外发布。
+
+== 预览首屏 A 版文案 — 23 个可见文字元素，低于各自门槛 0 个，低于 4.5:1 0 个
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  一件只送一个人的礼物 · 手机预览
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  31.98px/800  <h1#m4-h1>  做一份可以玩的生日礼物
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  13px/700  <p.m4-terms-title>  现在真正能送出的，是免费短篇
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  免费短篇 ¥0，当场生成
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  生成后保存 30 天
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  分享前要先绑定邮箱，并设置 4–32 个字的口令
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  对方凭链接和口令打开，可以玩，也可以直接读信
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  每人每天 2 次免费生成，同时只保留 1 份免费作品
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  付费版与四场景完整礼物尚未开放，不收款
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/500  <p#m4-terms-src.m4-terms-src>  以上取自商品目录（catalogVersion catalog-2026.11.
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <a#m4-cta-write.px-btn>  写下我的那件小事
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  15px/800  <button#m4-cta-sample.px-btn.px-btn-2>  先拆一份样例
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p.m4-subnote>  样例是虚构故事：人物、地点和回忆都是编的，由同一条生产线生成，可以真的操作。
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  第一步 · 只问一件事
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  24.18px/800  <h2#m4-q.m4-h2>  对方做过哪件很小的事，你到今天还记得？
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p.m4-hint>  写你记得的样子就行。你的原话会一字不改地留在礼物里，我们不会改写、翻译或润色。
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  12px/700  <label>  那件小事
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/400  <span#m4-count.count>  36/500
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p#m4-restored.m4-restored>  已恢复你刚才写的原话
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <button#m4-to-box.btn.primary>  写好了，看看它会变成什么
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本地预览（gift/preview/m4-night）· 页面数据来自本机 gi
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  11px/500  <code>  /gift/api/v1/catalog
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本机为开发模式：邮箱验证码只在本地模拟，不会真的发信；没有收款，也没有对外发布。
+
+== 预览：刷新后回填原话的提示 — 23 个可见文字元素，低于各自门槛 0 个，低于 4.5:1 0 个
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  一件只送一个人的礼物 · 手机预览
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  31.98px/800  <h1#m4-h1>  把你一直记得的那件小事，送给过生日的那个人
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  13px/700  <p.m4-terms-title>  现在真正能送出的，是免费短篇
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  免费短篇 ¥0，当场生成
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  生成后保存 30 天
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  分享前要先绑定邮箱，并设置 4–32 个字的口令
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  对方凭链接和口令打开，可以玩，也可以直接读信
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  每人每天 2 次免费生成，同时只保留 1 份免费作品
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  15px/500  <li>  付费版与四场景完整礼物尚未开放，不收款
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/500  <p#m4-terms-src.m4-terms-src>  以上取自商品目录（catalogVersion catalog-2026.11.
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <a#m4-cta-write.px-btn>  写下我的那件小事
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  15px/800  <button#m4-cta-sample.px-btn.px-btn-2>  先拆一份样例
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p.m4-subnote>  样例是虚构故事：人物、地点和回忆都是编的，由同一条生产线生成，可以真的操作。
+  ok    13.09:1  rgb(252,208,0) on rgb(7,13,26)  13px/700  <p.px-chip>  第一步 · 只问一件事
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  24.18px/800  <h2#m4-q.m4-h2>  对方做过哪件很小的事，你到今天还记得？
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  14px/500  <p.m4-hint>  写你记得的样子就行。你的原话会一字不改地留在礼物里，我们不会改写、翻译或润色。
+  ok    16.33:1  rgb(26,26,26) on rgb(255,248,219)  12px/700  <label>  那件小事
+  ok     8.84:1  rgb(72,70,65) on rgb(255,248,219)  12px/400  <span#m4-count.count>  25/500
+  ok    17.34:1  rgb(242,242,242) on rgb(7,13,26)  13px/500  <p#m4-restored.m4-restored>  已恢复你刚才写的原话
+  ok     4.73:1  rgb(255,255,255) on rgb(228,0,88)  15px/800  <button#m4-to-box.btn.primary>  写好了，看看它会变成什么
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本地预览（gift/preview/m4-night）· 页面数据来自本机 gi
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  11px/500  <code>  /gift/api/v1/catalog
+  ok     5.72:1  rgb(255,255,255) on rgb(47,95,208)  12px/500  <p>  本机为开发模式：邮箱验证码只在本地模拟，不会真的发信；没有收款，也没有对外发布。
+
+汇总：共 99 个元素，低于门槛 0 个，低于 4.5:1 0 个，最低 4.73:1
+   对比度实测: 通过
+-- 汇总
+steps 32/32 pass, 0 fail, 0 blocked; screenshots 27
+32 步自动检查全部通过（0 失败 / 0 受阻）——只代表这 32 条断言在模拟环境里成立，不代表主路径没有缺陷：真机、微信内置浏览器、Safari 与「新手能否独立做完」都没有被这轮走查证明，详见 DELIVERY_INDEX 的「实测通过 / 仅演示 / 受阻」标注。
+   汇总: 通过
+== accept.sh 结束 2026-12-09T02:42:08+08:00
+全部通过。结果：/home/ubuntu/night-gift/evidence/m4-night/result.json
+preview 已停止（pid 88436）
+gift 已停止（pid 88422）
+
+端口 8791 空闲
+端口 8790 空闲
+日志保留在 /tmp/gift-m4-accept-run-20261209-024021（gift.log / preview.log），数据保留在 /tmp/gift-m4-accept-data-20261209-024021
+端口 8791 空闲
+端口 8790 空闲

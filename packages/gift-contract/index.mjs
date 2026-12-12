@@ -57,11 +57,15 @@ export const EVENT_NAMES = ['landing_view', 'capture_start', 'capture_mode_selec
   'play_started', 'meaningful_interaction', 'play_completed', 'upgrade_viewed', 'checkout_created', 'payment_verified', 'gift_ready', 'generation_failed',
   'revision_requested', 'play_foreground_tick', 'play_paused', 'play_resumed', 'share_enabled',
   // 1.1.0 addition (2026-11-06): opening the ending letter without playing — counted separately from a play
-  'letter_read_direct'];
+  'letter_read_direct',
+  // funnel additions (2026-12-09): step 2 「写下第一句」 and step 3 「拿到可发送链接」 of 实验准备.md §3.1
+  'first_sentence_written', 'share_link_ready'];
 export const EVENT_FIELDS = ['eventId', 'eventName', 'occurredAt', 'sessionId', 'actorId', 'giftId', 'versionId', 'templateVersion', 'source', 'channel',
-  'deviceClass', 'contentKind', 'isInternalTest', 'foregroundMs'];
+  'deviceClass', 'contentKind', 'isInternalTest', 'foregroundMs',
+  // A/B group of the landing page (实验准备.md §1.5): 'A' | 'B'; variantForced marks traffic that came in with ?variant=
+  'variant', 'variantForced'];
 // events only the server may emit (client copies are dropped)
-export const SERVER_ONLY_EVENTS = ['payment_verified', 'gift_ready', 'trial_ready', 'generation_failed'];
+export const SERVER_ONLY_EVENTS = ['payment_verified', 'gift_ready', 'trial_ready', 'generation_failed', 'share_link_ready'];
 
 /** Unicode code-point length (caps are counted in code points, shared/03 §1). */
 export const cpLen = (s) => [...String(s ?? '')].length;

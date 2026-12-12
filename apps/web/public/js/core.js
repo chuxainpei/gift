@@ -135,9 +135,22 @@ export async function copyText(text, fallbackEl) {
 // ------------------------------------------------------------ events (no original text, names, URLs or passwords)
 const SID_KEY = 'gift:sid';
 const sid = sessionStorage.getItem(SID_KEY) || (() => { const v = uuid().replace(/-/g, ''); sessionStorage.setItem(SID_KEY, v); return v; })();
+// A/B group of the landing page (实验准备.md §1.5): one 50/50 draw per browser, then stable.
+// Never derived from actorId: binding an email can merge this actor into an existing account and would flip the group.
+const VARIANT_KEY = 'gift:ab-variant';
+const variantState = (() => {
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode: keep it in memory for this page */ } } };
+  const asked = new URLSearchParams(location.search).get('variant');
+  const forced = /^[ab]$/i.test(asked ?? ''); // ?variant=A|B is for manual checking only; real traffic carrying it is marked and excluded
+  let v = forced ? asked.toUpperCase() : store.get(VARIANT_KEY);
+  if (v !== 'A' && v !== 'B') v = Math.random() < 0.5 ? 'A' : 'B';
+  store.set(VARIANT_KEY, v);
+  return { variant: v, forced };
+})();
 let queue = [];
 export function track(eventName, f = {}) {
-  queue.push({ eventId: uuid().replace(/-/g, ''), eventName, occurredAt: new Date().toISOString(), sessionId: sid, channel: 'web', deviceClass: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop', source: /MicroMessenger/i.test(navigator.userAgent) ? 'wechat_inapp' : 'browser', ...f });
+  queue.push({ eventId: uuid().replace(/-/g, ''), eventName, occurredAt: new Date().toISOString(), sessionId: sid, channel: 'web', deviceClass: matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop', source: /MicroMessenger/i.test(navigator.userAgent) ? 'wechat_inapp' : 'browser',
+    variant: variantState.variant, ...(variantState.forced ? { variantForced: true } : {}), ...f });
   if (queue.length >= 10) flush();
 }
 export function flush() {

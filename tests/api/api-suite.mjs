@@ -186,6 +186,64 @@ check('security', 'write without the session CSRF token → 403', noCsrf.status 
 const cat = (await g.call('GET', '/api/v1/catalog')).data;
 check('H5', 'catalog capabilities: payment/photoCharacters/webView/miniGame off, free_short only route', !cat.capabilities.paymentEnabled && !cat.capabilities.photoCharactersEnabled && !cat.capabilities.webViewEnabled && JSON.stringify(cat.capabilities.availableRouteIds) === '["free_short"]');
 
+// ---------------------------------------------------------------- funnel (实验准备.md §3): events, variant, /ops/events, /ops/funnel
+const ADMIN = { authorization: `Bearer ${process.env.ADMIN_TOKEN || 'dev-admin-token'}` };
+const evId = () => `fn${Math.random().toString(16).slice(2, 12)}${Date.now().toString(16)}`;
+const postEvents = async (events) => (await fetch(`${BASE}/api/v1/events/batch`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events }) })).json().then((j) => j.data);
+const postEventsAs = async (client, events) => (await client.raw('POST', '/api/v1/events/batch', { body: { events } })).json().then((j) => j.data);
+const ops = async (p, qs = '') => (await fetch(`${BASE}/api/v1${p}${qs}`, { headers: ADMIN })).json().then((j) => j.data);
+const src = (f) => fs.readFileSync(path.join(WP, f), 'utf8');
+
+// step 2 「写下第一句」 — this suite has no browser, so the row is posted exactly the way core.js would post it
+const fsEv = evId();
+const fsRes = await postEvents([{ eventId: fsEv, eventName: 'first_sentence_written', sessionId: 'funnel-sess-1', contentKind: 'custom_free', variant: 'A' }]);
+const fsRows = (await ops('/ops/events', '?name=first_sentence_written&limit=200')).items;
+check('funnel', 'first_sentence_written is accepted and readable through /ops/events', fsRes.accepted === 1 && fsRows.some((r) => r.eventId === fsEv && r.contentKind === 'custom_free' && r.variant === 'A'), JSON.stringify(fsRes));
+check('funnel', 'create.js emits first_sentence_written once per page load from the #detail input listener, without any text (source check)', /firstSentenceTracked/.test(src('apps/web/public/js/create.js')) && /track\('first_sentence_written', \{ contentKind: 'custom_free' \}\)/.test(src('apps/web/public/js/create.js')));
+
+// variant end to end
+const va = evId(), vb = evId(), vf = evId();
+await postEvents([
+  { eventId: va, eventName: 'landing_view', sessionId: 'funnel-sess-a', contentKind: 'public_sample', variant: 'A' },
+  { eventId: vb, eventName: 'landing_view', sessionId: 'funnel-sess-b', contentKind: 'public_sample', variant: 'B' },
+  { eventId: vf, eventName: 'landing_view', sessionId: 'funnel-sess-forced', contentKind: 'public_sample', variant: 'A', variantForced: true },
+]);
+const rowsA = (await ops('/ops/events', '?variant=A&limit=500')).items;
+check('funnel', 'variant is persisted and /ops/events?variant=A returns only A rows', rowsA.some((r) => r.eventId === va) && !rowsA.some((r) => r.eventId === vb) && rowsA.every((r) => r.variant === 'A'), `${rowsA.length} rows`);
+check('funnel', 'a forced row (?variant=A preview traffic) is distinguishable through variantForced', rowsA.find((r) => r.eventId === vf)?.variantForced === true && rowsA.find((r) => r.eventId === va)?.variantForced === false);
+check('funnel', 'core.js keeps the group in localStorage gift:ab-variant and marks forced rows (source check)', /gift:ab-variant/.test(src('apps/web/public/js/core.js')) && /variantForced: true/.test(src('apps/web/public/js/core.js')));
+const anyRow = rowsA[0];
+check('funnel', '/ops/events rows are camelCase with ISO timestamps and boolean flags, never text fields', !!anyRow && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(anyRow.occurredAt) && /^\d{4}-\d\d-\d\dT/.test(anyRow.receivedAt) && anyRow.isInternalTest === true && !('originalText' in anyRow) && !('password' in anyRow), anyRow?.occurredAt);
+check('funnel', '/ops/events caps limit at 5000', (await ops('/ops/events', '?limit=99999')).limit === 5000);
+
+// step 3 「拿到可发送链接」 — server-side only
+const forged = evId();
+const fg = await postEvents([{ eventId: forged, eventName: 'share_link_ready', giftId: gA, sessionId: 'funnel-sess-forged' }]);
+const shareRows = (await ops('/ops/events', '?name=share_link_ready&limit=500')).items;
+check('funnel', 'a client-forged share_link_ready is dropped', fg.accepted === 0 && fg.dropped === 1 && !shareRows.some((r) => r.eventId === forged), JSON.stringify(fg));
+check('funnel', 'share_link_ready is written by the server when sharing is enabled', shareRows.filter((r) => r.giftId === gA && r.eventId.startsWith('srv_')).length === 1 && shareRows.length >= 2, `${shareRows.length} rows`);
+
+// step 4 「收礼人首次开始玩或直接读信」 — dedup per gift, author self-test out, 7-day window
+const selfEv = evId();
+const selfRes = await postEventsAs(v, [{ eventId: selfEv, eventName: 'play_started', giftId: gA, sessionId: 'funnel-sess-author', contentKind: 'custom_free', variant: 'A', occurredAt: new Date(Date.now() + 1800000).toISOString() }]);
+await postEvents([evId(), evId(), evId()].map((id, i) => ({ eventId: id, eventName: i === 2 ? 'letter_read_direct' : 'play_started', giftId: gA, sessionId: `funnel-sess-rcp-${i}`, contentKind: 'custom_free', occurredAt: new Date(Date.now() + 3600000 * (i + 1)).toISOString() })));
+const f7 = await ops('/ops/funnel', '?includeInternal=1&windowDays=7');
+check('funnel', 'step 4 counts a gift opened by several sessions exactly once', f7.steps[3].deduped === 1 && f7.steps[3].events === 3 && f7.excluded.laterSessionsOnSameGift === 2, `events ${f7.steps[3].events}, deduped ${f7.steps[3].deduped}, later ${f7.excluded.laterSessionsOnSameGift}`);
+check('funnel', 'the author\'s own open is excluded from step 4', selfRes.accepted === 1 && f7.excluded.authorSelfTest === 1, `authorSelfTest ${f7.excluded.authorSelfTest}`);
+check('funnel', 'step 3 counts each shared gift once, step 2 each author once', f7.steps[2].unit === 'gift' && f7.steps[2].deduped >= 2 && f7.steps[1].unit === 'author' && f7.steps[1].deduped >= 1, `step3 ${f7.steps[2].deduped} gifts, step2 ${f7.steps[1].deduped} authors`);
+check('funnel', 'funnel returns byVariant + excluded and states the window 口径 (default 7 days from share_link_ready)', f7.windowDays === 7 && f7.windowStart === 'share_link_ready.occurred_at' && f7.byVariant.A.recipientOpened.deduped === 1 && f7.byVariant.B.recipientOpened.deduped === 0 && typeof f7.excluded.outsideWindow === 'number');
+const fB = await ops('/ops/funnel', '?includeInternal=1&variant=B');
+check('funnel', 'variant=B funnel does not count the A-group gift', fB.steps[3].deduped === 0 && fB.steps[2].deduped === 0, `step4 ${fB.steps[3].deduped}`);
+await postEvents([{ eventId: evId(), eventName: 'play_started', giftId: gA, sessionId: 'funnel-sess-late', contentKind: 'custom_free', occurredAt: new Date(Date.now() + 9 * 86400000).toISOString() }]);
+const fLate = await ops('/ops/funnel', '?includeInternal=1&windowDays=7');
+check('funnel', 'an open 9 days after the link was ready falls outside the 7-day window', fLate.steps[3].deduped === 1 && fLate.excluded.outsideWindow === 1, `outsideWindow ${fLate.excluded.outsideWindow}`);
+check('funnel', 'windowDays=0 counts nothing after the share moment', (await ops('/ops/funnel', '?includeInternal=1&windowDays=0')).steps[3].deduped === 0);
+
+// rate-limit knobs: env overrides with today's values as defaults (behaviour proved live by every other check above)
+const cfgSrc = src('apps/api/src/config.mjs'), apiSrc = src('apps/api/src/api.mjs');
+const knobs = [['OTP_IP_PER_HOUR', 10], ['ANON_SESSIONS_PER_IP_HOUR', 60], ['UNLOCK_IP_PER_10MIN', 8], ['UNLOCK_GIFT_PER_HOUR', 60], ['EVENTS_PER_IP_MIN', 120]];
+check('funnel', 'the five rate-limit knobs exist with today\'s defaults (10/60/8/60/120) and api.mjs reads them from config', knobs.every(([k, d]) => new RegExp(`${k}[^\\n]*?\\b${d}\\b`).test(cfgSrc)) && ['config.otpIpPerHour', 'config.anonSessionsPerIpHour', 'config.unlockIpPer10Min', 'config.unlockGiftPerHour', 'config.eventsPerIpMin'].every((k) => apiSrc.includes(k)));
+
 const out = { base: BASE, ranAt: new Date().toISOString(), seconds: Math.round((Date.now() - t0) / 1000), ok: checks.every((c) => c.ok), passed: checks.filter((c) => c.ok).length, total: checks.length, checks, log };
 fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify(out, null, 2));
 note(`${out.ok ? 'ALL PASSED' : 'FAILED'} — ${out.passed}/${out.total}`);

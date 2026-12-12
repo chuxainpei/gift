@@ -6,6 +6,8 @@ export const ROOT = path.resolve(HERE, '../../..'); // web-product root (or /opt
 
 const env = process.env;
 const bool = (v, d) => (v == null || v === '' ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
+/** numeric env knob: unset / empty / garbage keeps the default, an explicit number (including 0) is honoured */
+const num = (v, d) => { if (v == null || v === '') return d; const n = Number(v); return Number.isFinite(n) ? n : d; };
 const isProd = env.NODE_ENV === 'production';
 
 let base = env.BASE_PATH ?? '/gift';
@@ -45,6 +47,12 @@ export const config = {
   allowFaultInjection: !isProd && bool(env.ALLOW_FAULT_INJECTION, false),
   freeTrialsPerDay: Number(env.FREE_TRIALS_PER_DAY || 2),
   ipTrialsPerDay: Number(env.IP_TRIALS_PER_DAY || 8),
+  // rate-limit knobs that used to be literals in api.mjs; unset = exactly the previous behaviour
+  otpIpPerHour: num(env.OTP_IP_PER_HOUR, 10),
+  anonSessionsPerIpHour: num(env.ANON_SESSIONS_PER_IP_HOUR, 60),
+  unlockIpPer10Min: num(env.UNLOCK_IP_PER_10MIN, 8),
+  unlockGiftPerHour: num(env.UNLOCK_GIFT_PER_HOUR, 60),
+  eventsPerIpMin: num(env.EVENTS_PER_IP_MIN, 120),
   trustProxy: bool(env.TRUST_PROXY, true),
   internalTest: bool(env.MARK_INTERNAL_TEST, !isProd),
   // ---- paid-gift addresses: <slug>.<subdomainBase> (needs wildcard DNS + TLS, see RUN.md) and always {BASE}/s/<slug>/

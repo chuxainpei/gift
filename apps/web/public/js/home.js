@@ -326,10 +326,15 @@ export function openSample(id) {
 
 /** full-screen player overlay (same-origin iframe). Reads the engine's read-only probe for play events. */
 export function openPlayer(url, { title, backLabel = isEn() ? 'Close' : '关闭', onClose, onFail, giftId = null, versionId = null, contentKind = 'custom_free' } = {}) {
-  const wrap = document.createElement('div'); wrap.className = 'player'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', title);
+  const wrap = document.createElement('div'); wrap.className = 'player'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', title);
   wrap.innerHTML = `<div class="player-bar"><button class="btn small" data-close>← ${esc(backLabel)}</button><span class="muted" style="color:#f2f2f2">${esc(title)}</span><span style="width:64px"></span></div><iframe title="${esc(title)}" src="${esc(url)}" allow="autoplay; fullscreen"></iframe>`;
   document.body.append(wrap); document.body.style.overflow = 'hidden';
   const frame = wrap.querySelector('iframe');
+  // 整屏浮层是模态的：打开时把焦点移进「关闭」按钮（键盘用户第一下 Tab 就在浮层里），
+  // 关闭后把焦点还给打开它的那个人，焦点不会掉回 body。
+  const returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const closeBtn = wrap.querySelector('[data-close]');
+  try { closeBtn?.focus({ preventScroll: true }); } catch { /* ignore */ }
   let fg = 0, last = Date.now(), core = false, done = false, ok = false, paused = false;
   const base = { giftId, versionId, contentKind };
   const probe = () => { try { return frame.contentWindow.__PIXELLETTER__; } catch { return null; } };
@@ -348,7 +353,11 @@ export function openPlayer(url, { title, backLabel = isEn() ? 'Close' : '关闭'
     } catch { /* ignore */ }
     if (fg >= 15000) { track('play_foreground_tick', { ...base, foregroundMs: fg }); fg = 0; }
   }, 1000);
-  function close() { clearInterval(tick); clearTimeout(loadTimer); wrap.remove(); document.body.style.overflow = ''; onClose?.(); }
+  function close() {
+    clearInterval(tick); clearTimeout(loadTimer); wrap.remove(); document.body.style.overflow = '';
+    if (returnFocusTo && returnFocusTo.isConnected) { try { returnFocusTo.focus({ preventScroll: true }); } catch { /* ignore */ } }
+    onClose?.();
+  }
   // 播放器内的「回到封面」（如加载失败卡上的退路）通过一条固定消息请求关闭，只在同源 iframe 里生效
   function closeAll() { window.removeEventListener('message', onMsg); close(); }
   function onMsg(e) {

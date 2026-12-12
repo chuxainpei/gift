@@ -1,0 +1,149 @@
+{
+ "steps": [
+  {
+   "name": "session",
+   "status": 201,
+   "kind": "anonymous"
+  },
+  {
+   "name": "draft",
+   "status": 201,
+   "draftId": "draft_w7ascxwcydcr"
+  },
+  {
+   "name": "patch",
+   "status": 200,
+   "revision": 2
+  },
+  {
+   "name": "validate",
+   "status": 200,
+   "ok": true,
+   "missing": []
+  },
+  {
+   "name": "confirm",
+   "status": 201,
+   "snapshotId": "snap_eo2lmew4x4iz"
+  },
+  {
+   "name": "trial",
+   "status": 202,
+   "jobId": "job_8meqq3ce1lw1",
+   "giftId": "gift_zraiwvhxibzl"
+  },
+  {
+   "name": "job",
+   "state": "READY",
+   "stage": "done",
+   "errorCode": null,
+   "errorMessage": null,
+   "ms": 9833
+  },
+  {
+   "name": "email-start",
+   "status": 202,
+   "devMode": true,
+   "devCode": "246007"
+  },
+  {
+   "name": "email-verify",
+   "status": 200,
+   "kind": "account"
+  },
+  {
+   "name": "gift",
+   "status": 200,
+   "accessState": "active",
+   "shareState": "private",
+   "retention": "2027-01-07T14:46:17.627Z"
+  },
+  {
+   "name": "share+password",
+   "status": 200,
+   "shareState": "enabled",
+   "hasPassword": true,
+   "shareUrl": "/gift/g/gift_zraiwvhxibzl"
+  },
+  {
+   "name": "recipient-cover",
+   "status": 200
+  },
+  {
+   "name": "recipient-wrong-pass",
+   "status": 403,
+   "error": "PASSWORD_INVALID"
+  },
+  {
+   "name": "recipient-unlock",
+   "status": 200
+  },
+  {
+   "name": "recipient-manifest",
+   "status": 200,
+   "keys": [
+    "giftId",
+    "versionId",
+    "templateVersion",
+    "storySchemaVersion",
+    "artifactId",
+    "story",
+    "world",
+    "engineBundle",
+    "resources"
+   ]
+  },
+  {
+   "name": "recipient-letter",
+   "status": 200,
+   "letter": {
+    "giftId": "gift_zraiwvhxibzl",
+    "versionId": "ver_ngjbzxpurj4p",
+    "title": "给小满的一段回忆",
+    "to": "小满",
+    "from": "阿禾",
+    "letter": "小满：\n\n那天我没说谢谢。今天补上。\n\n阿禾",
+    "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板（图书馆 · 靠窗的长桌）"
+   }
+  },
+  {
+   "name": "gift-after-share",
+   "status": 200,
+   "shareState": "enabled",
+   "shareUrl": "/gift/g/gift_zraiwvhxibzl",
+   "keys": [
+    "id",
+    "draftId",
+    "plan",
+    "accessState",
+    "shareState",
+    "expiresAt",
+    "readyAt",
+    "createdAt",
+    "disabledReason",
+    "currentVersionId",
+    "hasPassword",
+    "replacesGiftId",
+    "candidateVersionId",
+    "planHash",
+    "planSchema",
+    "title",
+    "names",
+    "versions",
+    "job",
+    "playUrl",
+    "shareUrl",
+    "paid",
+    "paidOrderId",
+    "openOrder",
+    "slug",
+    "addresses",
+    "can"
+   ]
+  }
+ ],
+ "ok": true,
+ "draftId": "draft_w7ascxwcydcr",
+ "giftId": "gift_zraiwvhxibzl",
+ "jobId": "job_8meqq3ce1lw1"
+}

@@ -1,0 +1,683 @@
+{
+ "task": "#4 验收走查：作者流程 + 两个独立 headless 会话验证「走进这段回忆」与「直接读信」+ 429 限流与对比度实测",
+ "ranAt": "2026-12-08T18:42:08.464Z",
+ "entryPoint": "sh /home/ubuntu/night-gift/gift/preview/m4-night/accept.sh",
+ "environment": {
+  "label": "服务器端 headless 模拟（非真机、非微信内置浏览器）",
+  "browser": "Google Chrome（系统自带 /usr/bin/google-chrome）+ 引擎目录里已装的 playwright-core，未另装浏览器",
+  "viewport": "390×844，deviceScaleFactor 2，isMobile + hasTouch，iPhone Safari UA（非微信 UA）",
+  "giftServer": "http://127.0.0.1:8790/gift（WORKER=1，IP_TRIALS_PER_DAY=100，非生产 MAILER=dev）",
+  "preview": "http://127.0.0.1:8791/（gift/preview/m4-night，同源代理 /gift/*）",
+  "dataDir": "/tmp/gift-m4-accept-data-20261209-024021（accept.sh 每次用全新目录，免费生成额度与限流计数都干净）",
+  "runDir": "/tmp/gift-m4-accept-run-20261209-024021",
+  "profiles": {
+   "author": "/tmp/gift-m4-accept-chrome-20261209-024021/author",
+   "recipientA": "/tmp/gift-m4-accept-chrome-20261209-024021/recipientA",
+   "recipientB": "/tmp/gift-m4-accept-chrome-20261209-024021/recipientB"
+  },
+  "startCommand": "DATA_DIR=… RUN_DIR=… sh /home/ubuntu/night-gift/gift/preview/m4-night/start.sh",
+  "stopCommand": "DATA_DIR=… RUN_DIR=… sh /home/ubuntu/night-gift/gift/preview/m4-night/stop.sh"
+ },
+ "labels": {
+  "虚构回忆": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+  "虚构称呼": {
+   "recipient": "小舟",
+   "sender": "阿树"
+  },
+  "作者写的结尾信": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+  "模拟邮件": "dev 模式（MAILER=dev），未真实发信；验证码只返回给页面并写入 /tmp/gift-m4-accept-data-20261209-024021/dev-mailbox.log；邮箱 m4-accept-demo@example.test",
+  "演示口令": "西门便利店2026",
+  "分享链接": "http://127.0.0.1:8791/gift/g/gift_capspxbjke2n",
+  "公开样例为虚构故事": "本次没有使用公开样例；作者原话是自己编的虚构回忆，不是样例那句话",
+  "模拟环境": "服务器端 headless 模拟（非真机、非微信内置浏览器）"
+ },
+ "authorFlow": {
+  "draftId": "draft_txiuxyhixkii",
+  "giftId": "gift_capspxbjke2n",
+  "characters": {
+   "recipient": "t_long_bow",
+   "sender": "t_short_navy"
+  },
+  "firstScreen": {
+   "hero": "把你一直记得的那件小事，送给过生日的那个人",
+   "terms": [
+    "免费短篇 ¥0，当场生成",
+    "生成后保存 30 天",
+    "分享前要先绑定邮箱，并设置 4–32 个字的口令",
+    "对方凭链接和口令打开，可以玩，也可以直接读信",
+    "每人每天 2 次免费生成，同时只保留 1 份免费作品",
+    "付费版与四场景完整礼物尚未开放，不收款"
+   ],
+   "termsSrc": "以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion pls-gift-1.2.0）；口令长度来自服务端校验规则。复核日期 2026-12-08。"
+  },
+  "box": {
+   "title": "你的原话会出现在家门口的信箱里",
+   "variantNote": "按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。",
+   "shown": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+   "verbatimOk": true
+  },
+  "reloadKeepsText": {
+   "afterReload": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+   "restoredHint": 1,
+   "hintText": "已恢复你刚才写的原话",
+   "sessionStorage": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+   "ok": true
+  },
+  "endingLetter": {
+   "text": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+   "counter": "21/3000"
+  },
+  "review": {
+   "quote": "“冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。”",
+   "endingBadge": "你写的",
+   "endingInReview": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+   "quotaLine": "今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数"
+  },
+  "sessionAfterBind": {
+   "authenticated": true,
+   "actorId": "act_3czawnegi2xs",
+   "kind": "account",
+   "email": "m***@example.test",
+   "csrfToken": "croCxbn-Dn5Mk8gXnHUQQZh3bCXrpJdVtmpbOFEpjvM"
+  },
+  "devMailboxLog": "2026-12-08T18:40:52.997Z to=m4-accept-demo@example.test subject=「我记忆里的可爱的你」验证码\n你的验证码是 921893，10 分钟内有效。如果不是你本人操作，请忽略这封邮件。\n\n"
+ },
+ "recipientA": {
+  "autoOpen": {
+   "autoOpenedPlayer": false,
+   "autoOpenBlocksChoice": false,
+   "elementFromPoint": {
+    "start": {
+     "testid": "gift-start",
+     "inViewport": true,
+     "top": 432,
+     "bottom": 486,
+     "centre": [
+      124,
+      459
+     ],
+     "hitSelf": true,
+     "hitTag": "button.btn"
+    },
+    "letter": {
+     "testid": "gift-read-letter",
+     "inViewport": true,
+     "top": 432,
+     "bottom": 486,
+     "centre": [
+      282,
+      459
+     ],
+     "hitSelf": true,
+     "hitTag": "button.btn"
+    }
+   }
+  },
+  "playerA11y": {
+   "role": "dialog",
+   "ariaModal": "true",
+   "ariaLabel": "有一份礼物等你打开",
+   "focusIsCloseButton": true
+  },
+  "focusRestore": {
+   "playerGone": true,
+   "focusBackOnStart": true,
+   "activeTag": "button"
+  },
+  "manifest": {
+   "status": 200,
+   "quoteSteps": [
+    "s03"
+   ],
+   "albumCaptionIsMemory": true
+  },
+  "gameDialogPages": [
+   "长椅边放着一个小盒子，里面留着一张写满字的卡片。",
+   "冬天西门便利店关门前，你把靠暖风那张凳子",
+   "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。"
+  ],
+  "inGameLetter": "♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\n        \n          再走一遍\n          看看相册\n        \n        回到标题卡",
+  "inGameLetterContainsAuthorEnding": true,
+  "coverBeforeUnlock": {
+   "state": "locked",
+   "isOwner": false,
+   "domLeaks": [],
+   "apiScan": {
+    "cover": {
+     "status": 200,
+     "bytes": 223,
+     "hits": []
+    },
+    "letter": {
+     "status": 404,
+     "bytes": 135,
+     "hits": []
+    },
+    "manifest": {
+     "status": 404,
+     "bytes": 136,
+     "hits": []
+    }
+   }
+  },
+  "wrongPassphrase": {
+   "errText": "口令不对，再想想？",
+   "stillLocked": true,
+   "noEntriesYet": true
+  }
+ },
+ "recipientB": {
+  "letter": {
+   "dom": "小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树",
+   "apiStatus": 200,
+   "apiLetter": "小舟：\n\n谢谢你那晚把凳子让给我。这件事我记了很久。\n\n阿树",
+   "apiTo": "小舟",
+   "apiFrom": "阿树",
+   "same": true
+  },
+  "letterContainsAuthorEnding": true,
+  "defaultGreetingNoticeGone": true,
+  "letterContainsMemoryText": false,
+  "coverBeforeUnlock": {
+   "state": "locked",
+   "isOwner": false,
+   "domLeaks": [],
+   "apiScan": {
+    "cover": {
+     "status": 200,
+     "bytes": 223,
+     "hits": []
+    },
+    "letter": {
+     "status": 404,
+     "bytes": 135,
+     "hits": []
+    },
+    "manifest": {
+     "status": 404,
+     "bytes": 136,
+     "hits": []
+    }
+   }
+  },
+  "wrongPassphrase": {
+   "errText": "口令不对，再想想？",
+   "stillLocked": true,
+   "noEntriesYet": true
+  }
+ },
+ "rateLimit429": {
+  "summary": {
+   "requests": 14,
+   "accepted202": 10,
+   "rateLimited429": 4,
+   "firstRateLimitedAtRequest": 11,
+   "consistent": true,
+   "conclusion": "第 1–10 次返回 202，第 11 次起返回 429 RATE_LIMITED（Retry-After 3600 秒）"
+  },
+  "sourceIp": "203.0.113.7（探针自带的 X-Forwarded-For，与作者会话所在来源隔离）",
+  "endpoint": "POST /gift/api/v1/auth/email/start",
+  "evidenceFile": "rate-limit-429.json"
+ },
+ "contrast": {
+  "summary": {
+   "totalElements": 99,
+   "belowThreshold": 0,
+   "below45": 0,
+   "minRatio": 4.73,
+   "h1": [
+    {
+     "page": "预览首屏 + 第一步（写原话）",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "把你一直记得的那件小事，送给过生日的那个人"
+    },
+    {
+     "page": "预览第二步（打开信箱，原话在便条里）",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "把你一直记得的那件小事，送给过生日的那个人"
+    },
+    {
+     "page": "预览首屏 A 版文案",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "做一份可以玩的生日礼物"
+    },
+    {
+     "page": "预览：刷新后回填原话的提示",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "把你一直记得的那件小事，送给过生日的那个人"
+    }
+   ],
+   "h2": [
+    {
+     "page": "预览首屏 + 第一步（写原话）",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "对方做过哪件很小的事，你到今天还记得？"
+    },
+    {
+     "page": "预览第二步（打开信箱，原话在便条里）",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "对方做过哪件很小的事，你到今天还记得？"
+    },
+    {
+     "page": "预览第二步（打开信箱，原话在便条里）",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "你的原话会出现在家门口的信箱里"
+    },
+    {
+     "page": "预览首屏 A 版文案",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "对方做过哪件很小的事，你到今天还记得？"
+    },
+    {
+     "page": "预览：刷新后回填原话的提示",
+     "ratio": 5.72,
+     "fg": "rgb(255,255,255)",
+     "bg": "rgb(47,95,208)",
+     "text": "对方做过哪件很小的事，你到今天还记得？"
+    }
+   ]
+  },
+  "evidenceFiles": [
+   "contrast-report.json",
+   "contrast-report.txt"
+  ]
+ },
+ "steps": [
+  {
+   "id": "A1",
+   "title": "预览首屏（主张 + 真实条件）",
+   "status": "pass",
+   "note": "标题「把你一直记得的那件小事，送给过生日的那个人」；条件 6 条；来源：以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion…",
+   "evidence": [
+    "01-author-first-screen.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A2",
+   "title": "只问一件事：写入虚构回忆",
+   "status": "pass",
+   "note": "字数计数 36/500；原文未改写",
+   "evidence": [
+    "02-author-memory-typed.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A3",
+   "title": "写完没点继续就刷新：原话还在",
+   "status": "pass",
+   "note": "刷新后输入框仍是一字不差的原话；提示「已恢复你刚才写的原话」；sessionStorage['m4:draft-text']已写入",
+   "evidence": [
+    "03-author-reload-keeps-text.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A4",
+   "title": "原话出现在可以打开的信箱里（逐字）",
+   "status": "pass",
+   "note": "布景「你的原话会出现在家门口的信箱里」；便条文字与输入一字不差（36 字）；提示：按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。",
+   "evidence": [
+    "04-author-words-verbatim-in-mailbox.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A5",
+   "title": "带原话进入现站制作流程（记忆卡）",
+   "status": "pass",
+   "note": "落到 /gift/create/draft_txiuxyhixkii/memories；记忆卡原话与输入一字不差；handoff 成功后 sessionStorage 草稿已清空",
+   "evidence": [
+    "05-author-real-flow-memory-card.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A6",
+   "title": "填两个称呼",
+   "status": "pass",
+   "note": "对方「小舟」· 来自「阿树」（虚构称呼）",
+   "evidence": [
+    "06-author-names-capture.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A7",
+   "title": "作者自己写结尾信（Q28）",
+   "status": "pass",
+   "note": "结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」（21/3000）；与回忆原话是两句不同的话",
+   "evidence": [
+    "07-author-ending-letter-q28.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A8",
+   "title": "确认这张记忆卡",
+   "status": "pass",
+   "note": "卡片原话仍为一字不差；具体细节校验通过（没有被判成通用祝福）",
+   "evidence": [
+    "08-author-memory-confirmed.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A9",
+   "title": "选布景路线与两个模板人物",
+   "status": "pass",
+   "note": "路线 free_short（布景由记忆卡内容自动决定）；对方=t_long_bow，自己=t_short_navy；已勾选「系统模板布景」确认",
+   "evidence": [
+    "09-author-style-characters.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A10",
+   "title": "确认页：原话、结尾信与额度",
+   "status": "pass",
+   "note": "缺项 0 个；确认页引用原话一字不差；结尾信标记「你写的」（作者自己写的）；额度行「今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数」",
+   "evidence": [
+    "10-author-review.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A11",
+   "title": "生成免费短篇",
+   "status": "pass",
+   "note": "任务状态 READY",
+   "evidence": [
+    "11-author-job-ready.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A12",
+   "title": "进入作品页",
+   "status": "pass",
+   "note": "giftId=gift_capspxbjke2n",
+   "evidence": [
+    "12-author-work-page.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A13",
+   "title": "绑定邮箱（模拟邮件：dev 模式，未真实发信）",
+   "status": "pass",
+   "note": "邮箱 m4-accept-demo@example.test；页面明示「开发模式（未发真实邮件），本次验证码：921893…」；验证码 921893 来自 dev 模式，未发真实邮件",
+   "evidence": [
+    "13-author-bind-email-devcode.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "A14",
+   "title": "设演示口令并开启口令分享",
+   "status": "pass",
+   "note": "分享链接 http://127.0.0.1:8791/gift/g/gift_capspxbjke2n；链接里不包含口令；口令为演示值「西门便利店2026」",
+   "evidence": [
+    "14-author-share-enabled.png"
+   ],
+   "session": "作者会话"
+  },
+  {
+   "id": "R1",
+   "title": "收礼人封面（解锁前）：页面与三个接口都零泄露",
+   "status": "pass",
+   "note": "封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中",
+   "evidence": [
+    "21-recipientA-cover-locked.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R2",
+   "title": "错误口令被拒绝",
+   "status": "pass",
+   "note": "提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器",
+   "evidence": [
+    "22-recipientA-wrong-passphrase-rejected.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R3",
+   "title": "正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器）",
+   "status": "pass",
+   "note": "autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true",
+   "evidence": [
+    "23-recipientA-unlocked-cover-two-entries.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R4",
+   "title": "manifest 交叉核对：编译产物里原话在哪几步是写死的",
+   "status": "pass",
+   "note": "HTTP 200；versionId=ver_zsxrxxtimvso；原话出现在 s03 共 1 句；相册说明与原话一字不差",
+   "evidence": [
+    "recipientA-manifest-check.json"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R5",
+   "title": "播放器浮层是模态的（role=dialog + aria-modal，焦点已移入「关闭」）",
+   "status": "pass",
+   "note": "role=dialog；aria-modal=true；aria-label=「有一份礼物等你打开」；打开后焦点在「关闭」按钮上",
+   "evidence": [],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R6",
+   "title": "游戏加载到标题卡",
+   "status": "pass",
+   "note": "标题「给小舟的一段回忆」",
+   "evidence": [
+    "24-recipientA-game-title.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R7",
+   "title": "进入家门口的小路（第一场景）",
+   "status": "pass",
+   "note": "scene=s01_home",
+   "evidence": [
+    "25-recipientA-game-scene-home.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R8",
+   "title": "走到信箱并读完便条（s01）",
+   "status": "pass",
+   "note": "对白「信箱里有一张折好的便条，是阿树留下的。」；s01 已完成=true",
+   "evidence": [
+    "26-recipientA-game-mailbox-dialog.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R9",
+   "title": "沿东边小路走进公园（s02）：探针报告的场景 id 变了",
+   "status": "pass",
+   "note": "scene=s04_park；s02 已完成=true",
+   "evidence": [
+    "27-recipientA-game-scene-park.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R10",
+   "title": "游戏里逐字出现作者原话（s03 卡片）：与 manifest 写死的那一句比对",
+   "status": "pass",
+   "note": "对白页 3 条；其中一页与作者原话一字不差；与 manifest 写死的原话句逐字相同（manifest 原话句 1 条）；s03 已完成=true",
+   "evidence": [
+    "28-recipientA-game-quote-verbatim.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R11",
+   "title": "游戏内读到结尾信（s04）",
+   "status": "pass",
+   "note": "结尾信：\"♡结尾信小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\\n        \\n          再走一遍\\n          看看相册\\n        \\n        回到标题卡\"",
+   "evidence": [
+    "29-recipientA-game-ending-letter.png"
+   ],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R12",
+   "title": "关闭播放器后焦点回到「走进这段回忆」按钮",
+   "status": "pass",
+   "note": "浮层已移除；焦点回到「走进这段回忆」",
+   "evidence": [],
+   "session": "收礼人会话 A（走进这段回忆）"
+  },
+  {
+   "id": "R1",
+   "title": "收礼人封面（解锁前）：页面与三个接口都零泄露",
+   "status": "pass",
+   "note": "封面状态 locked；页面正文没有称呼与原话；接口全 JSON 扫描（2 个称呼 + 36 字完整原话）：cover 200/223B、letter 404、manifest 404；全部未命中",
+   "evidence": [
+    "51-recipientB-cover-locked.png"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  },
+  {
+   "id": "R2",
+   "title": "错误口令被拒绝",
+   "status": "pass",
+   "note": "提示「口令不对，再想想？」；仍停在口令输入，没有出现任何入口或播放器",
+   "evidence": [
+    "52-recipientB-wrong-passphrase-rejected.png"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  },
+  {
+   "id": "R3",
+   "title": "正确口令解锁：封面两个入口立即可点（没有自动弹出的播放器）",
+   "status": "pass",
+   "note": "autoOpenedPlayer=false；autoOpenBlocksChoice=false；elementFromPoint(走进这段回忆 中心 124,459) 命中按钮本身；elementFromPoint(直接读信 中心 282,459) 命中按钮本身；两个按钮都在首屏内=true",
+   "evidence": [
+    "53-recipientB-unlocked-cover-two-entries.png"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  },
+  {
+   "id": "R4",
+   "title": "「直接读信」：信纸渲染",
+   "status": "pass",
+   "note": "信纸正文：\"小舟：谢谢你那晚把凳子让给我。这件事我记了很久。阿树\"；称呼 小舟 / 署名 阿树",
+   "evidence": [
+    "54-recipientB-direct-letter.png"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  },
+  {
+   "id": "R5",
+   "title": "与 GET /gifts/:id/letter 交叉核对",
+   "status": "pass",
+   "note": "接口 HTTP 200，letter=\"小舟：\\n\\n谢谢你那晚把凳子让给我。这件事我记了很久。\\n\\n阿树\"；与页面正文一致",
+   "evidence": [
+    "recipientB-letter-api.json"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  },
+  {
+   "id": "R6",
+   "title": "直接读信读到的是作者自己写的结尾信",
+   "status": "pass",
+   "note": "信纸逐字包含作者写的结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」；默认寄语提示已消失",
+   "evidence": [
+    "54-recipientB-direct-letter.png"
+   ],
+   "session": "收礼人会话 B（直接读信）"
+  }
+ ],
+ "summary": {
+  "total": 32,
+  "pass": 32,
+  "fail": 0,
+  "blocked": 0,
+  "sentence": "32 步自动检查全部通过（0 失败 / 0 受阻）——只代表这 32 条断言在模拟环境里成立，不代表主路径没有缺陷：真机、微信内置浏览器、Safari 与「新手能否独立做完」都没有被这轮走查证明，详见 DELIVERY_INDEX 的「实测通过 / 仅演示 / 受阻」标注。",
+  "whatThisDoesNotProve": [
+   "不是真机，也不是微信内置浏览器：全部是服务器端 headless Chrome + iPhone UA 模拟",
+   "邮件是 dev 模式模拟，没有真实发信",
+   "没有收款：付费版与四场景完整礼物未开放",
+   "没有证明新手能在一小时内独立做完一份礼物"
+  ]
+ },
+ "consoleErrors": {
+  "author": [],
+  "recipientA": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "recipientB": [
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+   "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  ],
+  "explanation": "两个收礼人会话各 3 条，全部是走查自己故意制造的，不是缺陷：2 条 404 来自锁定态泄露探针（在浏览器里 fetch /gifts/:id/letter 与 /manifest，未解锁时这两个接口按设计返回 404 NOT_FOUND，比「不泄露」更强；探针就是为了证明这一点）；1 条 403 来自故意输错口令的那一次（POST /gifts/:id/unlock → PASSWORD_INVALID）。作者会话 0 条。"
+ },
+ "screenshots": [
+  "01-author-first-screen.png",
+  "02-author-memory-typed.png",
+  "03-author-reload-keeps-text.png",
+  "04-author-words-verbatim-in-mailbox.png",
+  "05-author-real-flow-memory-card.png",
+  "06-author-names-capture.png",
+  "07-author-ending-letter-q28.png",
+  "08-author-memory-confirmed.png",
+  "09-author-style-characters.png",
+  "10-author-review.png",
+  "11-author-job-ready.png",
+  "12-author-work-page.png",
+  "13-author-bind-email-devcode.png",
+  "14-author-share-enabled.png",
+  "21-recipientA-cover-locked.png",
+  "22-recipientA-wrong-passphrase-rejected.png",
+  "23-recipientA-unlocked-cover-two-entries.png",
+  "24-recipientA-game-title.png",
+  "25-recipientA-game-scene-home.png",
+  "26-recipientA-game-mailbox-dialog.png",
+  "27-recipientA-game-scene-park.png",
+  "28-recipientA-game-quote-verbatim.png",
+  "29-recipientA-game-ending-letter.png",
+  "51-recipientB-cover-locked.png",
+  "52-recipientB-wrong-passphrase-rejected.png",
+  "53-recipientB-unlocked-cover-two-entries.png",
+  "54-recipientB-direct-letter.png"
+ ],
+ "notes": [
+  "作者原话在预览便条、现站记忆卡、确认页、游戏对白（s03）、相册说明里都是同一串字，逐字比对通过。",
+  "作者这次写了结尾信（Q28），所以「直接读信」读到的是作者自己写的那句话，默认收尾寄语提示消失；回忆原话本身仍然只在场景与相册里——任何文案都不要写成「信里就是那句话」。",
+  "解锁后不再自动弹出播放器：收礼人停在封面，「走进这段回忆」和「直接读信」两个按钮在首屏内立即可点（elementFromPoint 在两个按钮中心都命中按钮本身，见 recipientA.autoOpen）。",
+  "锁定态零泄露是对 /cover、/letter、/manifest 三个接口的完整 JSON 扫全部称呼 + 完整原话，不是只扫前 8 个字。",
+  "429 限流是实测记录（rate-limit-429.json），不是预告。",
+  "对比度是浏览器内逐元素实测（contrast-report.txt），不是人工推算。"
+ ]
+}

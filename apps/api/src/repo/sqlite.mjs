@@ -84,6 +84,11 @@ const MIGRATIONS = [
    CREATE INDEX jobs_queue ON jobs(state, next_run_at_ms, created_at);
    ALTER TABLE sessions ADD COLUMN version_id TEXT;
    CREATE INDEX sessions_version ON sessions(version_id);`,
+  // 4: funnel (实验准备.md §3) — additive, nullable; every earlier event row stays readable with variant unknown (NULL)
+  `ALTER TABLE events ADD COLUMN variant TEXT;
+   ALTER TABLE events ADD COLUMN variant_forced INTEGER;
+   CREATE INDEX events_name_time ON events(name, occurred_at);
+   CREATE INDEX events_gift ON events(gift_id);`,
 ];
 
 export class SqliteRepo {
@@ -315,9 +320,11 @@ export class SqliteRepo {
   rateCount(key, windowMs) { const r = this.one('SELECT * FROM rate WHERE key=?', key); return !r || Date.now() - r.window_start > windowMs ? 0 : r.count; }
 
   // ---- events
-  insertEvent(e) { return this.run('INSERT OR IGNORE INTO events (event_id, name, occurred_at, session_id, actor_id, gift_id, version_id, template_version, source, channel, device_class, content_kind, is_internal, foreground_ms, received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-    e.eventId, e.eventName, e.occurredAt, e.sessionId ?? null, e.actorId ?? null, e.giftId ?? null, e.versionId ?? null, e.templateVersion ?? null, e.source ?? null, e.channel ?? null, e.deviceClass ?? null, e.contentKind ?? null, e.isInternalTest ? 1 : 0, e.foregroundMs ?? null, now()).changes; }
+  insertEvent(e) { return this.run('INSERT OR IGNORE INTO events (event_id, name, occurred_at, session_id, actor_id, gift_id, version_id, template_version, source, channel, device_class, content_kind, is_internal, foreground_ms, variant, variant_forced, received_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    e.eventId, e.eventName, e.occurredAt, e.sessionId ?? null, e.actorId ?? null, e.giftId ?? null, e.versionId ?? null, e.templateVersion ?? null, e.source ?? null, e.channel ?? null, e.deviceClass ?? null, e.contentKind ?? null, e.isInternalTest ? 1 : 0, e.foregroundMs ?? null, e.variant ?? null, e.variantForced ? 1 : 0, now()).changes; }
   events() { return this.q('SELECT * FROM events'); }
+  /** every gift id with its owner (the funnel excludes an author's own opens without N single-row reads) */
+  giftOwners() { return this.q('SELECT id, owner_id FROM gifts').map((r) => ({ id: r.id, ownerId: r.owner_id })); }
 }
 
 const now = () => new Date().toISOString();

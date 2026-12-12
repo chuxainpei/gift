@@ -176,7 +176,11 @@ if (!ONLY || ONLY === 'A') {
   await shot(rc.page, 'R-cover-390');
   await rc.page.fill('[data-testid=unlock-password]', 'wrong'); await rc.page.tap('[data-testid=unlock-submit]');
   await rc.page.waitForSelector('[data-testid=unlock-error]'); check('wrong passcode rejected with a neutral message', (await rc.page.textContent('[data-testid=unlock-error]')).includes('口令不对'));
-  await rc.page.fill('[data-testid=unlock-password]', '饼干2026'); await rc.page.tap('[data-testid=unlock-submit]'); await waitPlayer(rc.page);
+  await rc.page.fill('[data-testid=unlock-password]', '饼干2026'); await rc.page.tap('[data-testid=unlock-submit]');
+  // 解锁后收礼人停在封面上（不再自动弹出播放器），必须自己点「走进这段回忆」才会进游戏
+  await rc.page.waitForSelector('[data-testid=gift-start]', { timeout: 20000 });
+  check('recipient: no auto-opened player overlay after unlock', (await rc.page.locator('.player iframe').count()) === 0);
+  await rc.page.tap('[data-testid=gift-start]'); await waitPlayer(rc.page);
   await firstGive(rc.page, 'R'); const rLetter = await finishGive(rc.page, 'R');
   check('recipient sees the author letter verbatim, literal {小满} braces shown (C07)', rLetter.includes('谢谢你，{小满}，这是只有我们懂的花括号'), rLetter.slice(0, 80));
   m = await apiGet(rc.ctx, `/gifts/${giftId}/manifest`); check('recipient session can read the current manifest', m.status === 200, m.status);

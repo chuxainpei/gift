@@ -1,0 +1,194 @@
+{
+ "role": "author",
+ "simulated": "服务器端 headless 模拟（非真机、非微信内置浏览器）",
+ "memory": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+ "ending": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+ "names": {
+  "recipient": "小舟",
+  "sender": "阿树"
+ },
+ "email": "m4-accept-demo@example.test",
+ "passphrase": "西门便利店2026",
+ "profile": "/tmp/gift-m4-accept-chrome-20261209-024021/author",
+ "firstScreen": {
+  "hero": "把你一直记得的那件小事，送给过生日的那个人",
+  "terms": [
+   "免费短篇 ¥0，当场生成",
+   "生成后保存 30 天",
+   "分享前要先绑定邮箱，并设置 4–32 个字的口令",
+   "对方凭链接和口令打开，可以玩，也可以直接读信",
+   "每人每天 2 次免费生成，同时只保留 1 份免费作品",
+   "付费版与四场景完整礼物尚未开放，不收款"
+  ],
+  "termsSrc": "以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion pls-gift-1.2.0）；口令长度来自服务端校验规则。复核日期 2026-12-08。"
+ },
+ "reloadKeepsText": {
+  "afterReload": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+  "restoredHint": 1,
+  "hintText": "已恢复你刚才写的原话",
+  "sessionStorage": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+  "ok": true
+ },
+ "box": {
+  "title": "你的原话会出现在家门口的信箱里",
+  "variantNote": "按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。",
+  "shown": "冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。",
+  "verbatimOk": true
+ },
+ "draftId": "draft_txiuxyhixkii",
+ "draftClearedAfterHandoff": null,
+ "endingLetter": {
+  "text": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+  "counter": "21/3000"
+ },
+ "characters": {
+  "recipient": "t_long_bow",
+  "sender": "t_short_navy"
+ },
+ "review": {
+  "quote": "“冬天西门便利店关门前，你把靠暖风那张凳子让给了我，自己站着等关东煮热好。”",
+  "endingBadge": "你写的",
+  "endingInReview": "谢谢你那晚把凳子让给我。这件事我记了很久。",
+  "quotaLine": "今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数"
+ },
+ "giftId": "gift_capspxbjke2n",
+ "devCode": "921893",
+ "shareLink": "http://127.0.0.1:8791/gift/g/gift_capspxbjke2n",
+ "sessionAfterBind": {
+  "authenticated": true,
+  "actorId": "act_3czawnegi2xs",
+  "kind": "account",
+  "email": "m***@example.test",
+  "csrfToken": "croCxbn-Dn5Mk8gXnHUQQZh3bCXrpJdVtmpbOFEpjvM"
+ },
+ "devMailboxLog": "2026-12-08T18:40:52.997Z to=m4-accept-demo@example.test subject=「我记忆里的可爱的你」验证码\n你的验证码是 921893，10 分钟内有效。如果不是你本人操作，请忽略这封邮件。\n\n",
+ "errors": [],
+ "steps": [
+  {
+   "id": "A1",
+   "title": "预览首屏（主张 + 真实条件）",
+   "status": "pass",
+   "note": "标题「把你一直记得的那件小事，送给过生日的那个人」；条件 6 条；来源：以上取自商品目录（catalogVersion catalog-2026.11.05-2，templateVersion…",
+   "evidence": [
+    "01-author-first-screen.png"
+   ]
+  },
+  {
+   "id": "A2",
+   "title": "只问一件事：写入虚构回忆",
+   "status": "pass",
+   "note": "字数计数 36/500；原文未改写",
+   "evidence": [
+    "02-author-memory-typed.png"
+   ]
+  },
+  {
+   "id": "A3",
+   "title": "写完没点继续就刷新：原话还在",
+   "status": "pass",
+   "note": "刷新后输入框仍是一字不差的原话；提示「已恢复你刚才写的原话」；sessionStorage['m4:draft-text']已写入",
+   "evidence": [
+    "03-author-reload-keeps-text.png"
+   ]
+  },
+  {
+   "id": "A4",
+   "title": "原话出现在可以打开的信箱里（逐字）",
+   "status": "pass",
+   "note": "布景「你的原话会出现在家门口的信箱里」；便条文字与输入一字不差（36 字）；提示：按你写的内容，这份礼物会从家门口的信箱开始，再走到公园长椅旁。",
+   "evidence": [
+    "04-author-words-verbatim-in-mailbox.png"
+   ]
+  },
+  {
+   "id": "A5",
+   "title": "带原话进入现站制作流程（记忆卡）",
+   "status": "pass",
+   "note": "落到 /gift/create/draft_txiuxyhixkii/memories；记忆卡原话与输入一字不差；handoff 成功后 sessionStorage 草稿已清空",
+   "evidence": [
+    "05-author-real-flow-memory-card.png"
+   ]
+  },
+  {
+   "id": "A6",
+   "title": "填两个称呼",
+   "status": "pass",
+   "note": "对方「小舟」· 来自「阿树」（虚构称呼）",
+   "evidence": [
+    "06-author-names-capture.png"
+   ]
+  },
+  {
+   "id": "A7",
+   "title": "作者自己写结尾信（Q28）",
+   "status": "pass",
+   "note": "结尾信「谢谢你那晚把凳子让给我。这件事我记了很久。」（21/3000）；与回忆原话是两句不同的话",
+   "evidence": [
+    "07-author-ending-letter-q28.png"
+   ]
+  },
+  {
+   "id": "A8",
+   "title": "确认这张记忆卡",
+   "status": "pass",
+   "note": "卡片原话仍为一字不差；具体细节校验通过（没有被判成通用祝福）",
+   "evidence": [
+    "08-author-memory-confirmed.png"
+   ]
+  },
+  {
+   "id": "A9",
+   "title": "选布景路线与两个模板人物",
+   "status": "pass",
+   "note": "路线 free_short（布景由记忆卡内容自动决定）；对方=t_long_bow，自己=t_short_navy；已勾选「系统模板布景」确认",
+   "evidence": [
+    "09-author-style-characters.png"
+   ]
+  },
+  {
+   "id": "A10",
+   "title": "确认页：原话、结尾信与额度",
+   "status": "pass",
+   "note": "缺项 0 个；确认页引用原话一字不差；结尾信标记「你写的」（作者自己写的）；额度行「今天还能生成 2 次（每人每天 2 次）· 编辑草稿和生成失败都不扣次数」",
+   "evidence": [
+    "10-author-review.png"
+   ]
+  },
+  {
+   "id": "A11",
+   "title": "生成免费短篇",
+   "status": "pass",
+   "note": "任务状态 READY",
+   "evidence": [
+    "11-author-job-ready.png"
+   ]
+  },
+  {
+   "id": "A12",
+   "title": "进入作品页",
+   "status": "pass",
+   "note": "giftId=gift_capspxbjke2n",
+   "evidence": [
+    "12-author-work-page.png"
+   ]
+  },
+  {
+   "id": "A13",
+   "title": "绑定邮箱（模拟邮件：dev 模式，未真实发信）",
+   "status": "pass",
+   "note": "邮箱 m4-accept-demo@example.test；页面明示「开发模式（未发真实邮件），本次验证码：921893…」；验证码 921893 来自 dev 模式，未发真实邮件",
+   "evidence": [
+    "13-author-bind-email-devcode.png"
+   ]
+  },
+  {
+   "id": "A14",
+   "title": "设演示口令并开启口令分享",
+   "status": "pass",
+   "note": "分享链接 http://127.0.0.1:8791/gift/g/gift_capspxbjke2n；链接里不包含口令；口令为演示值「西门便利店2026」",
+   "evidence": [
+    "14-author-share-enabled.png"
+   ]
+  }
+ ]
+}

@@ -100,6 +100,10 @@ try {
     await shot(r, `${file}a-recipient-cover.png`);
     await r.fill('[data-testid=unlock-password]', 'nope'); await r.click('[data-testid=unlock-submit]'); await r.waitForSelector('[data-testid=unlock-error]');
     await r.fill('[data-testid=unlock-password]', 'doujiang'); await r.click('[data-testid=unlock-submit]');
+    // 解锁后收礼人停在封面上（不再自动弹出播放器），必须自己点「走进这段回忆」才会进游戏
+    await r.waitForSelector('[data-testid=gift-start]', { timeout: 20000 });
+    check(`${label}: no auto-opened player overlay after unlock`, (await r.locator('.player iframe').count()) === 0);
+    await r.click('[data-testid=gift-start]');
     await r.waitForSelector('.player iframe'); const frame = await (await r.$('.player iframe')).contentFrame();
     await frame.waitForFunction(() => !!window.__PIXELLETTER__, null, { timeout: 30000 }).catch(() => {});
     const ok = await frame.evaluate(() => !!window.__PIXELLETTER__).catch(() => false);

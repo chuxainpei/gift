@@ -743,7 +743,9 @@ export async function giftCoverView(main, { giftId, refreshed = false }) {
       markOpened(giftId);
       const nv = await learnVersion(giftId); // this fresh session is pinned to the version current now
       c.state = 'unlocked';
-      open(nv);
+      // 作者自己解锁时仍然自动打开预览；收礼人解锁后必须停在封面上，
+      // 「走进这段回忆」和「直接读信」两个入口要能直接点，不能被整屏播放器盖住。
+      if (c.isOwner) open(nv);
       giftCoverView(main, { giftId });
     }
     catch (er) {

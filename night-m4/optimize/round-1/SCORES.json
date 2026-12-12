@@ -1,0 +1,220 @@
+{
+  "round": 1,
+  "judgedAt": "2026-12-09",
+  "method": "独立评审：读全部交付文档 + 亲自起服务（gift/preview/m4-night/start.sh）+ 自写 5 个最小检查脚本（/tmp/judge-stage1..5.mjs，只写 /tmp/judge-out/，未改 evidence/ 与 gift/ 任何文件）+ 看截图。收尾已用 stop.sh 关闭服务，8790/8791 空闲，无残留 chrome/node。",
+  "modules": {
+    "M1": {
+      "score": 82,
+      "items": [
+        {
+          "name": "首屏：一句话主张清楚；价格/保存期/分享条件与商品目录、服务端校验完全一致，无过时 ¥139 文案",
+          "max": 20,
+          "got": 20,
+          "evidence": "自写 /tmp/judge-stage1.mjs：GET /gift/api/v1/catalog 得 caps{freeTrialsPerDay:2, freeActiveGifts:1, freeRetentionDays:30, memoryTextChars:500}、capabilities{trialEnabled:true, paymentEnabled:false, sharingEnabled:true, accountBindingEnabled:true, availableRouteIds:[\"free_short\"]}、products 全部 enabled:false；页面 6 条逐条比对全部 ok=true（¥0 / 30 天 / 4–32 字口令 / 2 次 / 1 份 / 付费未开放不收款）。全页正则 /139|一次付清|永久|一小时/ 命中 false。口令 4–32 与 apps/api/src/api.mjs:799,809,884 的 cpLen 校验一致。截图 evidence/m4-night/01-author-first-screen.png 与 /tmp/judge-out/judge-first-B.png 一致。",
+          "gap": "无。首屏是本轮最扎实的一项：条件不是写死的，而是 renderTerms() 从目录接口取值，取不到才回落。"
+        },
+        {
+          "name": "原话：访客写下的那件小事一字不差出现在可打开的信箱/字条里（含标点、长文本、花括号、emoji 边界）",
+          "max": 20,
+          "got": 20,
+          "evidence": "自写 /tmp/judge-stage2.mjs 跑 11 个用例：plain / braces（含 {别等了}、<b>、</script>、${x}、\\n）/ emoji（🍪😭👨‍👩‍👧‍👦👍🏽🏃‍♀️🌙，44 码点 54 UTF-16）/ punct（引号破折号省略号全角标点）/ ws（前后空格+制表符）/ newline（多行含空行）/ long500（500 汉字）/ long500emoji（500 emoji = 1000 UTF-16）/ mixed499（498 汉字+2 emoji = 502 UTF-16）/ track / library。全部 boxVerbatim=true、cardVerbatim=true、serverVerbatim=true。便条用 textContent（preview.js:142），不经过 innerHTML。截图 evidence/m4-night/03-author-words-verbatim-in-mailbox.png 已看，文字完整无裁切。",
+          "gap": "无。评审原本怀疑 create.js:641 的 maxlength=500（UTF-16）会静默截断 500 个 emoji，实测（stage4）在卡片里再打字后 afterTypingCp 仍为 500、serverStillOriginal=true，未发生截断。"
+        },
+        {
+          "name": "带原话进入制作：原话无损进入现站制作流程，刷新/返回不丢",
+          "max": 20,
+          "got": 17,
+          "evidence": "stage2 全部 11 例：落到 /gift/create/<draftId>/memories 后 cardVerbatim=true；page.reload() 后 reloadVerbatim=true；page.goBack() 后 backKept=true（浏览器回退到预览页，输入框原话仍在）；再 GET /drafts/<id> 读回 serverVerbatim=true。handoff 逻辑（preview.js:201-203）会读回草稿比对，不一致就停下不跳转。",
+          "gap": "扣 3 分：**预览页自身刷新会丢原话**。stage4 实测 previewReloadKeepsText=false、previewReloadValue=\"\"、sessionStorage/localStorage 均为空——作者在第一步写了 500 字、还没点「带这句原话继续做」时手滑刷新（或微信里误触返回再进），整段原话就没了，页面也没有任何提示。rubric 要求「刷新/返回不丢」。补法：把输入框内容实时写进 sessionStorage（键如 m4:draft-text），页面加载时回填并在输入框上方提示「已恢复你刚才写的原话」；点 handoff 成功后清掉。这是一处约 15 行改动、收益立刻可见的修复。"
+        },
+        {
+          "name": "收礼人体验：「直接读信」能读到作者原话或页面明确说明原话在哪；解锁后不出现必须先手动关掉才能选的弹窗",
+          "max": 20,
+          "got": 12,
+          "evidence": "自写 /tmp/judge-stage3.mjs（完整作者流程→分享→两个独立 user-data-dir 收礼人会话）。前半达标：直接读信页正文为「结尾信（默认收尾寄语 · 对方亲手写下的回忆原话保存在场景与相册里）小舟：你说的这件小事，我一直记着。阿树 对方为你写下的那段具体回忆与相册，都藏在场景里…」，pageExplainsWhereWordsAre=true，截图 evidence/m4-night/34-recipientB-direct-letter.png 已看，说明清楚。后半不达标：autoOpenedPlayer=true 且 **autoOpenBlocksChoice=true**（elementFromPoint 命中的不是入口按钮），截图 /tmp/judge-out/rA-3-unlocked.png 显示解锁后整屏被播放器盖住，只有左上「← 回到封面」，两个入口完全点不到。根因 works.js:746 解锁成功分支先 open(nv) 再重绘封面。",
+          "gap": "扣 8 分：**解锁后播放器自动弹出一次，收礼人必须先手动关掉才能在「走进这段回忆 / 直接读信」里二选一**——rubric 明确要求「不出现必须先手动关掉才能选的弹窗」。交付文档第 9 节第 2 条和 DELIVERY_INDEX 遗留阻塞第 5 条都诚实写了这件事，但只是「要你决定改不改」，本轮没改。补法：把 works.js:746 的 `open(nv)` 删掉（解锁成功后只重绘封面，让两个入口直接可点），或改成 `if (c.isOwner) open(nv)`——作者自己预览时保留自动打开，收礼人停在封面二选一。改完必须重跑收礼人两条路径的截图，证明解锁后第一屏就能看到两个按钮。附带一条好消息：stage5 证明**作者写了结尾信（Q28）后，直接读信读到的就是作者自己的话**（编译产物 story.ending.letter 含「那块饼干的甜，我一直记得。」，默认寄语提示自动消失），所以只要在流程里把 Q28 引导做出来，「信里就是那句话」是可以成立的；本轮走查没写结尾信才导致读到默认寄语。"
+        },
+        {
+          "name": "质量：390×844 无溢出/遮挡、控制台零报错（含 403）、首屏加载合理、可访问性（可点区域、对比度）",
+          "max": 20,
+          "got": 13,
+          "evidence": "stage1：docW=390=winW，A/B 两版 offenders=[]（无横向溢出）；首屏 4 个可点元素高度 52/52/168/54，全部 ≥44px，smallTaps=[]；对比度实测——正文 .m4-terms li 8.84、按钮 #m4-cta-write 4.73、#m4-cta-sample 16.33、.m4-subnote 17.34、.px-chip 13.09、.m4-foot p 5.04，均过 WCAG AA；加载 loadMs 1041/1124ms（含 1s 等待）。stage1/2/3/4 四个脚本的 console 全部为空，**唯一的 403 是 stage3 故意输错口令那一次**（POST /gifts/:id/unlock → PASSWORD_INVALID），与交付文档第 8 节说明一致。锁定态复查（stage4）：无收礼人 cookie 时 cover 返回 state:locked 且正文不含称呼/原话，letter 与 manifest 均 404，lockedLeak 全 false。",
+          "gap": "扣 7 分：**H1 与步骤标题的对比度只有 3.45:1**（白字 rgb(255,255,255) 压在 rgb(79,134,247) 上，.m4-hero h1 31.98px/800、.m4-h2 24.18px/800）。WCAG AA 对大号粗体（≥18.66px bold 或 ≥24px）的门槛是 3:1，所以严格讲**不算违规**，但 3.45 离 4.5 的常规门槛差得远，在户外强光或低端屏上「把你一直记得的那件小事」这行主标题会明显发灰——而这恰好是全页唯一的主张。补法：把 .m4-hero h1 / .m4-h2 的字色从纯白改成 #fff 但给文字加 1px 深色 text-shadow，或把 --px-p 底色从 #4f86f7 压深到 #2f5fd0（白字对比度可升到约 5.6:1）。另扣 2 分：解锁后自动弹出的播放器（stage3 截图 rA-3-unlocked.png）标题栏「有一份礼物等你打开」与左上「回到封面」在 390 宽下贴边，且该浮层没有 role=dialog / aria-modal，键盘与读屏用户无法感知自己被模态遮挡——与上一条的 auto-open 一起修最划算。"
+        }
+      ]
+    },
+    "M2": {
+      "score": 78,
+      "items": [
+        {
+          "name": "作者 + 收礼人「开始玩」+「直接读信」三条路径，独立会话，每步有截图和结论",
+          "max": 25,
+          "got": 22,
+          "evidence": "evidence/m4-night/result.json：27 步（作者 12 + 收礼人 A 10 + 收礼人 B 5），pass 27 / fail 0 / blocked 0，每步都有 status + note + evidence 文件名；25 张 390×844 截图 + 7 个结果/日志 JSON + 3 个驱动脚本，目录共 35 个文件。三个独立 --user-data-dir（author / recipientA / recipientB）。评审已看 01、03、15、20、34 四张关键截图：信箱便条原话完整、解锁后两个入口在、游戏对白 2/2 阿树原话完整占满画面、直接读信信纸排版正常。评审自写 stage3 独立复现了完整链路（草稿→称呼→确认→布景→生成 READY→绑邮箱→设口令→分享→两个收礼人会话），全部走通。",
+          "gap": "扣 3 分：收礼人 A 的游戏内走查靠「点画布 + 键盘事件」推进，脚本里没有对场景/步骤做断言（result.json 的 gameDialogPages 是抓到的文本快照，不是「必须到达 s03」这类状态断言）；评审自写脚本用同样手法时 quoteFoundInGame=false（没推进到原话那一页），说明这段驱动对时序敏感，换机器/换 CPU 负载可能跑不到原话页而无人察觉。补法：改成读 manifest 的 steps[i].lines[j].text 做断言（评审已验证 manifest 里 story.steps.2.lines.1.text 与 album.images.0.caption 逐字含原话），或轮询 window.__PIXELLETTER__ 暴露的场景 id 而不是盲点画布。"
+        },
+        {
+          "name": "一条命令可复现（脚本放在 gift/preview/m4-night 或 tests 下，写清入口），重跑结果一致",
+          "max": 25,
+          "got": 12,
+          "evidence": "现状：drive-author.mjs / drive-recipient.mjs / collect-result.mjs 三个脚本都在 evidence/m4-night/ 下，**没有一条命令的入口**——DELIVERY_INDEX.md:58 和交付文档:114 都只列了文件名，没写怎么跑；drive-recipient.mjs 还要先读 author-result.json 才能拿到 shareLink，必须按 author→A→B→collect 顺序手工串四步。脚本内部硬编码 OUT=/home/ubuntu/night-gift/evidence/m4-night、PROFILE=/tmp/gift-m4-accept-chrome-*、playwright 路径，start.sh 另需 DATA_DIR/RUN_DIR 两个环境变量。评审未找到任何 run-all 脚本（gift/preview/m4-night/ 下只有 tools/make_props.py）。",
+          "gap": "扣 13 分：rubric 要求「一条命令可复现（脚本放在 gift/preview/m4-night 或 tests 下，写清入口）」，当前是「四个文件 + 四个隐含前置条件 + 零文档入口」。补法：写 gift/preview/m4-night/accept.sh（或 tests/e2e/m4-night.sh），内部依次 start.sh（带全新 DATA_DIR/RUN_DIR）→ node drive-author.mjs → node drive-recipient.mjs A → node drive-recipient.mjs B → node collect-result.mjs → stop.sh，任一步非 pass 就 exit 1；再把三个 .mjs 从 evidence/ 挪到 gift/preview/m4-night/tests/（或用软链），OUT/PROFILE 改成从环境变量取默认值。最后在 DELIVERY_INDEX 和交付文档第 1 节各加一行 `sh gift/preview/m4-night/accept.sh`（预计 3–5 分钟）。这是 M2 提分最快的一项。"
+        },
+        {
+          "name": "每个报错（如 console 403）都查清根因并修掉或写明为何无法修",
+          "max": 20,
+          "got": 17,
+          "evidence": "result.json 的 consoleErrors 字段逐会话列出：author 0 条、recipientA 1 条、recipientB 1 条，explanation 写明两条 403 来自故意输错口令（POST /gifts/:id/unlock → PASSWORD_INVALID），不是缺陷。评审 stage3 独立复现：唯一一条 console error 正是 http 403 /gift/api/v1/gifts/<id>/unlock，与说明完全吻合；stage1/2/4 三个脚本 console 全空。stage4 额外验证了锁定态：cover 200 且 state:locked、letter 404 NOT_FOUND、manifest 404 NOT_FOUND，无一处泄露称呼或原话。",
+          "gap": "扣 3 分：403 这条查清了，但**解锁后自动弹播放器这个真实缺陷只被记为「要你决定」，没有修**（见 M1 第 4 项）；另外 stage5 复现时遇到 429 RATE_LIMITED（同一 IP 连续申请验证码第 10 次起被挡）——这条在交付文档里只作为「30 人同网会限流」的预告出现在实验准备.md §2.6，没有在验收走查里实测记录。补法：修掉 auto-open 后重跑收礼人两条路径；把 429 的实测（第 10 次 202、第 11 次 429）写进 evidence，作为 M4 限流结论的实测依据。"
+        },
+        {
+          "name": "断言覆盖原话一字不差、口令错误拒绝、锁定态不泄露称呼/原话",
+          "max": 15,
+          "got": 13,
+          "evidence": "三条断言在脚本里都有：原话一字不差（drive-author.mjs 的 shown === MEMORY、cardText === MEMORY、reviewQuote.includes(MEMORY)，三处）；口令错误拒绝（drive-recipient.mjs 的 stillLocked 断言 + 提示文案「口令不对，再想想？」）；锁定态不泄露（coverText 与 [...NAMES, MEMORY.slice(0,8)] 求交集，leaks.length===0 才 pass，且同时读 /cover 接口核对 state）。评审 stage2/3/4 独立复核三条全部成立，且额外发现锁定态下 letter/manifest 直接 404（比「不泄露」更强）。",
+          "gap": "扣 2 分：泄露检查只用了 MEMORY.slice(0, 8) 前 8 个字做探针，若封面泄露的是原话后半段就测不出来；也没有对「解锁前接口返回体」做全字段扫描。补法：改成对 /cover、/letter、/manifest 三个接口的完整 JSON 做 NAMES + 完整 MEMORY 的 includes 扫描（评审 stage4 已用此法，结果全 false），并把 lockedLeak 断言写进脚本。"
+        },
+        {
+          "name": "结论诚实：服务器端模拟与真机的差距标清楚",
+          "max": 15,
+          "got": 14,
+          "evidence": "交付文档第 3 节状态总表把 11 项逐条标为「实测通过 / 实测通过（服务器端模拟）/ 仅演示 / 受阻」，真机、微信内置浏览器、Safari 明确标「受阻」并写明原因（本机无手机真机、无桌面浏览器）；第 8 节「必须一起读的标注」写明 Chrome 158 + playwright-core 1.56.1、390×844、三个独立 user-data-dir、虚构回忆、模拟邮件、演示口令；第 11 节明确「27 步走查只能证明路径能走通…证明不了新手一小时做得完」。DELIVERY_INDEX 遗留阻塞 10 条逐条写清。评审核对：这些标注与实测一致，没有发现夸大。",
+          "gap": "扣 1 分：交付文档第 3 节「走查汇总：27 步全部通过，0 失败 0 受阻」这句与同表「真机/微信/Safari 受阻」并列时，容易被读成「主路径没有受阻项」；实际上解锁后必须手动关弹窗这一条属于走查通过但体验有缺陷，应该在汇总句旁边点一句。补法：把这句改成「27 步全部通过（其中 1 步需先手动关掉自动弹出的播放器）」。"
+        }
+      ]
+    },
+    "M3": {
+      "score": 78,
+      "items": [
+        {
+          "name": "15 秒分秒脚本：每秒/每镜头的画面、字幕、口播、音效，总时长正好 15 秒，镜头都能用现有产品实拍或录屏完成",
+          "max": 30,
+          "got": 22,
+          "evidence": "推广材料.md §3.1 分秒表：实测 15 行，秒数区间 0–1、1–2 … 14–15 首尾相接无缺口无重叠，总时长正好 15 秒；表头为「秒 | 画面 | 屏幕字幕 | 声音 | 这一秒要完成的动作」，每行五列都填了。§3.2 片尾卡逐字稿三行小字 + 问句「如果能把一件小事送还给一个人，你会选哪一件？」。§2.1 逐镜头列出线上样例真实文案（13 个镜头逐字核对），§2.5 给出竖屏录制换算（横屏 1920×1080 缩放 4、裁 608×1080）。",
+          "gap": "扣 8 分：(1) **缺「口播」这一列**——rubric 明确要求「画面、字幕、口播、音效」，表里只有「屏幕字幕」和「声音」，全片没有一句口播设计，也没有一句「本片不配口播，只用字幕」的声明；补法：加一列「口播」并逐行写「（无）」，或把「声音」拆成「口播 / 音效」两列。(2) **15 秒里有 2 秒（0–3 秒的实拍钩子、12–15 秒的片尾卡）无法用现有素材完成**——§2.3 自己列了 A（真人实拍推饼干）、C（片尾卡版式）必须另拍另做；rubric 要求「镜头都能用现有产品实拍或录屏完成」。文档诚实标注了缺口，但缺口本身扣分。补法：A 用 props/last_cookie.png + open_book.png 做 2–3 倍放大静帧 + 缓推（文档已提到这个退路），C 直接用 share-cover.png 虚化做底排字，两处都能在本机用脚本生成，把「必须另拍」降到 0。"
+        },
+        {
+          "name": "小红书「异地生日零点发什么」笔记：标题、封面文案、正文、话题标签；像真人写的，不像广告；有可直接照抄的步骤",
+          "max": 30,
+          "got": 22,
+          "evidence": "推广材料.md §4：标题给了主用 + 2 个备选（§4.1）；正文完整可直接照抄（§4.2，代码块内，含四步做法 1–4、先拆样例入口、「几句实话」8 条、结尾征集、5 个话题标签 #异地恋 #生日礼物 #零点 #异地生日 #仪式感）；§4.3 给了配图建议 4 张与外链合规退路。语气说明明确写「不假装是真实用户的亲身经历」「如果负责人想要第一人称种草口吻，必须由真实用户自己写」。",
+          "gap": "扣 8 分：**缺封面文案**——rubric 点名要「标题、封面文案、正文、话题标签」四项，§4 只有标题/正文/话题标签和「配图建议」，全文件搜不到「封面文案」小节（唯一命中的「封面」是 §2.2 讲 share-cover.png 那张图）。补法：加 §4.2.1「封面文案」，给 3 组首图大字（例如「异地生日零点发什么」「她做过的一件小事」「能打开的礼物」），每组注明压在样例全景图上的位置与字号，并要求保留「故事示例」角标。另扣 2 分：正文「几句实话」8 条罗列偏说明书口吻，§4 虽已声明用中性口吻，但真人笔记通常会把条款收进「⚠️ 先说在前面」这类口语化段落；补法：把 8 条压缩成 4 条口语短句，其余移到评论区置顶或图片小字。"
+        },
+        {
+          "name": "花店店员一句话话术：自然、30 字内、顾客能立刻理解",
+          "max": 15,
+          "got": 9,
+          "evidence": "推广材料.md §5.1 给了两句：主用「卡片上想写点不一样的吗？这里有个能打开的小礼物，你写一件她做过的小事，她点开就能读到。」、更短版「要不要再加一张能打开的小卡？你写一件她做过的小事，她点开就能读到。」评审按码点实测字数：主用 **43 字**、更短版 **33 字**——两句都超过 rubric 的 30 字上限。语气自然、顾客能理解，§5.3 还给了店员「不要做的事」5 条（不代填、不收口令、不代发、不说一小时/永久）。",
+          "gap": "扣 6 分：**两句都超 30 字**（43 / 33），rubric 硬性要求「30 字内」。补法：主用压到 28 字以内，例如「卡片想写点不一样的？你写一件她做过的小事，她点开就能读到。」（28 字，含标点）；更短版压到「再加一张能打开的小卡？你写一件她的小事，她点开就能读。」（26 字）。改完在文档里标出实测字数，方便以后复核。"
+        },
+        {
+          "name": "与产品真实能力一致：价格、保存期、字数上限、「信里是否就是原话」等都与代码一致；样例标为虚构",
+          "max": 25,
+          "got": 25,
+          "evidence": "评审逐条核对代码：价格 ¥0（catalog capabilities.paymentEnabled:false、products 全部 enabled:false）；保存 30 天（caps.freeRetentionDays:30、api.mjs:888）；小事上限 500 字（caps.memoryTextChars:500、create.js:190 maxlength=500）；结尾信 3000 字（caps.letterChars:3000、create.js:308 maxlength=3000）；口令 4–32 字（api.mjs:799,809,884 的 cpLen 校验）；每天 2 次 / 同时 1 份（caps）；模板角色 8 套（catalog characterTemplates 实测 8 个，与 §1「8 套」一致）；未开放项（paid_gift/full_gift enabled:false、photoCharactersEnabled:false）。§0「使用前必读」明确「不写 ¥139」「不承诺完成时间」「不写永久有效」「不写照片生成主角/四场景/独立地址」，§1 表格写明「直接读信只显示结尾信原文」并在 §0 与交付文档两处强调「推广文案不要写成『信里就是那句话』」。样例标为虚构：§0.2、§3 全程角标「故事示例」、§4.2 正文「（这是公开样例里的虚构故事，不是真实经历）」、文末「文中所有故事均为虚构样例」。§6.3 诚实列出「没有做、没有验证的事」（未渲染页面、未录制、未走通完整流程）。",
+          "gap": "无。这是 M3 最强的一项：数字全部对得上代码，且主动写了「不许写什么」。唯一可加强的是：§1 表格「收礼人怎么开」写的是「开始 / 继续」，而实际按钮文案是「走进这段回忆」（works.js:644，交付文档第 2 节第 8 步写对了）——两处不一致，建议统一，避免剪辑照着旧文案配字幕。"
+        }
+      ]
+    },
+    "M4": {
+      "score": 66,
+      "items": [
+        {
+          "name": "A/B 两版首屏只差一个变量，且逐字与预览页实现一致",
+          "max": 25,
+          "got": 14,
+          "evidence": "单变量成立：评审 stage1 把 #main 克隆后把 H1 替换成占位符再比全文，A/B 两版 fullTextIdenticalExceptH1=true（长度都是 627），termsSame=true、srcSame=true，H1 分别为「做一份可以玩的生日礼物」/「把你一直记得的那件小事，送给过生日的那个人」，与实验准备.md §1.2/§1.3 逐字稿的 H1 一致。逐字一致**不成立**：实验准备.md 的说明段「写下你还记得的那一幕，你的原话会原样留在礼物里…」在预览 index.html 里命中 false，事实段「现在开放的是免费短篇，生成后保存 30 天…」命中 false，样例卡「图书馆快闭馆了，一个人把最后一块饼干推到另一个人的书边」命中 false；预览用的是「6 条真实条件列表 + 一句样例说明」。",
+          "gap": "扣 11 分：**实验准备.md 的首屏逐字稿与预览页实现是两套写法**，rubric 要求「逐字与预览页实现一致」。交付文档第 5 节和 DELIVERY_INDEX 遗留阻塞第 6 条都诚实写了这件事（「A/B 单变量规则两边都满足，但上线前需统一」），但没统一。补法：二选一并落文档——(a) 把实验准备.md §1.2/§1.3 的说明段 + 事实段 + 样例卡**逐字抄进预览 index.html**（预览已有 6 条列表，可保留为事实段的展开版，但正文必须与逐字稿一致）；或 (b) 反过来把实验准备.md §1.2/§1.3 改成预览现有的 6 条列表 + 样例说明，逐字照抄。改完用评审 stage1 的全文比对法复核 A/B 只差 H1。"
+        },
+        {
+          "name": "30 人计时表：字段完整（起止定义、卡点、是否拿到已设口令可发送链接），可直接打印/导入表格",
+          "max": 20,
+          "got": 18,
+          "evidence": "实验准备.md §2.1 口径：T0＝第一次开始想素材（想到「送给谁、哪件事」的那一刻）、T1＝手里拿到**已设好口令、可发送的链接**且本人能说清链接和口令分别怎么给；计入窗口明确含找照片/改字/等验证码/换设备/刷新重试/中途放弃，放弃也进分母；完成判定 ≤60 分钟记按时完成；记录人规则「只观察不代操作，每提示一次记一次」。§2.2 汇总表 30 行空白、8 列（编号/组别/T0/T1/用时/≤60 分钟/未完成停在哪一步/主要卡点）；§2.3 收礼观察表 30 行、8 列（含打开方式、七天窗口截止日）；§2.4 单人记录卡逐项列出（含「对方是否知道怎么发送」）；§2.5 内部走查示例明确标注【不计入 30 人分母 · 不得引用】，T0/T1 用时栏留空。真人数据全空，无编造。",
+          "gap": "扣 2 分：表格是 Markdown 竖线表，**不能直接导入表格软件**（rubric 要求「可直接打印/导入表格」）——打印可以，导入 Excel/飞书表格需要手工转换。补法：另存一份 `research/线上礼物市场调查/30人计时表.csv`（UTF-8 with BOM，列名与 §2.2/§2.3 一致，30 行空数据），并在 §2 开头写一句「导入用 CSV，打印用本节表格」。"
+        },
+        {
+          "name": "漏斗口径能落地：「写下第一句」「拿到可发送链接」「收礼人首次开始玩/直接读信」都有事件；带 variant；按作品去重、首次标记、7 天窗口；有导出方式（本地实现 + 测试）",
+          "max": 30,
+          "got": 9,
+          "evidence": "实验准备.md §3.2/§3.3 的现状盘点**逐条准确**，评审全部复核为真：EVENT_NAMES（packages/gift-contract/index.mjs:56-62）确实没有「写下第一句」和「作品完成/发布」；EVENT_FIELDS（同文件:61-62）确实无 variant，events 表（apps/api/src/repo/sqlite.mjs:40-41）与 insertEvent 确实无 variant 列；服务端只保留白名单字段（api.mjs:987）会静默丢掉多传的 variant；`publish_confirmed`/`pricing_npc_changed` 确实不在 EVENT_NAMES 里、整条被丢弃（api.mjs:986）；metrics()（api.mjs:1094-1111）按 session_id|gift_id|version_id 分组、给的是有效会话数而非「有效收礼份数」、无作者排除、无首次标记、无七天窗口；取数入口只有 /ops/jobs 与 /ops/metrics（api.mjs:1003,1011），评审 grep `events/export|/ops/events|exportEvents` 结果为空，**确实没有原始事件导出接口**；评审 grep `first_sentence|firstSentence|写下第一句|draft_first|sentence_written` 在 apps/packages/workers 下结果为空。§3.4 给出了完整的去重与七天窗口口径（分母/首份作品/分子/剔除/窗口起点/身份无法判定时的近似），§1.6 给出今天不改服务端就能用的 `channel: 'web|A'` 借用办法并指出「没有任何接口按 channel 拆分」。",
+          "gap": "扣 21 分：rubric 要求「漏斗口径能落地」且「有导出方式（**本地实现 + 测试**）」——本轮**只有诊断，没有实现**。(1) 「写下第一句」「拿到可发送链接」两个事件仍不存在（§3.3 第 2、3 条自认缺位）；(2) variant 仍未落库，§1.6 的 channel 借用法没有任何代码调用；(3) 按作品去重、首次标记、7 天窗口全部「代码里不存在」（§3.3 第 5、6、9 条）；(4) 没有导出接口，「任何离线口径都要直读数据库」；(5) 没有一行测试。补法（按收益排序）：① 在 apps/web/public/js/create.js 的 detail 输入框首次非空时发 `first_sentence_written`（带 giftId/draftId），在 works.js 开启分享成功时发服务端事件 `share_link_ready`；② 给 EVENT_FIELDS 与 events 表加 variant 列（§1.6 已给出干净做法），首页按 §1.5 写 localStorage 并在 track() 里带上；③ 加只读导出 `GET /ops/events?from=&to=&variant=`（requireAdmin），返回原始事件；④ 在 tests/api/api-suite.mjs 加三个用例：写入第一句后能查到事件、variant 落库且能按 variant 过滤、同一作品多次打开只算一次首份。做完这四步 M4 能从 66 直接到 85+。"
+        },
+        {
+          "name": "30 人同网测试不会被限流卡住（测试环境配置或白名单方案，写清且可验证）",
+          "max": 25,
+          "got": 25,
+          "evidence": "实验准备.md §2.6 用一张表列全 9 项限流并逐项给文件:行出处，评审逐条复核全部准确：邮箱验证码每邮箱 1 分钟 1 次（api.mjs:451）、**每 IP 每小时 10 次（api.mjs:452）**、验证码 10 分钟有效（api.mjs:454）；免费生成每作者每天 2 次（config.mjs:46、api.mjs:743）、**每 IP 每天 8 次（config.mjs:47、api.mjs:744）**；已有作品在制作不能再发起（api.mjs:741）；同时只保留一份（api.mjs:745-746、894-897）；修订每作品每天 5 次（api.mjs:847）；匿名会话每 IP 每小时 60 个（api.mjs:435）；事件每 IP 每分钟 120 条（api.mjs:984）；收礼解锁同一作品同一 IP 10 分钟 8 次（api.mjs:931）、每作品每小时 60 次（api.mjs:932）；口令 4–32 字（api.mjs:799,809,884）。结论「30 人同网同测会踩 IP 配额」并给出两条出路（分散网络/分天，或临时调高 IP_TRIALS_PER_DAY 与验证码每 IP 限额）。**评审实测验证了这条结论**：用同一 IP 连续申请验证码，第 1–9 次 202、第 10 次起 429 RATE_LIMITED（retryable:true），与 api.mjs:452 的 10 次上限完全吻合；stage5 复现完整流程时也真实撞上 429。start.sh 已把 IP_TRIALS_PER_DAY 提到 100（覆盖免费生成那项），是「测试环境配置」的可验证落地。",
+          "gap": "无。文档写清、代码核对无误、实测可复现，是 M4 唯一满分项。补充一条可选项（不扣分）：评审 grep 确认 **otp-ip（10 次/小时）、anon（60/小时）、unlock（8 次/10 分钟）三项限流在 config.mjs 里没有任何环境变量开关**，只有 IP_TRIALS_PER_DAY 可调；若负责人想在测试环境彻底放开，需要给这三项加 env 兜底（默认沿用现值），否则只能改代码。这一条建议写进 §5「需要负责人决定的事」。"
+        }
+      ]
+    },
+    "M5": {
+      "score": 87,
+      "items": [
+        {
+          "name": "开头就是可复现启动命令和手机验收步骤",
+          "max": 30,
+          "got": 28,
+          "evidence": "交付文档 research/线上礼物市场调查/MiniMax M4 夜间交付.md：第 1 行标题、第 3–4 行交付时间与「没有做」声明，**第 8 行就是「## 1. 预览入口与启动命令（先看这里）」**，紧接着 sh start.sh / sh stop.sh 两条命令、5 个入口地址表、真手机访问的 PREVIEW_HOST=0.0.0.0 说明；第 31 行「## 2. 手机验收步骤（390×844）」给出 8 步可照做的手机操作。DELIVERY_INDEX.md 第 5 行同样以「## 启动命令与端口」开头，并额外给了验收走查用的全新数据目录命令与端口表。评审照此实操：sh start.sh 一次成功（gift 8790 + preview 8791 都就绪并打印入口），全部 5 个入口 curl 200，sh stop.sh 一次成功并确认端口空闲。",
+          "gap": "扣 2 分：开头 4 行是交付时间与「没有做」声明，启动命令从第 8 行才开始；rubric 说「开头就是」。补法：把「## 1. 预览入口与启动命令」提到标题正下方（第 3 行），把交付时间/范围/没有做 挪到文末或第 1 节之后。另一处小扣分：交付文档第 1 节没有给「一条命令重跑验收走查」的入口（见 M2 第 2 项），补上 accept.sh 后一并解决。"
+        },
+        {
+          "name": "每项标注 实测通过 / 仅演示 / 受阻，并就近给出文件和证据",
+          "max": 30,
+          "got": 29,
+          "evidence": "交付文档第 3 节状态总表 11 行，每行都是「事项 | 状态 | 依据」三列，状态用词严格落在四个档：实测通过（预览主路径、现站真实交付核对、首屏 A/B 可核对）、实测通过（服务器端模拟）（作者全流程、收礼人开始玩、收礼人直接读信）、仅演示（推广材料、实验准备）、受阻（真机/微信/Safari、真实邮件、接到现站）。依据列就近给出截图编号区间与 JSON 文件名（如「`13`–`21`、`recipientA-result.json`、`recipientA-manifest-check.json`」）。第 8 节单列「必须一起读的标注」5 条（headless 模拟、虚构回忆、模拟邮件、演示口令、403 是故意输错）。第 10 节「今晚没做/仍受阻」再列 5 条。评审逐项核对标注与实测一致：预览主路径实测通过（stage1/2 全部成立）、直接读信实测通过但读到默认寄语（stage3 证实）、真机受阻（本机确无真机）、真实邮件受阻（catalog capabilities.accountBindingMode:\"dev\"、devMode:true 证实）。",
+          "gap": "扣 1 分：第 3 节汇总句「走查汇总：27 步全部通过，0 失败 0 受阻」与同表「真机/微信/Safari 受阻」并列时易被误读为「主路径无缺陷」，而解锁后必须手动关弹窗这一条属「走查通过但体验有缺陷」，未在汇总句旁点出。补法：把这句改成「27 步全部通过（其中 1 步需先手动关掉自动弹出的播放器，详见第 9 节）」。"
+        },
+        {
+          "name": "新增/修改文件清单完整准确",
+          "max": 20,
+          "got": 15,
+          "evidence": "DELIVERY_INDEX.md「## 新增文件」分三组列 18 条：手机主路径预览 12 个文件、文档 4 个、验收证据 35 个文件（逐个列名）；「## 修改的文件」明确只有推广材料.md 两处数字修正（600→500、3200→3000，并给出依据 CAPS.memoryTextChars / CAPS.letterChars 与页面 maxlength），并声明「现站工程源码（gift/apps、gift/packages、gift/workers、gift/tests）未做任何修改」。评审逐条核对：**gift/preview/m4-night/ 实际 12 个文件，列出 12 个，actual not listed = 空**；evidence/m4-night/ 实际 35 个文件（25 png + 7 json/log + 3 mjs），与「35 个文件」一致；推广材料.md 的 500/3000 与 caps 及 maxlength 一致；`find gift/apps gift/packages gift/workers gift/tests -newermt \"2026-12-08 21:00\"` 结果为空，**未改现站源码的声明成立**；预览 index.html 注释「本目录不复制任何站点文件」也成立（样式与像素资源走 /gift/* 代理）。",
+          "gap": "扣 5 分：(1) **evidence/smoke/ 下两个文件（api-smoke.json、binding-smoke.json）没有列入新增文件清单**，而实验准备.md §2.5 明确引用了它们作为内部走查示例的来源——清单漏了被引用的证据。补法：在「验收证据」组里加一行 `evidence/smoke/api-smoke.json`、`evidence/smoke/binding-smoke.json`（并注明 binding-smoke.json 的 ok:false 是作者会话按进程 cookie jar 隔离所致，不是缺陷）。(2) 「副产物（可删）」列的 `gift/engine/pixel-letter-studio/tools/art/__pycache__/*.pyc` 是通配符路径，评审按字面路径核不到文件（MISSING 1 条），应写成实际目录或 glob 明确标注。(3) optimize/ 与 logs/ 下的文件也未列（本轮评审产物属 optimize/，可理解，但 logs/ 是 run-night.sh 产物，建议补一行）。"
+        },
+        {
+          "name": "遗留问题按优先级排好，每条写清谁来决定、怎么解",
+          "max": 20,
+          "got": 15,
+          "evidence": "DELIVERY_INDEX.md「## 遗留阻塞」列 10 条，每条都写清问题 + 位置/原因：线上首页仍写 ¥139（位置见 INTEGRATION.md）、真机未验证（本机无真机）、真实邮件未验证（MAILER=dev）、直接读信读到默认寄语（推广文案不能写成「信里就是那句话」）、解锁后播放器自动打开（是否改由负责人决定）、预览首屏与实验逐字稿写法不同、漏斗第 2/3 步无数据（缺事件/variant/去重/首次/七天窗口/导出）、30 人同网会被限流（给出两个具体数值）、推广素材缺口（详见推广材料.md §2.3）、未执行项（push/部署/发布/联系/投放/收款）。交付文档第 9 节「走查中发现、需要你知道的三件事」+ 第 11 节「第一个仍需真人验证的问题」把最需要决策的三条单独提出来。评审核对：10 条阻塞**全部被我的实测复现或代码证实**，没有一条是编造或遗漏的严重问题；特别是第 4、5、7、8 条正是我独立发现的问题。",
+          "gap": "扣 5 分：(1) **10 条没有标优先级**——rubric 要求「按优先级排好」，现在是并列编号，看不出该先修哪条；补法：改成 P0/P1/P2 或「先修 / 需要你决定 / 等真人」，并把收益最高的排最前（建议顺序：解锁后自动弹窗 P0 → 漏斗事件与 variant P0 → 30 人限流方案 P1 → 预览首屏与实验稿统一 P1 → 线上 ¥139 发布 P2 → 推广素材另拍 P2）。(2) **「谁来决定」只在第 5 条写了**（「是否改由负责人决定」），其余 9 条没写决策人；补法：每条加「决策人：」一栏（例如线上 ¥139 → 负责人决定是否发布；漏斗 variant 落库 → 负责人选 channel 借用还是加列）。(3) 「怎么解」多数只写了位置没写解法（例如第 7 条只列了缺什么，没写「加两个事件 + variant 列 + 导出接口」这条已在实验准备.md §5 里的方案），补法：每条补一行「解法：」并在能指向文档时给锚点。"
+        }
+      ]
+    }
+  },
+  "all_pass": false,
+  "summary": {
+    "M1": 82,
+    "M2": 78,
+    "M3": 78,
+    "M4": 66,
+    "M5": 87,
+    "passLine": 90,
+    "passed": ["M5"],
+    "failed": ["M1", "M2", "M3", "M4"],
+    "topGapsByROI": [
+      "M4 漏斗无实现（-21）：加 first_sentence_written + share_link_ready 两个事件、variant 列、/ops/events 导出、三个测试用例 —— 单项收益最大",
+      "M2 无一条命令入口（-13）：写 gift/preview/m4-night/accept.sh 串起四个脚本并写进文档",
+      "M1 解锁后自动弹播放器（-8）：删掉 works.js:746 的 open(nv) 或限定 isOwner",
+      "M4 A/B 逐字稿与预览两套写法（-11）：把实验准备.md §1.2/§1.3 与预览 index.html 统一",
+      "M1 预览页刷新丢原话（-3）：输入框内容写 sessionStorage 并回填",
+      "M3 花店话术超 30 字（-6）：主用压到 28 字、更短版压到 26 字",
+      "M3 小红书缺封面文案（-8）：加 §4.2.1 封面文案 3 组",
+      "M3 15 秒表缺口播列（-8）：加「口播」列逐行写（无），或把 A/C 两个镜头用现有素材做出来",
+      "M5 遗留阻塞未标优先级与决策人（-5）：加 P0/P1/P2 + 决策人 + 解法三栏",
+      "M5 文件清单漏 evidence/smoke（-5）：补两行并修正 __pycache__ 通配符路径"
+    ],
+    "verifiedStrengths": [
+      "首屏 6 条条件与 /gift/api/v1/catalog 的 caps+capabilities 逐条一致，全页无 ¥139/一次付清/永久/一小时",
+      "原话一字不差：11 个边界用例（花括号、</script>、${x}、emoji 组合、500 汉字、500 emoji、502 UTF-16、前后空格、多行）全部 boxVerbatim/cardVerbatim/serverVerbatim/reloadVerbatim/backKept 为 true",
+      "A/B 两版除 H1 外全文完全一致（克隆 #main 替换 H1 后比全文，长度均 627）",
+      "390×844 无横向溢出，可点元素全部 ≥44px，正文对比度 8.84:1",
+      "锁定态零泄露：无收礼人 cookie 时 cover=locked、letter=404、manifest=404",
+      "OTP 每 IP 每小时 10 次限流实测复现（第 10 次起 429），实验准备.md §2.6 的 9 项限流数值与代码逐条吻合",
+      "作者写结尾信（Q28）后直接读信能读到作者自己的话（编译产物 story.ending.letter 已验证）",
+      "未改现站源码的声明成立（gift/apps、packages、workers、tests 无 12-08 21:00 后的改动）"
+    ],
+    "cleanup": "已执行 sh gift/preview/m4-night/stop.sh：preview 与 gift 均已停止，ss -ltnp 确认 8790/8791 空闲，pkill 清理 judge-chrome 与 google-chrome 残留进程，ps 复查只剩评审自身进程。内存可用 2672 MB。评审脚本与产物全部写在 /tmp/judge-out/，未修改 evidence/、gift/、research/ 下任何文件。"
+  }
+}

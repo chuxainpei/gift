@@ -1,0 +1,17 @@
+{
+ "note": "收礼人会话 B 里 GET /gift/api/v1/gifts/:id/letter 的原始响应（模拟环境）",
+ "status": 200,
+ "body": {
+  "data": {
+   "giftId": "gift_capspxbjke2n",
+   "versionId": "ver_zsxrxxtimvso",
+   "title": "给小舟的一段回忆",
+   "to": "小舟",
+   "from": "阿树",
+   "letter": "小舟：\n\n谢谢你那晚把凳子让给我。这件事我记了很久。\n\n阿树",
+   "credits": "「我记忆里的可爱的你」免费短篇 · 回忆原话来自送礼人，布景与连接句为模板（公园长椅 · 那件纪念物）"
+  },
+  "requestId": "f67b689c31b0",
+  "contractVersion": "gift-contract/1.1.0"
+ }
+}
