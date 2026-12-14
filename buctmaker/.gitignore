@@ -1,0 +1,11 @@
+node_modules/
+dist/
+proof/
+out/
+*.log
+*.keystore
+*.jks
+*.p12
+.env*
+*.pem
+__pycache__/

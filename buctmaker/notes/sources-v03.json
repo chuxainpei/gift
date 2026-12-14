@@ -1,0 +1,327 @@
+[
+  {
+    "level": 2,
+    "building": "风雨操场",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260927619643",
+        "url": "https://tkjs.buct.edu.cn/photo/6b1e034e-bd6e-4e01-b5da-3750de3ef65c",
+        "title": "蓝色畅想"
+      },
+      {
+        "code": "VB20260926764127",
+        "url": "https://tkjs.buct.edu.cn/photo/8f03e936-4036-4390-95f9-6aec401188e9",
+        "title": "风雨操场"
+      },
+      {
+        "code": "VB20261107311160",
+        "url": "https://tkjs.buct.edu.cn/photo/7685432a-13fd-4e39-8b16-3d68e8995803",
+        "title": "秋日风雨操场"
+      },
+      {
+        "code": "VB20260723073533",
+        "url": "https://tkjs.buct.edu.cn/photo/e1a5f36b-3fd3-4956-b13c-42e6b69726c6",
+        "title": "风雨操场"
+      }
+    ],
+    "modelNote": "蓝色跑道、看台与草坪。",
+    "inferred": "田径场看台与标线均作简化，球门、周边道路不作实测。",
+    "continuedFrom021": true,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 422,
+    "geometrySha256": "33c59cb8e5c957336fdadebf2e82223c1ff7a39eb7811a3d6a92d34ed04e6db5"
+  },
+  {
+    "level": 4,
+    "building": "主教学楼",
+    "campus": "朝阳",
+    "reference": [
+      {
+        "code": "VB20261121473133",
+        "url": "https://tkjs.buct.edu.cn/photo/9c01d4a9-d6c0-46da-9548-02e91f20060a",
+        "title": "雪后的主教楼前"
+      },
+      {
+        "code": "VB20261119864899",
+        "url": "https://tkjs.buct.edu.cn/photo/fabb6aa4-d90c-4009-a2ce-97531d19d5cd",
+        "title": "主教学楼与星轨"
+      },
+      {
+        "url": "https://www.sicas.cn/images/schoollogo/20120728103323255.jpg",
+        "title": "正面历史照，仅校核入口与开间"
+      }
+    ],
+    "modelNote": "米白立柱向上贯穿五排窗格，石色门廊向前挑出。按朝阳校区雪景与星轨正面重建，后翼未实测。",
+    "inferred": "后翼、侧墙与屋面按正面推算。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1794,
+    "geometrySha256": "4a25def5084e30021767f9fc4f5d5f44310bc231d4d5f889a0d1482c1920b3ff"
+  },
+  {
+    "level": 8,
+    "building": "逸夫图书馆",
+    "campus": "朝阳",
+    "reference": [
+      {
+        "code": "VB20261119635215",
+        "url": "https://tkjs.buct.edu.cn/photo/63ee41de-5a37-4bb2-b3a6-09f0d6bbedb8",
+        "title": "图书馆冰封雪景"
+      },
+      {
+        "code": "VB20261119648561",
+        "url": "https://tkjs.buct.edu.cn/photo/f4eb2088-4b59-429a-87f8-3eb649d7a4e9",
+        "title": "逸夫图书馆与春海棠"
+      },
+      {
+        "url": "https://commons.wikimedia.org/wiki/File:Buct_statue.jpg",
+        "title": "母校之光和逸夫图书馆，2006 年，非现状测绘"
+      },
+      {
+        "url": "https://library.buct.edu.cn/bgjs/listm.htm",
+        "title": "北京化工大学图书馆·本馆介绍，核名称"
+      }
+    ],
+    "modelNote": "横向遮阳片、顶层柱廊、米色端墙及竖向玻璃缝。参考逸夫馆校方分类照和历史照片，附翼及屋面为推断。",
+    "inferred": "附翼、顶面为推断；历史照不能代表翻修后的背立面。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1001,
+    "geometrySha256": "3faf471b1b8a1fedb8768f7dc2bd78dd5c995f1e186e10518151ab382f007e9d"
+  },
+  {
+    "level": 16,
+    "building": "科技大厦",
+    "campus": "朝阳",
+    "reference": [
+      {
+        "code": "VB20261119026268",
+        "url": "https://tkjs.buct.edu.cn/photo/7c2ee50a-082b-443e-bee7-662a355c53be",
+        "title": "春天科技大厦"
+      }
+    ],
+    "modelNote": "双弧形凸窗、向上延伸的白色细肋和横向门楣。实拍下部被树遮挡，首层及楼后为推断。",
+    "inferred": "实拍首层受树木遮挡，背立面与屋顶设备为推断。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1240,
+    "geometrySha256": "853eff4ce61ec529492ed7dcc9358c2e561976e79fb157df22963cee1c9d322f"
+  },
+  {
+    "level": 32,
+    "building": "紫竹餐厅",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260927128946",
+        "url": "https://tkjs.buct.edu.cn/photo/4a4dc700-abb8-4b5c-866d-39621d767e92",
+        "title": "紫竹餐厅东南角"
+      },
+      {
+        "code": "VB20260927697976",
+        "url": "https://tkjs.buct.edu.cn/photo/7662754d-b852-46fe-9ba9-6e42ce0b4607",
+        "title": "紫竹餐厅南侧"
+      },
+      {
+        "code": "VB20260925287008",
+        "url": "https://tkjs.buct.edu.cn/photo/e41e831e-4f25-4aec-ab90-1d5062b23433",
+        "title": "紫竹餐厅前的飘雪"
+      }
+    ],
+    "modelNote": "东南转角、左短右长两组竖窗、通高入口槽、灰色雨篷。背立面、屋面设备布置为推断。",
+    "inferred": "屋面、内立面与楼梯按视觉比例估计。",
+    "continuedFrom021": true,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 784,
+    "geometrySha256": "c6ce695a4922b60855ea7c0bf647b705c57a4cd2c14df164008b2643643843bd"
+  },
+  {
+    "level": 64,
+    "building": "高精尖大厦",
+    "campus": "朝阳",
+    "reference": [
+      {
+        "url": "https://8b2.cscec.com/xwzx/mtbd/202111/3440551.html",
+        "title": "中建八局二公司·竣工报道，立面观察"
+      },
+      {
+        "url": "https://news.buct.edu.cn/2020/0112/c2119a99367/page.htm",
+        "title": "校方新闻：高精尖大厦与科技大厦相邻，非同一栋"
+      }
+    ],
+    "modelNote": "立面白色方框挑出玻璃幕墙，金属格架越过屋面，底层用圆柱撑起。东侧与背面为估算。",
+    "inferred": "东侧、北面与隐蔽机械层没有测量依据。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1018,
+    "geometrySha256": "1436629ea0091aa5104ead5d10c736df986bad608f1483b6e6f15c682977572b"
+  },
+  {
+    "level": 128,
+    "building": "体育馆",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260927088157",
+        "url": "https://tkjs.buct.edu.cn/photo/51e2a8e2-59dc-4ffc-845c-b223c285a35f",
+        "title": "体育馆航拍图"
+      },
+      {
+        "code": "VB20260927862604",
+        "url": "https://tkjs.buct.edu.cn/photo/cccb34a6-a92c-4a9b-80ad-7a1de766efda",
+        "title": "体育馆冬季航拍"
+      },
+      {
+        "code": "VB20260927698923",
+        "url": "https://tkjs.buct.edu.cn/photo/2364d369-1bbd-4c50-88dd-e7757fb3a5cd",
+        "title": "体育馆一号门"
+      }
+    ],
+    "modelNote": "圆端场馆、两组绛红竖肋，内退的玻璃门厅与屋面长天井。按一号门和冬季航拍估算。",
+    "inferred": "天井深度及背侧推断。生成时去掉了圆端女儿墙两段之间的重复端盖，不改变外轮廓。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1419,
+    "geometrySha256": "23aeb96d518c7fa7c49e55e0818b8890f916bde6dc6501d0b7cf87a6d0763e82"
+  },
+  {
+    "level": 256,
+    "building": "第一教学楼",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260925874873",
+        "url": "https://tkjs.buct.edu.cn/photo/e8bccc6d-ebdf-4729-8218-e12bd53478b7",
+        "title": "主教楼与实验楼全景"
+      },
+      {
+        "code": "VB20260926380066",
+        "url": "https://tkjs.buct.edu.cn/photo/d2bed274-d99e-416b-afb4-d58e0781fd17",
+        "title": "第一教学楼广角"
+      },
+      {
+        "code": "VB20260723413163",
+        "url": "https://tkjs.buct.edu.cn/photo/830d1024-51b2-43de-b53b-afb2e1df7c75",
+        "title": "2026年第一教学楼花坛"
+      }
+    ],
+    "modelNote": "弧形长翼、中央穿堂和双连桥，透过入口可以看见后一道横桥。屋面用航拍校准，跨距为估算。",
+    "inferred": "连桥长度及室内尺度按影像估算。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 3645,
+    "geometrySha256": "07cd836ba2982fa1bbba644c0e99729d785193195ed514f2e75c61b52776d3c8"
+  },
+  {
+    "level": 512,
+    "building": "第二教学楼",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260927689785",
+        "url": "https://tkjs.buct.edu.cn/photo/34da2e70-84eb-4edc-b2cc-df56fd9c5d7d",
+        "title": "第二教学楼航拍图"
+      },
+      {
+        "code": "VB20260916427843",
+        "url": "https://tkjs.buct.edu.cn/photo/505e6cb0-547b-42c7-8357-b5334c393e6b",
+        "title": "夏日第二教学楼"
+      },
+      {
+        "code": "VB20260925165559",
+        "url": "https://tkjs.buct.edu.cn/photo/5df9bed9-c8fe-464a-89c6-d2a19ab5c7f2",
+        "title": "新教门庭"
+      },
+      {
+        "url": "https://xxjsb.buct.edu.cn/2023/0925/c13480a182242/page.htm",
+        "title": "学校建设办公室 · 逐梦——第二教学楼建设纪实",
+        "observed": "约 00:18 / 00:38 / 00:42 / 00:47 / 00:54 / 00:59 / 02:32。可见多组错台屋面、红砖、内院和贯穿斜线。未据此判定钟塔尺寸及方位。"
+      },
+      {
+        "url": "https://xxjsb.buct.edu.cn/main.htm",
+        "title": "学校建设办公室 · 第二教学楼钟塔"
+      },
+      {
+        "url": "https://news.buct.edu.cn/2023/1106/c32a185289/page.htm",
+        "title": "学校启用报道"
+      }
+    ],
+    "modelNote": "红砖两翼错落退台，多个内院，斜廊与入口相接；低位长窗体块、玻璃连桥、局部屋面绿化及钟塔。",
+    "inferred": "钟塔位置、尺度与钟面为参照夏季影像的近似表现，楼体相对尺寸、非正面细节和树木为缩尺取舍，不可作测绘资料。",
+    "continuedFrom021": false,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 2374,
+    "sourceFile": "tools/teaching.py"
+  },
+  {
+    "level": 1024,
+    "building": "大活",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260927435733",
+        "url": "https://tkjs.buct.edu.cn/photo/feaee34b-0a55-4ec8-a553-983ca3614afb",
+        "title": "大学生活动中心航拍东南侧"
+      },
+      {
+        "code": "VB20260927452183",
+        "url": "https://tkjs.buct.edu.cn/photo/08934c09-71c3-4125-a11a-d7776ae20cf7",
+        "title": "大活一侧"
+      },
+      {
+        "code": "VB20261107903521",
+        "url": "https://tkjs.buct.edu.cn/photo/7ad44663-ce5a-42ce-9a71-5e96d12c76e4",
+        "title": "俯拍大活秋景"
+      },
+      {
+        "code": "VB20260723820536",
+        "url": "https://tkjs.buct.edu.cn/photo/314f28fe-fdb6-431d-8aaf-ed5cc76faa52",
+        "title": "白玉映沙"
+      },
+      {
+        "url": "https://www.fx361.com/page/2019/1210/6165703.shtml",
+        "title": "原需求给出的工程高度线索，非现场测量"
+      }
+    ],
+    "modelNote": "双层幕墙、悬垂波浪裙边、内凹折角与屋顶采光带。17.95 m 取自施工资料，宽深由照片推断。",
+    "inferred": "17.95 米为原任务所给资料中的高度线索。宽深、背面与孔板只作识别性近似。",
+    "continuedFrom021": true,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1029,
+    "geometrySha256": "ad642473a9299aedf520f5052de031a92524fd83c8245e0ce808554d0c67a4cc"
+  },
+  {
+    "level": 2048,
+    "building": "昌平图书馆",
+    "campus": "昌平",
+    "reference": [
+      {
+        "code": "VB20260926985852",
+        "url": "https://tkjs.buct.edu.cn/photo/88c2a13a-1a35-47f1-a3b0-f60ae8d46dfd",
+        "title": "图书馆南侧"
+      },
+      {
+        "code": "VB20260926947841",
+        "url": "https://tkjs.buct.edu.cn/photo/392ba873-0128-429f-974b-f809e74745b1",
+        "title": "图书馆一侧"
+      },
+      {
+        "code": "VB20261125802406",
+        "url": "https://tkjs.buct.edu.cn/photo/f24de3d1-98bc-4a48-be2b-a0c3e338d1f8",
+        "title": "图书馆"
+      },
+      {
+        "code": "VB20260926708719",
+        "url": "https://tkjs.buct.edu.cn/photo/1b63382f-55f4-4587-9357-7420cb392847",
+        "title": "书苑夜景"
+      }
+    ],
+    "modelNote": "两翼错台、弧形中庭、横向陶板与玻璃带。参考南侧实拍；背面与屋面体量待另角度核对。",
+    "inferred": "转角、背面、屋顶设备与玻璃带具体边界需复核。",
+    "continuedFrom021": true,
+    "thirdPartyMeshUsed": false,
+    "sourceFaces": 1462,
+    "geometrySha256": "1463e0bc338053b32033dc987ef9456e85bd77020adee38097256efa23dbc59f"
+  }
+]

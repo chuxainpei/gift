@@ -1,0 +1,79 @@
+{
+  "buct-track": {
+    "sourceFaces": 495,
+    "vertexReferences": 2100,
+    "indexedVertices": 968,
+    "triangles": 1110,
+    "stream": 2275
+  },
+  "buct-main-teaching": {
+    "sourceFaces": 1839,
+    "vertexReferences": 7356,
+    "indexedVertices": 2600,
+    "triangles": 3678,
+    "stream": 1678
+  },
+  "buct-yifu-library": {
+    "sourceFaces": 1086,
+    "vertexReferences": 4484,
+    "indexedVertices": 1736,
+    "triangles": 2312,
+    "stream": 1752
+  },
+  "buct-technology": {
+    "sourceFaces": 1352,
+    "vertexReferences": 6008,
+    "indexedVertices": 2320,
+    "triangles": 3304,
+    "stream": 2482
+  },
+  "buct-zizhu-dining": {
+    "sourceFaces": 844,
+    "vertexReferences": 3376,
+    "indexedVertices": 1300,
+    "triangles": 1688,
+    "stream": 1308
+  },
+  "buct-advanced-innovation": {
+    "sourceFaces": 1059,
+    "vertexReferences": 4292,
+    "indexedVertices": 1568,
+    "triangles": 2174,
+    "stream": 1791
+  },
+  "buct-gym": {
+    "sourceFaces": 1479,
+    "vertexReferences": 5952,
+    "indexedVertices": 2166,
+    "triangles": 2990,
+    "stream": 2906
+  },
+  "buct-teaching-one": {
+    "sourceFaces": 3771,
+    "vertexReferences": 15144,
+    "indexedVertices": 5516,
+    "triangles": 7602,
+    "stream": 6548
+  },
+  "buct-teaching-two": {
+    "sourceFaces": 1502,
+    "vertexReferences": 6196,
+    "indexedVertices": 4408,
+    "triangles": 3192,
+    "stream": 6289
+  },
+  "buct-activities": {
+    "sourceFaces": 1076,
+    "vertexReferences": 4464,
+    "indexedVertices": 1712,
+    "triangles": 2312,
+    "stream": 4467
+  },
+  "buct-changping-library": {
+    "sourceFaces": 1620,
+    "vertexReferences": 6832,
+    "indexedVertices": 2692,
+    "triangles": 3592,
+    "stream": 3524
+  }
+}

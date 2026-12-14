@@ -1,0 +1,98 @@
+.settings-popover{
+ position:fixed;inset:auto;left:var(--menu-left,auto);right:auto;top:var(--menu-top,62px);z-index:60;
+ margin:0;width:var(--menu-width,min(268px,calc(100vw - 20px)));min-width:0;
+ max-height:var(--menu-room,calc(100dvh - 78px));overflow-y:auto;overscroll-behavior:contain;
+ border-radius:17px;border:1px solid var(--hair);color:var(--ink);background:var(--panel);
+ box-shadow:0 12px 35px #182b2130;transform-origin:top right;outline:0;
+ animation:settings-unfold .18s cubic-bezier(.2,.8,.2,1) both
+}
+.settings-popover-inner{padding:10px}
+.settings-popover h2{border-bottom:1px solid var(--hair);font:650 15px/1.35 var(--sans);padding:2px 7px 9px;margin:0 0 4px}
+.settings-popover h3{font:600 12px/1.25 var(--sans);color:var(--mute);margin:7px 7px 5px}
+.settings-popover .settings-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.settings-popover .settings-list button{grid-column:span 3;border:0;min-height:39px;font-size:13px;padding:5px 7px;border-radius:8px;gap:4px;white-space:nowrap}
+.settings-popover .settings-list button.small-only{grid-column:span 2;flex-direction:column;justify-content:center;font-size:12px;gap:4px;border:1px solid var(--hair)}
+.settings-popover .settings-list button.small-only svg{margin-left:0}
+.settings-popover .settings-list button.small-only svg:last-child{display:none}
+.settings-popover .settings-list button:focus-visible{outline:2px solid var(--active);outline-offset:-2px}
+.settings-popover .settings-list button:hover,.settings-popover .buttons button[aria-pressed=true]{background:var(--pale)}
+.settings-popover .settings-list button svg{width:16px;height:16px;flex-shrink:0}
+.settings-popover .buttons{display:flex;flex-wrap:nowrap;gap:6px}
+.settings-popover .buttons button{flex:1;padding:4px 3px;min-height:34px;border-radius:8px;font-size:12px}
+.settings-popover .buttons button svg{width:14px;height:14px}
+.toptools .settings[aria-expanded=true]{background:var(--pale);color:var(--ink)}
+@media (any-pointer:coarse){.settings-popover .settings-list button{min-height:44px}.settings-popover .buttons button{min-height:42px}}
+@media (prefers-reduced-motion:reduce){.settings-popover{animation:none}}
+@keyframes settings-unfold{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+
+/* The real moving board is the backing layer. The glass takes its colour from
+   whatever is actually under it; no copy of the map and no private APIs. */
+.settings-popover.apple-glass{
+ --glass-ink:#142d25;--glass-track:#f2f7f190;--glass-edge:#ffffffa8;
+ --glass-button:#ffffff62;--glass-current:#fbfffcd0;--glass-highlight:#fafffff0;
+ --glass-base:linear-gradient(180deg,#fffefaa0,#fffdf6e8 15%,#fffdf6e4 24%,#f6fcf682 40%,#fffef945 67%,#f7fcf65e);
+ --glass-halo:#fffcf0d4;--glass-outline:#53604c38;--glass-off:#5d706e70;--glass-on:#238853;
+ color:var(--glass-ink);border-radius:25px;font-variant-numeric:tabular-nums
+}
+[data-theme=dark] .settings-popover.apple-glass,.folio[data-phase=twilight] .settings-popover.apple-glass{
+ --glass-ink:#fffcf1;--glass-track:#08181852;--glass-edge:#e8fff850;
+ --glass-button:#f4fffc1f;--glass-current:#ffffff40;--glass-highlight:#e8fff898;
+ --glass-base:linear-gradient(180deg,#1e2f2ac9,#142923ef 19%,#14292385 40%,#0a1d1875 70%,#1a282485);
+ --glass-halo:#0b211bea;--glass-outline:#0e171979;--glass-off:#bacfc069;--glass-on:#2cad72
+}
+@supports ((backdrop-filter:blur(3px)) or (-webkit-backdrop-filter:blur(3px))){
+ .settings-popover.apple-glass{
+  background:radial-gradient(ellipse 60% 40% at var(--shine,10% 0%),#fff5,transparent),
+   linear-gradient(126deg,#fff3,transparent 23% 70%,#fff1),var(--glass-base);
+  border:1px solid var(--glass-edge);
+  border-top-color:var(--glass-highlight);
+  -webkit-backdrop-filter:blur(3.4px) saturate(1.35);
+  backdrop-filter:blur(3.4px) saturate(1.35);
+  box-shadow:0 1px 1px var(--glass-outline),0 10px 26px #16292229,
+   inset 0 1px 1px var(--glass-highlight),inset 1px 0 1px var(--glass-edge),
+   inset -1px -1px 2px var(--glass-outline),inset -3px -4px 9px var(--glass-edge)
+ }
+}
+.apple-glass .settings-popover-inner{padding:12px 11px 11px}
+.settings-popover.apple-glass :is(h3,button){text-shadow:0 0 3px var(--glass-halo),0 1px 2px var(--glass-halo)}
+.settings-popover.apple-glass h2{padding:1px 6px 8px;margin:0;border:0;font-size:16px;font-weight:680}
+.settings-popover.apple-glass h3{margin:4px 5px 7px;color:var(--glass-ink);font-size:12px}
+.apple-glass .settings-list{gap:3px 5px}
+.apple-glass .settings-list button{position:relative;font-size:12.5px;font-weight:550;padding:4px;gap:3px;min-height:44px;border-radius:14px}
+.apple-glass .settings-list button.small-only{
+ border:1px solid var(--glass-edge);min-height:53px;border-radius:15px;
+ background:var(--glass-button);box-shadow:0 1px 2px #1629220d,inset 0 1px 1px var(--glass-edge)
+}
+.apple-glass .settings-list button.small-only svg{width:17px;height:17px}
+.apple-glass .settings-list button[aria-pressed]{background:var(--glass-button)}
+.apple-glass .settings-list button[aria-pressed]>:is(svg,span){display:none}
+.apple-glass .settings-list button[aria-pressed]::after{
+ content:"";flex:none;width:30px;height:18px;border-radius:18px;margin-left:auto;
+ background:var(--glass-off);box-shadow:inset 0 1px 1px #1227182b
+}
+.apple-glass .settings-list button[aria-pressed]::before{
+ content:"";position:absolute;right:18px;top:50%;margin-top:-7px;width:14px;height:14px;border-radius:50%;
+ background:white;box-shadow:0 1px 3px #12362f62,inset 0 -1px #0001
+}
+.apple-glass .settings-list button[aria-pressed=true]::after{background:var(--glass-on)}
+.apple-glass .settings-list button[aria-pressed=true]::before{transform:translateX(12px)}
+.apple-glass .buttons{margin:0;padding:3px;gap:0;border-radius:24px;background:var(--glass-track);box-shadow:inset 0 1px 1px var(--glass-outline)}
+.apple-glass .buttons button{min-height:38px;font-size:13px;border:0;border-radius:22px;font-weight:600}
+.apple-glass .buttons button[aria-pressed=true]{background:var(--glass-current);box-shadow:0 1px 4px #15271d22,inset 0 1px 1px var(--glass-highlight)}
+.settings-popover.apple-glass button:hover:not(:disabled):not(.solid){background-color:var(--glass-button)}
+@media(prefers-reduced-motion:no-preference){
+ .folio[data-still=false] .apple-glass .settings-list button[aria-pressed]::before{transition:transform .18s cubic-bezier(.2,.7,.2,1)}
+ .folio[data-still=false] .apple-glass button:active{transform:scale(.97)}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active){
+ .settings-popover.apple-glass{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--hair);box-shadow:0 8px 20px #15271d22}
+}
+.settings-popover .apk-link{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin-top:8px;
+ background:var(--pale);border:1px solid var(--hair);border-radius:8px;color:var(--ink);
+ text-decoration:none;font-size:13px;font-weight:600;touch-action:manipulation
+}
+.settings-popover .apk-link svg{width:16px;height:16px;stroke-width:1.8}
+.settings-popover .apk-link:active{background:var(--active);color:#fff}
+.settings-popover .apk-link:focus-visible{outline:2px solid var(--active);outline-offset:1px}
+
